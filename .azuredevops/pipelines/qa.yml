@@ -437,6 +437,14 @@ jobs:
       - bash: pnpm test:mutation:$(APP)
         displayName: "Run StrykerJS"
 
+      - bash: |
+          set -e
+          SUMMARY="$(Agent.TempDirectory)/mutation-summary-$(APP).md"
+          node scripts/mutation-summary.mjs "apps/$(APP)/reports/mutation/mutation.json" "Mutation testing ($(APP))" > "$SUMMARY"
+          echo "##vso[task.uploadsummary]$SUMMARY"
+        displayName: "Write mutation summary"
+        condition: succeededOrFailed()
+
       - task: PublishBuildArtifacts@1
         displayName: "Publish mutation report"
         condition: succeededOrFailed()

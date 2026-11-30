@@ -369,8 +369,20 @@ jobs:
           cp apps/strapi/.env.example apps/strapi/.env
           cp apps/ui/.env.local.example apps/ui/.env.local
 
+      # Vitest adds its github-actions reporter whenever GITHUB_ACTIONS is set,
+      # and Stryker runs Vitest once per mutant: that would append hundreds of
+      # "Vitest Test Report" blocks to the job summary and annotate every
+      # killed mutant as a failed test. The next step writes one table instead.
       - name: Run StrykerJS
-        run: pnpm test:mutation:${{ matrix.app }}
+        run: env -u GITHUB_ACTIONS -u GITHUB_STEP_SUMMARY pnpm test:mutation:${{ matrix.app }}
+
+      - name: Write mutation summary
+        if: ${{ !cancelled() }}
+        run: >-
+          node scripts/mutation-summary.mjs
+          apps/${{ matrix.app }}/reports/mutation/mutation.json
+          "Mutation testing (${{ matrix.app }})"
+          >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish mutation report
         if: ${{ !cancelled() }}
