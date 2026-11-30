@@ -852,7 +852,16 @@ importers:
 
   packages/typescript-config: {}
 
-  qa/tests/playwright:
+  qa/k6:
+    devDependencies:
+      '@types/k6':
+        specifier: 2.3.1
+        version: 2.3.1
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  qa/playwright:
     dependencies:
       '@axe-core/playwright':
         specifier: 4.14.0
@@ -867,9 +876,6 @@ importers:
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
-      '@types/k6':
-        specifier: 2.3.1
-        version: 2.3.1
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
@@ -879,9 +885,15 @@ importers:
       eslint-plugin-playwright:
         specifier: 2.12.2
         version: 2.12.2(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))
-      tsx:
-        specifier: 4.23.15
-        version: 4.23.15
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  qa/shared:
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.6
+        version: 26.6.6
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -42256,6 +42268,7 @@ snapshots:
       esbuild: 0.28.2
     optionalDependencies:
       fsevents: 2.3.3
+    optional: true
 
   tsyringe@4.10.0:
     dependencies:
