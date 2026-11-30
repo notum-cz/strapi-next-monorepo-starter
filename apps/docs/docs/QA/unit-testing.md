@@ -39,4 +39,4 @@ Use colocated `*.test.ts` files near the module under test. A dedicated `__tests
 
 ## Mutation Testing
 
-To check whether these tests would actually catch a bug, run StrykerJS with `pnpm test:mutation:ui` or `pnpm test:mutation:strapi`. When you add a test for a module that isn't covered yet, add the module to the app's `stryker.config.mjs` `mutate` list. See [Mutation Testing](./mutation-testing.md).
+To check whether these tests would actually catch a bug, run StrykerJS with `pnpm test:mutation:ui` or `pnpm test:mutation:strapi`. UI picks up new colocated tests automatically. When you add a Strapi test for a module that isn't covered yet, add the module to `apps/strapi/stryker.config.mjs` `mutate`. See [Mutation Testing](./mutation-testing.md).

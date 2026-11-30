@@ -17,6 +17,7 @@ on:
       run_seo: { type: boolean, default: false }
       run_lhci_perfo: { type: boolean, default: false }
       run_visual: { type: boolean, default: false }
+      run_mutation: { type: boolean, default: false }
       base_url: { type: string, required: false, default: "" }
       groups: { type: string, required: false, default: auto }
 ```
@@ -29,10 +30,11 @@ on:
 
 ## Job structure
 
-- 5 jobs: `e2e`, `axe`, `seo`, `visual`, `lhci_perfo`.
+- 6 jobs: `e2e`, `axe`, `seo`, `visual`, `lhci_perfo`, `mutation`.
 - Each gated by `if: ${{ inputs.run_X }}`, no `needs:` between them → they run in parallel.
 - Unchecked = _skipped_, not failed.
 - Shared steps: checkout → setup-pnpm → cache/install Playwright → the same `pnpm tests:playwright:...` command as locally → upload report on failure.
+- `mutation` is the exception: it runs StrykerJS over the `ui` and `strapi` Vitest suites as a two-entry matrix, on the checked-out source rather than `BASE_URL`, so `base_url` and `groups` don't apply. See [Mutation Testing](../mutation-testing.md).
 
 ## Concurrency
 
@@ -47,13 +49,14 @@ concurrency:
 
 ## Artifacts on failure
 
-| Job          | Uploads                                  | Note                                                  |
-| ------------ | ---------------------------------------- | ----------------------------------------------------- |
-| `e2e`        | `playwright-report`, `playwright-traces` | trace = `trace.zip`, open via `playwright show-trace` |
-| `axe`        | `axe-report`                             | tarball                                               |
-| `seo`        | `seo-report`                             | tarball                                               |
-| `visual`     | `visual-report`                          | only if a comparison actually ran                     |
-| `lhci_perfo` | `perfo-report`                           | `if: always()` — even on a green run                  |
+| Job          | Uploads                                        | Note                                                      |
+| ------------ | ---------------------------------------------- | --------------------------------------------------------- |
+| `e2e`        | `playwright-report`, `playwright-traces`       | trace = `trace.zip`, open via `playwright show-trace`     |
+| `axe`        | `axe-report`                                   | tarball                                                   |
+| `seo`        | `seo-report`                                   | tarball                                                   |
+| `visual`     | `visual-report`                                | only if a comparison actually ran                         |
+| `lhci_perfo` | `perfo-report`                                 | `if: always()` — even on a green run                      |
+| `mutation`   | `mutation-report-ui`, `mutation-report-strapi` | HTML + JSON report, uploaded unless the run was cancelled |
 
 - `retention-days: 7`, `if-no-files-found: warn` — nothing to upload ≠ failure.
 

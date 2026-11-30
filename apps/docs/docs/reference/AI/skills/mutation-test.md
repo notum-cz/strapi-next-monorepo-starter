@@ -21,7 +21,7 @@ Checks whether the Vitest tests for a module would actually catch bugs, then str
 
 ## How it works
 
-1. It checks the file is in the app's `stryker.config.mjs` `mutate` list, and adds it there if the file has tests.
+1. It checks the file is in the app's `stryker.config.mjs` `mutate` list. UI derives that list from colocated tests; for Strapi the skill adds the file if it has tests.
 2. It runs Stryker narrowed to that file. Incremental mode keeps the rest of the report intact, so this takes seconds.
 3. It reads the surviving mutants with a bundled script, `.claude/skills/mutation-test/scripts/survivors.mjs`, which prints each one with its line, the change, and the tests that ran over it.
 4. It decides for each mutant whether to kill it, extends the existing test file, and reruns until the targeted mutants are killed.

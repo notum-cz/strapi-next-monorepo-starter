@@ -7,7 +7,8 @@ run-name: >-
     inputs.run_axe && 'AXE' ||
     inputs.run_seo && 'SEO' ||
     inputs.run_lhci_perfo && 'Perfo' ||
-    inputs.run_visual && 'Visual'
+    inputs.run_visual && 'Visual' ||
+    inputs.run_mutation && 'Mutation'
   }}${{
     github.event_name != 'schedule' && inputs.run_e2e && inputs.run_axe && ', AXE' || ''
   }}${{
@@ -16,6 +17,8 @@ run-name: >-
     github.event_name != 'schedule' && (inputs.run_e2e || inputs.run_axe || inputs.run_seo) && inputs.run_lhci_perfo && ', Perfo' || ''
   }}${{
     github.event_name != 'schedule' && (inputs.run_e2e || inputs.run_axe || inputs.run_seo || inputs.run_lhci_perfo) && inputs.run_visual && ', Visual' || ''
+  }}${{
+    github.event_name != 'schedule' && (inputs.run_e2e || inputs.run_axe || inputs.run_seo || inputs.run_lhci_perfo || inputs.run_visual) && inputs.run_mutation && ', Mutation' || ''
   }}] QA – ${{ inputs.base_url || vars.BASE_URL || 'missing-base-url' }} – ${{ inputs.groups || 'auto' }}
 
 on:
@@ -43,6 +46,10 @@ on:
         default: false
       run_visual:
         description: Visual tests
+        type: boolean
+        default: false
+      run_mutation:
+        description: Mutation tests (StrykerJS over the Vitest suites, ignores base URL and groups)
         type: boolean
         default: false
       base_url:
@@ -335,5 +342,41 @@ jobs:
         with:
           name: perfo-report
           path: lhci-perfo-reports-${{ github.run_id }}.tgz
+          retention-days: 7
+          if-no-files-found: warn
+
+  # StrykerJS over the ui and strapi Vitest suites. Runs on the checked-out
+  # source, not against BASE_URL, and only reports (thresholds.break is null).
+  # See apps/docs/docs/QA/mutation-testing.md.
+  mutation:
+    if: ${{ inputs.run_mutation }}
+    name: Mutation tests (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [ui, strapi]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm with cache
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Prepare Environment Variables
+        run: |
+          cp apps/strapi/.env.example apps/strapi/.env
+          cp apps/ui/.env.local.example apps/ui/.env.local
+
+      - name: Run StrykerJS
+        run: pnpm test:mutation:${{ matrix.app }}
+
+      - name: Publish mutation report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mutation-report-${{ matrix.app }}
+          path: apps/${{ matrix.app }}/reports/mutation/
           retention-days: 7
           if-no-files-found: warn

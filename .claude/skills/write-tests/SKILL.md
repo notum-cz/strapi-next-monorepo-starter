@@ -58,7 +58,7 @@ Match imports, helper usage, describe/it nesting, naming.
 - `globals: true` already set — but **still import explicitly** (matches existing code).
 - File pattern: `*.test.ts`. UI include: `src/**/*.test.ts`. Strapi include: `tests/**/*.test.ts`.
 - Path alias `@` resolves to `apps/ui/src` (UI tests only).
-- **Mutation testing list.** A new test file for a module not tested before means adding that module to the app's `stryker.config.mjs` `mutate` list (`apps/ui` or `apps/strapi`). Otherwise StrykerJS never measures it.
+- **Mutation testing list.** `apps/ui` derives its `mutate` list from colocated `*.test.ts` files, so nothing to do there. In `apps/strapi`, a new test file for a module not tested before means adding that module to `stryker.config.mjs` `mutate`. Otherwise StrykerJS never measures it.
 - **Strapi tests do not boot Strapi.** Import the unit under test directly and either keep it pure, read `schema.json` from disk (`app.test.ts`), or mock the `strapi` global with `vi.stubGlobal("strapi", …)` (`revalidate.test.ts`). There is no `setupStrapi` helper — do not add a DB or a real instance.
 
 ### Playwright — e2e (Page Object Model)
