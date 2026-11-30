@@ -27,9 +27,10 @@ Open the HTML report to see each surviving mutant inline in the source.
 
 ## What Gets Mutated
 
-Only modules that already have tests are mutated, so untested files don't drag the score down. Tested modules can still have untested branches, which show up as `No coverage`. The score over covered code tells you how good the assertions are where tests do run. The `mutate` list in each config names those modules explicitly.
+Only modules that already have tests are mutated, so untested files don't drag the score down. Tested modules can still have untested branches, which show up as `No coverage`. The score over covered code tells you how good the assertions are where tests do run. How each app builds its `mutate` list:
 
-**When you add a test for a module that isn't covered yet, add that module to the app's `mutate` list.** The other way round also holds: a module in `mutate` without tests only produces `No coverage` mutants.
+- **UI** derives it when the config loads: every `src/**/*.test.ts` adds the `.ts` or `.tsx` module next to it, so a new colocated test is measured without touching the config. A test file with no matching module fails the config load.
+- **Strapi** lists modules explicitly, because its tests live in `tests/` and their names don't map to source files. **When you add a Strapi test for a module that isn't covered yet, add that module to `apps/strapi/stryker.config.mjs` `mutate`.** The other way round also holds: a module in `mutate` without tests only produces `No coverage` mutants.
 
 ## Reading the Results
 
@@ -51,7 +52,7 @@ Not every survivor is worth killing. Mutants in log messages, or equivalent muta
 
 ## CI
 
-`.github/workflows/mutation.yml` runs a full pass for both apps every Monday at 03:00 UTC, and on demand through **Actions → Mutation Testing → Run workflow**. Each app's report is uploaded as a `mutation-report-<app>` artifact. The workflow is separate from the PR checks in `ci.yml`, because a full run is too slow for the PR gate. GitHub runs scheduled workflows from the default branch (`main`), so the weekly run starts once the workflow reaches it. The scheduled trigger only fires in the upstream starter repository. In a fork, use the manual trigger or remove the repository check from the job's `if:`.
+Mutation testing is one of the suites in the manual QA pipeline: **Actions → QA → Run workflow**, check **Mutation tests** (Azure DevOps: the `run_mutation` parameter of `.azuredevops/pipelines/qa.yml`). It runs a full pass for both apps on the checked-out source, so the `base_url` and `groups` inputs don't apply, and it can run alongside the other suites. Each app's report is uploaded as a `mutation-report-<app>` artifact. It stays out of the PR checks in `ci.yml` because it only reports: with `break: null` it never fails, and the score only moves when tests or tested code change.
 
 ## Thresholds
 

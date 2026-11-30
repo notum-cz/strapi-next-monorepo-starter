@@ -74,7 +74,9 @@ for (const file of targets) {
 
   if (!entry) {
     console.error(
-      `\n${file}: not in the report. Add it to apps/${app}/stryker.config.mjs \`mutate\` and rerun Stryker.`
+      app === "ui"
+        ? `\n${file}: not in the report. Add a colocated ${file.replace(/\.tsx?$/, ".test.ts")} and rerun Stryker.`
+        : `\n${file}: not in the report. Add it to apps/${app}/stryker.config.mjs \`mutate\` and rerun Stryker.`
     )
     exitCode = 1
     continue

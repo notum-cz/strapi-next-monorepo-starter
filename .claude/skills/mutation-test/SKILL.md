@@ -21,8 +21,9 @@ Work on **one module at a time**: the source file whose tests you are judging.
 
 1. Pick the app (`ui` or `strapi`) and the source file, relative to the app (e.g. `src/lib/dates.ts`).
 2. Check the file is in the app's `mutate` list in `stryker.config.mjs`.
-   - Listed: continue.
-   - Not listed, but has tests: add it to `mutate` (keep the list explicit — name files, or at most `<dir>/*.ts` for one fully tested directory), then continue.
+   - `ui`: the list is derived from colocated `src/**/*.test.ts` files, so a module with a `<name>.test.ts` next to it is already listed. Never edit the list by hand.
+   - `strapi`, listed: continue.
+   - `strapi`, not listed but has tests: add it to `mutate` (keep the list explicit — name files, or at most `<dir>/*.ts` for one fully tested directory), then continue.
    - No tests at all: stop and use `write-tests` first. Mutating untested code only produces `NoCoverage`.
 3. Without a target (user asked "how good are our tests"), run Phase 2 for the whole app and Phase 3 with no file, then pick the lowest-scoring files and ask the user which to work on.
 
