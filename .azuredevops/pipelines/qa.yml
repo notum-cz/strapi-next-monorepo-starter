@@ -34,6 +34,11 @@ parameters:
     type: boolean
     default: false
 
+  - name: run_mutation
+    displayName: "Mutation tests (StrykerJS over the Vitest suites, ignores base URL and groups)"
+    type: boolean
+    default: false
+
   - name: base_url
     displayName: "Base URL to test against (must include protocol). Leave empty to use the default BASE_URL variable."
     type: string
@@ -78,6 +83,7 @@ jobs:
             [ "${{ parameters.run_seo }}" = "True" ] && LABELS+=("SEO")
             [ "${{ parameters.run_lhci_perfo }}" = "True" ] && LABELS+=("Perfo")
             [ "${{ parameters.run_visual }}" = "True" ] && LABELS+=("Visual")
+            [ "${{ parameters.run_mutation }}" = "True" ] && LABELS+=("Mutation")
             LABEL=$(IFS=', '; echo "${LABELS[*]}")
           fi
           BASE_URL_INPUT="$PARAM_BASE_URL"
@@ -401,4 +407,48 @@ jobs:
         inputs:
           pathToPublish: "lhci-perfo-reports-$(Build.BuildId).tgz"
           artifactName: "perfo-report"
+          publishLocation: "Container"
+
+  # StrykerJS over the ui and strapi Vitest suites. Runs on the checked-out
+  # source, not against BASE_URL, and only reports (thresholds.break is null).
+  # See apps/docs/docs/QA/mutation-testing.md.
+  - job: mutation
+    displayName: "Mutation tests"
+    condition: and(succeeded(), eq(${{ parameters.run_mutation }}, true))
+    timeoutInMinutes: 60
+    strategy:
+      matrix:
+        ui:
+          APP: ui
+        strapi:
+          APP: strapi
+    steps:
+      - checkout: self
+        fetchDepth: 1
+
+      - template: ../templates/steps/setup-pnpm.yaml
+
+      - bash: |
+          set -e
+          cp apps/strapi/.env.example apps/strapi/.env
+          cp apps/ui/.env.local.example apps/ui/.env.local
+        displayName: Prepare environment variables
+
+      - bash: pnpm test:mutation:$(APP)
+        displayName: "Run StrykerJS"
+
+      - bash: |
+          set -e
+          SUMMARY="$(Agent.TempDirectory)/mutation-summary-$(APP).md"
+          node scripts/mutation-summary.mjs "apps/$(APP)/reports/mutation/mutation.json" "Mutation testing ($(APP))" > "$SUMMARY"
+          echo "##vso[task.uploadsummary]$SUMMARY"
+        displayName: "Write mutation summary"
+        condition: succeededOrFailed()
+
+      - task: PublishBuildArtifacts@1
+        displayName: "Publish mutation report"
+        condition: succeededOrFailed()
+        inputs:
+          pathToPublish: "apps/$(APP)/reports/mutation"
+          artifactName: "mutation-report-$(APP)"
           publishLocation: "Container"
