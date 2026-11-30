@@ -52,7 +52,7 @@ Not every survivor is worth killing. Mutants in log messages, or equivalent muta
 
 ## CI
 
-Mutation testing is one of the suites in the manual QA pipeline: **Actions → QA → Run workflow**, check **Mutation tests** (Azure DevOps: the `run_mutation` parameter of `.azuredevops/pipelines/qa.yml`). It runs a full pass for both apps on the checked-out source, so the `base_url` and `groups` inputs don't apply, and it can run alongside the other suites. Each app's report is uploaded as a `mutation-report-<app>` artifact. It stays out of the PR checks in `ci.yml` because it only reports: with `break: null` it never fails, and the score only moves when tests or tested code change.
+Mutation testing is one of the suites in the manual QA pipeline: **Actions → QA → Run workflow**, check **Mutation tests** (Azure DevOps: the `run_mutation` parameter of `.azuredevops/pipelines/qa.yml`). It runs a full pass for both apps on the checked-out source, so the `base_url` and `groups` inputs don't apply, and it can run alongside the other suites. Each app's report is uploaded as a `mutation-report-<app>` artifact. The run summary shows one score table per app, written by `scripts/mutation-summary.mjs` from the JSON report. Vitest's own GitHub Actions reporter is switched off for this step, because Stryker runs Vitest once per mutant and it would add a summary block and failure annotations for every run. It stays out of the PR checks in `ci.yml` because it only reports: with `break: null` it never fails, and the score only moves when tests or tested code change.
 
 ## Thresholds
 
