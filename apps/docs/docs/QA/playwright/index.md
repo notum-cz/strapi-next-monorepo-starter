@@ -27,6 +27,7 @@ qa/tests/playwright/
 │   └── mock/                # same flows, with the network layer stubbed (see below)
 ├── axe/                    # accessibility checks
 ├── seo/                    # SEO checks
+├── crawl/                  # full sitemap crawl (on demand)
 ├── visual/                 # visual regression checks
 ├── perfo/                  # Lighthouse CI performance checks
 ├── load/                   # k6 load tests (see Load Testing)
@@ -69,11 +70,11 @@ An unknown name in `QA_GROUPS` fails the run and lists the valid ones. A describ
 
 The environment comes from the `BASE_URL` hostname. A `dev` segment means dev and a `stg` or `staging` segment means staging, where a segment is a part of a subdomain between `-` or `.` characters. The domain never counts (the last two labels, or three after a short label before a country code such as `co.uk`), so `client.dev`, `dev.to` and `example-dev.co.uk` are production, and so is an IPv6 address other than `[::1]`. `localhost`, `127.0.0.1`, `[::1]` and `host.docker.internal` are local. Every other host counts as production, including preview domains such as `*.vercel.app`, so an unrecognised domain never runs `@no-prod` tests.
 
-| Group      | E2E specs                                      | `urls.json` suites            |
-| ---------- | ---------------------------------------------- | ----------------------------- |
-| `homepage` | `smoke/homepage`                               | seo, axe, visual, perfo, load |
-| `auth`     | `mock/sign-in`                                 |                               |
-| `crawling` | `seo/sitemap-robots` (robots.txt, sitemap.xml) |                               |
+| Group      | E2E specs                                                             | `urls.json` suites            |
+| ---------- | --------------------------------------------------------------------- | ----------------------------- |
+| `homepage` | `smoke/homepage`                                                      | seo, axe, visual, perfo, load |
+| `auth`     | `mock/sign-in`                                                        |                               |
+| `crawling` | `seo/sitemap-robots` (robots.txt, sitemap.xml), `crawl/sitemap-crawl` |                               |
 
 The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. LHCI is not Playwright; it filters `urls.perfo` by the same selection itself.
 
@@ -196,6 +197,7 @@ pnpm tests:playwright:e2e:mock              # Playwright E2E, mock only
 pnpm tests:playwright:e2e:test:interactive  # Playwright E2E, UI mode
 pnpm tests:playwright:axe                   # Accessibility checks
 pnpm tests:playwright:seo                   # SEO checks
+pnpm tests:playwright:sitemap-crawl         # Every sitemap page answers 2xx (on demand)
 pnpm tests:playwright:visual                # Visual regression checks
 pnpm tests:playwright:visual:update         # Update visual snapshots
 pnpm tests:playwright:visual:docker         # Visual regression checks via Docker (CI-compatible)
@@ -258,6 +260,8 @@ test.describe("Title", () => {
 - Directives the spec doesn't know (such as Cloudflare's `Content-Signal`) are warnings in the report, not failures, because crawlers ignore them.
 
 Local runs check only the structure, because the app's `APP_ENV` is unknown there.
+
+To check every page instead of a sample, run `pnpm tests:playwright:sitemap-crawl` (`crawl/sitemap-crawl.spec.ts`). It requests every page in `/sitemap.xml`, including each sitemap of an index (first 50), 5 at a time, and expects 2xx without a redirect. Each failing page is reported with its status, and a redirect with its target. It is not part of `pnpm tests:playwright:seo`, because a big sitemap takes long.
 
 ## Visual Regression
 
