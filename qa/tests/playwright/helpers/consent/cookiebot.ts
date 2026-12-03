@@ -1,0 +1,150 @@
+import type { Locator, Page } from "@playwright/test"
+
+import type { ConsentAdapter, ConsentState } from "./types"
+
+const CMP_TIMEOUT = 20_000
+
+const CONSENT_COOKIE = "CookieConsent"
+
+/** Parses Cookiebot's `CookieConsent` cookie into the optional categories. */
+export function parseCookiebotCookie(raw: string): ConsentState {
+  const decoded = decodeURIComponent(raw)
+  const flag = (key: string) =>
+    new RegExp(`${key}:(true|false)`).exec(decoded)?.[1] === "true"
+
+  return {
+    preferences: flag("preferences"),
+    statistics: flag("statistics"),
+    marketing: flag("marketing"),
+  }
+}
+
+/**
+ * Selectors a custom Cookiebot banner template may rename. The defaults match
+ * Cookiebot's stock template.
+ */
+export type CookiebotSelectors = {
+  dialog: string
+  customizeButton: string
+}
+
+const DEFAULT_SELECTORS: CookiebotSelectors = {
+  dialog: "#CybotCookiebotDialog",
+  customizeButton: "#CybotCookiebotDialogBodyLevelButtonCustomize",
+}
+
+/** Consent adapter for Cookiebot, loaded directly or through GTM. */
+export class CookiebotAdapter implements ConsentAdapter {
+  private readonly page: Page
+
+  readonly dialog: Locator
+  readonly acceptButton: Locator
+  readonly rejectButton: Locator
+  readonly customizeButton: Locator
+  readonly necessaryCheckbox: Locator
+  readonly optionalCheckboxes: Record<string, Locator>
+
+  constructor(page: Page, selectors: Partial<CookiebotSelectors> = {}) {
+    const { dialog, customizeButton } = { ...DEFAULT_SELECTORS, ...selectors }
+
+    this.page = page
+    this.dialog = page.locator(dialog)
+    this.acceptButton = page.locator("#CybotCookiebotDialogBodyButtonAccept")
+    this.rejectButton = page.locator("#CybotCookiebotDialogBodyButtonDecline")
+    this.customizeButton = page.locator(customizeButton)
+    this.necessaryCheckbox = page.locator(
+      "#CybotCookiebotDialogBodyLevelButtonNecessary"
+    )
+    this.optionalCheckboxes = {
+      Preferences: page.locator(
+        "#CybotCookiebotDialogBodyLevelButtonPreferences"
+      ),
+      Statistics: page.locator(
+        "#CybotCookiebotDialogBodyLevelButtonStatistics"
+      ),
+      Marketing: page.locator("#CybotCookiebotDialogBodyLevelButtonMarketing"),
+    }
+  }
+
+  /** Loads `path` and waits for Cookiebot's per-visitor config. */
+  async open(path: string, options: { country?: string } = {}) {
+    // Timestamps read by `waitForStoredChoice`. Installed before navigation so
+    // the first events are not missed.
+    await this.page.addInitScript(() => {
+      window.addEventListener("CookiebotOnDialogDisplay", () => {
+        document.documentElement.dataset.consentDialogDisplayedAt = String(
+          performance.now()
+        )
+      })
+      window.addEventListener("CookiebotOnLoad", () => {
+        document.documentElement.dataset.consentLoadedAt = String(
+          performance.now()
+        )
+      })
+    })
+
+    // `uc_cmp_country` overrides the country Cookiebot resolves from the
+    // request IP, so every regime is testable from anywhere, CI included.
+    const url = new URL(path, "http://placeholder")
+    if (options.country) {
+      url.searchParams.set("uc_cmp_country", options.country)
+    }
+    await this.page.goto(`${url.pathname}${url.search}`)
+
+    try {
+      await this.page.waitForFunction(() => "Cookiebot" in window, undefined, {
+        timeout: CMP_TIMEOUT,
+      })
+    } catch {
+      throw new Error(
+        "window.Cookiebot never appeared. Is the Cookiebot script (or its GTM tag) on the page, and is the host registered in the Cookiebot domain group?"
+      )
+    }
+
+    // `window.Cookiebot` exists as soon as uc.js runs, but the regional
+    // behaviour arrives in a second request. `CookieConsentDialog` is created by
+    // that config and nothing else, so it marks the point the regime is known.
+    await this.page.waitForFunction(
+      () => "CookieConsentDialog" in window,
+      undefined,
+      { timeout: CMP_TIMEOUT }
+    )
+  }
+
+  async openCustomize() {
+    await this.customizeButton.click()
+  }
+
+  async readConsent(): Promise<ConsentState | null> {
+    const cookies = await this.page.context().cookies()
+    const raw = cookies.find((c) => c.name === CONSENT_COOKIE)?.value
+
+    return raw ? parseCookiebotCookie(raw) : null
+  }
+
+  /**
+   * Waits for a `CookiebotOnLoad` newer than the last dialog display.
+   *
+   * `hasResponse` flips the moment a button is clicked, while the consent is
+   * still being logged. Reopening the dialog in that window gets it torn down
+   * by the tail of the previous choice.
+   */
+  async waitForStoredChoice() {
+    await this.page.waitForFunction(
+      () => {
+        const { Cookiebot } = window as unknown as {
+          Cookiebot?: { hasResponse?: boolean }
+        }
+        const { consentDialogDisplayedAt = "0", consentLoadedAt = "0" } =
+          document.documentElement.dataset
+
+        return (
+          Cookiebot?.hasResponse === true &&
+          Number(consentLoadedAt) > Number(consentDialogDisplayedAt)
+        )
+      },
+      undefined,
+      { timeout: CMP_TIMEOUT }
+    )
+  }
+}
