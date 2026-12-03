@@ -91,6 +91,13 @@ function wrongFormsOf(canonical: URL): { name: string; url: URL }[] {
     const url = new URL(canonical)
     for (const deviation of list) deviation.apply(url)
 
+    // BASE_URL credentials stay on its own origin: never sent over plain http
+    // or to the other www host.
+    if (url.origin !== canonical.origin) {
+      url.username = ""
+      url.password = ""
+    }
+
     return { name: list.map((d) => d.name).join(" + "), url }
   }
 
