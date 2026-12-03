@@ -9,6 +9,13 @@ const CONSENT_COOKIE = "CookieConsent"
 /** Parses Cookiebot's `CookieConsent` cookie into the optional categories. */
 export function parseCookiebotCookie(raw: string): ConsentState {
   const decoded = decodeURIComponent(raw)
+
+  // `-1`: the visitor's region requires no consent, so Cookiebot treats every
+  // category as accepted.
+  if (decoded === "-1") {
+    return { preferences: true, statistics: true, marketing: true }
+  }
+
   const flag = (key: string) =>
     new RegExp(`${key}:(true|false)`).exec(decoded)?.[1] === "true"
 

@@ -102,27 +102,46 @@ async function expectConsent(
     .toEqual(expected)
 }
 
-/** Every gtag `consent` command pushed to the dataLayer, in order. */
-async function consentCommands(page: Page) {
+/**
+ * Positions in the full dataLayer of the first gtag `consent default` command
+ * and of GTM's bootstrap event (`gtm.js`), with the default's signals. `-1`
+ * when missing.
+ */
+async function consentDefaultOrder(page: Page) {
   return page.evaluate(() => {
     const layer =
       (window as unknown as { dataLayer?: unknown[] }).dataLayer ?? []
-    const commands: [string, string, Record<string, string>][] = []
+    let defaultIndex = -1
+    let gtmIndex = -1
+    let signals: Record<string, string> | undefined
 
-    // gtag pushes its `arguments` object, not an array.
-    for (const entry of layer) {
+    layer.forEach((entry, index) => {
+      if (entry == null) return
+
+      if (
+        gtmIndex === -1 &&
+        (entry as { event?: unknown }).event === "gtm.js"
+      ) {
+        gtmIndex = index
+      }
+
+      // gtag pushes its `arguments` object, not an array.
       const iterable = entry as { [Symbol.iterator]?: unknown }
-      if (entry == null || typeof iterable[Symbol.iterator] !== "function") {
-        continue
+      if (
+        defaultIndex !== -1 ||
+        typeof iterable[Symbol.iterator] !== "function"
+      ) {
+        return
       }
 
       const args = [...(entry as Iterable<unknown>)]
-      if (args[0] === "consent") {
-        commands.push(args as [string, string, Record<string, string>])
+      if (args[0] === "consent" && args[1] === "default") {
+        defaultIndex = index
+        signals = args[2] as Record<string, string>
       }
-    }
+    })
 
-    return commands
+    return { defaultIndex, gtmIndex, signals }
   })
 }
 
@@ -146,15 +165,25 @@ test.describe("Consent — before a choice", CONSENT_TAGS, () => {
     await openWithBanner(cmp)
   })
 
-  test("defaults every Consent Mode signal to denied", async ({ page }) => {
+  test("defaults every Consent Mode signal to denied before GTM starts", async ({
+    page,
+  }) => {
     test.skip(!config.googleConsentMode, "googleConsentMode is off")
 
-    const [command, , signals] =
-      (await consentCommands(page)).find(([, type]) => type === "default") ?? []
+    const { defaultIndex, gtmIndex, signals } = await consentDefaultOrder(page)
 
-    expect(command, "no gtag consent default command was pushed").toBe(
-      "consent"
+    expect(
+      defaultIndex,
+      "no gtag consent default command was pushed"
+    ).toBeGreaterThanOrEqual(0)
+    expect(gtmIndex, "no gtm.js event in the dataLayer").toBeGreaterThanOrEqual(
+      0
     )
+    // A default pushed after GTM starts leaves tags firing without consent.
+    expect(
+      defaultIndex,
+      "consent default must be pushed before GTM starts"
+    ).toBeLessThan(gtmIndex)
 
     for (const signal of V2_SIGNALS) {
       expect(signals?.[signal], `${signal} default`).toBe("denied")
