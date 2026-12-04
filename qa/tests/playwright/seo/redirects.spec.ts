@@ -209,7 +209,9 @@ async function fetchStrapiRedirects(
         from: strapiSourcePath(source),
         to:
           target.origin === BASE_URL.origin
-            ? withoutDefaultLocale(target.pathname) + target.search
+            ? withoutDefaultLocale(target.pathname) +
+              target.search +
+              target.hash
             : target.href,
       })
     }
@@ -233,7 +235,7 @@ const redirectExpect = expect.extend({
 /** A path on the tested site, a full URL anywhere else. */
 function display(url: URL): string {
   return url.origin === BASE_URL.origin
-    ? url.pathname + url.search
+    ? url.pathname + url.search + url.hash
     : withoutCredentials(url)
 }
 

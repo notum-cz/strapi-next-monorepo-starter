@@ -80,7 +80,7 @@ jobs:
             BASE_URL_INPUT="default-baseurl"
           fi
           SAFE_BASE_URL=$(echo "$BASE_URL_INPUT" | sed -E 's#^[a-zA-Z]+://##; s#[/:\\"'"'"'<>|?@*]+#-#g')
-          echo "##vso[build.updatebuildnumber][$LABEL] QA - $SAFE_BASE_URL - $(QA_GROUPS)"
+          echo "##vso[build.updatebuildnumber][$LABEL] QA - $SAFE_BASE_URL - $QA_GROUPS"
         displayName: Compute run name
         env:
           PARAM_BASE_URL: ${{ parameters.base_url }}
