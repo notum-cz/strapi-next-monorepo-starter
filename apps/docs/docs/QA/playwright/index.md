@@ -42,7 +42,7 @@ qa/tests/playwright/
 Every test carries a feature tag such as `@homepage` or `@auth`. `helpers/test-groups.ts` lists the groups and which of them are live on each environment:
 
 ```typescript
-export const TEST_GROUPS = ["homepage", "auth"] as const
+export const TEST_GROUPS = ["homepage", "auth", "redirects"] as const
 
 export const ENV_GROUPS: Record<TestEnv, readonly TestGroup[] | "all"> = {
   dev: "all",
@@ -69,10 +69,11 @@ An unknown name in `QA_GROUPS` fails the run and lists the valid ones. A describ
 
 The environment comes from the `BASE_URL` hostname. A `dev` segment means dev and a `stg` or `staging` segment means staging, where a segment is a part of a subdomain between `-` or `.` characters. The domain never counts (the last two labels, or three after a short label before a country code such as `co.uk`), so `client.dev`, `dev.to` and `example-dev.co.uk` are production, and so is an IPv6 address other than `[::1]`. `localhost`, `127.0.0.1`, `[::1]` and `host.docker.internal` are local. Every other host counts as production, including preview domains such as `*.vercel.app`, so an unrecognised domain never runs `@no-prod` tests.
 
-| Group      | E2E specs        | `urls.json` suites            |
-| ---------- | ---------------- | ----------------------------- |
-| `homepage` | `smoke/homepage` | seo, axe, visual, perfo, load |
-| `auth`     | `mock/sign-in`   |                               |
+| Group       | E2E specs                        | `urls.json` suites            |
+| ----------- | -------------------------------- | ----------------------------- |
+| `homepage`  | `smoke/homepage`                 | seo, axe, visual, perfo, load |
+| `auth`      | `mock/sign-in`                   |                               |
+| `redirects` | `seo/redirects` (redirect rules) |                               |
 
 The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. LHCI is not Playwright; it filters `urls.perfo` by the same selection itself.
 
@@ -87,7 +88,7 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth|redirects)(?![\w-])"
 ```
 
 The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, so only a feature-group tag counts, not any other `@` word such as an email address in a test title.
@@ -98,10 +99,9 @@ Add the new group to:
 
 1. `TEST_GROUPS`
 2. `ENV_GROUPS`, for each environment where it is live
-3. the `groups` parameter values in `.azuredevops/pipelines/qa.yml`
-4. the alternation in the audit command above, here and in the `write-tests` skill
+3. the alternation in the audit command above, here and in the `write-tests` skill
 
-The GitHub Actions `groups` input is free text and needs no change.
+The `groups` input of the Azure pipeline and of the GitHub Actions workflow is free text and needs no change.
 
 ### Against production
 
@@ -225,6 +225,11 @@ const PATH_CONFIGS: Record<string, { warningRuleIds?: string[] }> = {
 - A violation that applies everywhere → the file-level `GLOBAL_WARNING_RULE_IDS` / `GLOBAL_EXCLUDE_SELECTORS`.
 
 ## SEO Testing
+
+`seo/redirects.spec.ts` checks redirects without a browser:
+
+- For every page in `urls.seo`, the `http://`, other `www` and trailing-slash forms must redirect permanently (301/308) to the canonical URL in one hop.
+- **Redirect rules** (group `redirects`): every redirect in `helpers/redirects.json` (`[{ "from": "/old", "to": "/new" }]`, for redirects outside the CMS such as Cloudflare, a CDN or the app's code) and every published redirect in Strapi must lead straight to its target, and the target must answer 200. The status code is not checked. The Strapi part needs `STRAPI_URL` and `STRAPI_REST_READONLY_API_KEY` and is skipped without them; entries with an empty `from` (the template's placeholder) are ignored, and the test is skipped when none are left.
 
 `seo/seo.spec.ts` checks title, meta description, robots, canonical URL, heading hierarchy, structured data (JSON-LD), Open Graph tags, and hreflang — one `test.describe` block per page from `helpers/urls.json`:
 
