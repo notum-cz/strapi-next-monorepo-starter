@@ -1,8 +1,9 @@
-import { expect, test } from "@playwright/test"
+import { type APIRequestContext, expect, test } from "@playwright/test"
 
 import { urlsByGroup } from "../helpers/flatten-urls"
 import { resolveTestEnv, tags } from "../helpers/test-groups"
 
+import redirectsJson from "../helpers/redirects.json"
 import urls from "../helpers/urls.json"
 
 /**
@@ -19,6 +20,13 @@ const config = {
    * rarely have a `www` record.
    */
   checkWww: true,
+
+  /**
+   * The app serves this locale without a URL prefix (next-intl
+   * `localePrefix: "as-needed"`), so it is stripped from Strapi redirect paths,
+   * as the app does.
+   */
+  defaultLocale: "en",
 }
 
 const PATHS = urlsByGroup(urls.seo)
@@ -30,6 +38,17 @@ const IS_PROD = resolveTestEnv() === "prod"
 
 /** Permanent redirects pass link equity on; 302/307 do not. */
 const PERMANENT_REDIRECTS = [301, 308]
+
+// Strapi access for the redirects managed in the CMS, with the same read-only
+// key the app uses. Without them that test is skipped.
+const STRAPI_URL = process.env.STRAPI_URL
+const STRAPI_KEY = process.env.STRAPI_REST_READONLY_API_KEY
+
+// Redirects checked at once.
+const CONCURRENCY = 5
+
+/** A redirect the site must serve: `from` must lead straight to `to`. */
+type Redirect = { from: string; to: string }
 
 /** A wrong form of the canonical URL, built from it. */
 type Deviation = {
@@ -142,3 +161,141 @@ for (const { group, path } of PATHS) {
     }
   })
 }
+
+/** `/en/x` → `/x`: the default locale is served without a prefix. */
+function withoutDefaultLocale(path: string): string {
+  const prefix = `/${config.defaultLocale}`
+  if (path === prefix) return "/"
+
+  return path.startsWith(`${prefix}/`) ? path.slice(prefix.length) : path
+}
+
+/**
+ * A Strapi `source` as visitors reach it. Editors type it by hand, so the same
+ * slips the app tolerates (whitespace, missing leading slash, trailing slash)
+ * are normalized here too.
+ */
+function strapiSourcePath(value: string): string {
+  let path = value.trim()
+  if (!path.startsWith("/")) path = `/${path}`
+  while (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1)
+
+  return withoutDefaultLocale(path)
+}
+
+/** Published redirects from Strapi, as visitors reach them. */
+async function fetchStrapiRedirects(
+  request: APIRequestContext
+): Promise<Redirect[]> {
+  const redirects: Redirect[] = []
+  for (let page = 1, pageCount = 1; page <= pageCount; page++) {
+    const response = await request.get(`${STRAPI_URL}/api/redirects`, {
+      headers: { Authorization: `Bearer ${STRAPI_KEY}` },
+      params: { "pagination[page]": page, "pagination[pageSize]": 100 },
+    })
+    expect(
+      response.ok(),
+      `Strapi /api/redirects responded with HTTP ${response.status()}`
+    ).toBe(true)
+
+    const body = (await response.json()) as {
+      data: { source: string; destination: string }[]
+      meta: { pagination: { pageCount: number } }
+    }
+    pageCount = body.meta.pagination.pageCount
+    for (const { source, destination } of body.data) {
+      const target = new URL(destination.trim(), BASE_URL)
+      redirects.push({
+        from: strapiSourcePath(source),
+        to:
+          target.origin === BASE_URL.origin
+            ? withoutDefaultLocale(target.pathname) + target.search
+            : target.href,
+      })
+    }
+  }
+
+  return redirects
+}
+
+/** `toBe` with the report's labels saying what is compared. */
+const redirectExpect = expect.extend({
+  toLeadTo(received: string, expected: string) {
+    return {
+      pass: received === expected,
+      name: "toLeadTo",
+      message: () =>
+        `Expected destination: ${expected}\nReceived destination: ${received}`,
+    }
+  },
+})
+
+/** A path on the tested site, a full URL anywhere else. */
+function display(url: URL): string {
+  return url.origin === BASE_URL.origin
+    ? url.pathname + url.search
+    : withoutCredentials(url)
+}
+
+/**
+ * Each `from` must redirect straight to `to`, and `to` must answer 200, so a
+ * chain or a broken target fails too. The status code is not checked.
+ */
+async function expectRedirects(
+  request: APIRequestContext,
+  redirects: Redirect[]
+) {
+  for (let i = 0; i < redirects.length; i += CONCURRENCY) {
+    await Promise.all(
+      redirects.slice(i, i + CONCURRENCY).map(async ({ from, to }) => {
+        const source = new URL(from, BASE_URL)
+        const target = new URL(to, BASE_URL)
+
+        const response = await request.get(source.href, { maxRedirects: 0 })
+        const location = response.headers()["location"]
+        await response.dispose()
+
+        const landed = location
+          ? display(new URL(location, source))
+          : `no redirect (HTTP ${response.status()})`
+        redirectExpect.soft(landed, `${from} → ${to}`).toLeadTo(display(target))
+        if (landed !== display(target)) return
+
+        const final = await request.get(target.href, { maxRedirects: 0 })
+        expect.soft(final.status(), `${to} loads`).toBe(200)
+        await final.dispose()
+      })
+    )
+  }
+}
+
+test.describe("Redirect rules", tags("redirects"), () => {
+  // Takes as long as the lists are long. No retries: the checks are plain
+  // requests, so a retry would only hide a flaky redirect (overrides the seo
+  // project's `retries: 1`).
+  test.describe.configure({ timeout: 0, retries: 0 })
+
+  // Redirects outside the CMS: hard-coded in the app, Cloudflare, a CDN, …
+  test("redirects listed in helpers/redirects.json", async ({ request }) => {
+    // An entry with an empty `from` is the template's placeholder.
+    const redirects: Redirect[] = redirectsJson.filter(({ from }) => from)
+    test.skip(
+      redirects.length === 0,
+      "helpers/redirects.json lists no redirects"
+    )
+
+    await expectRedirects(request, redirects)
+  })
+
+  test("redirects managed in Strapi", async ({ request }) => {
+    test.skip(
+      !STRAPI_URL || !STRAPI_KEY,
+      "Set STRAPI_URL and STRAPI_REST_READONLY_API_KEY to check the redirects managed in Strapi"
+    )
+
+    const redirects = await fetchStrapiRedirects(request)
+    test.skip(redirects.length === 0, "Strapi has no published redirects")
+
+    await expectRedirects(request, redirects)
+  })
+})
