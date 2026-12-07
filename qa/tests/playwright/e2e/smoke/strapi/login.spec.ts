@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test"
 
 import { StrapiDashboardPage } from "../../../helpers/pages/StrapiDashboardPage"
 import { StrapiLoginPage } from "../../../helpers/pages/StrapiLoginPage"
+import { ensureStrapiAdmin } from "../../../helpers/strapi-db"
 import { tags } from "../../../helpers/test-groups"
 
 const STRAPI_URL = process.env.STRAPI_URL
@@ -16,6 +17,10 @@ const ADMIN_PASSWORD = process.env.STRAPI_ADMIN_PASSWORD
 
 test.describe("Strapi admin login", tags("cms"), () => {
   test.skip(!STRAPI_URL, "Set STRAPI_URL to test the Strapi admin")
+
+  // These tests only read, so they need no DB reset; they only need the admin
+  // account they sign in with, which seed exports never contain.
+  test.beforeAll(ensureStrapiAdmin)
 
   let loginPage: StrapiLoginPage
 

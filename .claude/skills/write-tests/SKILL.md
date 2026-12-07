@@ -202,6 +202,7 @@ Set up the route mock **before** navigating/triggering the request it intercepts
 - AAA: arrange, act, assert. Separate with a blank line if it aids reading.
 - No console.log left behind. No `.only` / `.skip` committed.
 - Strapi tests mock the `strapi` global where needed (`vi.stubGlobal`); they never connect to a real database.
+- Playwright `@cms` specs that sign in use `test.beforeAll(ensureStrapiAdmin)` from `helpers/strapi-db.ts`. Only specs that change content also reset the DB: `test.describe.configure({ mode: "serial" })` and `test.beforeEach(resetStrapiDb)`, run with `pnpm tests:playwright:cms` (`--workers=1`). Read-only specs never reset.
 
 ## Phase 4 — Run
 
@@ -216,6 +217,7 @@ Run only the relevant package, not the whole monorepo, while iterating.
 | Playwright e2e (smoke + mock)                  | `pnpm tests:playwright:e2e:test`                                    |
 | Playwright e2e smoke only                      | `pnpm tests:playwright:e2e:smoke`                                   |
 | Playwright e2e mock only                       | `pnpm tests:playwright:e2e:mock`                                    |
+| Playwright CMS (`@cms`, serial, DB reset)      | `pnpm tests:playwright:cms`                                         |
 | Playwright e2e interactive                     | `pnpm tests:playwright:e2e:test:interactive`                        |
 | Playwright visual                              | `pnpm tests:playwright:visual`                                      |
 | Playwright visual (Docker, Linux-matched)      | `pnpm tests:playwright:visual:docker`                               |

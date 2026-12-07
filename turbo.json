@@ -141,6 +141,10 @@
       "cache": false,
       "persistent": false
     },
+    "playwright-cms-tests": {
+      "cache": false,
+      "persistent": false
+    },
     "playwright-e2e-mock-tests": {
       "cache": false,
       "persistent": false

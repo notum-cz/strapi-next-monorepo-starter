@@ -157,6 +157,26 @@ To cover a new page, add it under its group in the right suite. The suites pick 
 
 Run them separately with `pnpm tests:playwright:e2e:smoke` / `pnpm tests:playwright:e2e:mock`, or together with `pnpm tests:playwright:e2e:test`.
 
+### CMS tests and the Strapi DB
+
+`helpers/strapi-db.ts` prepares the local Strapi for `@cms` specs:
+
+- **`ensureStrapiAdmin`** creates the admin from `STRAPI_ADMIN_EMAIL` and `STRAPI_ADMIN_PASSWORD`, or resets its password when it exists. Seed exports never contain admin users, so a fresh DB in a fork or in CI has none. Use it as `test.beforeAll(ensureStrapiAdmin)` in specs that sign in.
+- **`resetStrapiDb`** imports the latest seed export from `apps/strapi/seed/exports`, the same as `pnpm seed:import`, then runs `ensureStrapiAdmin`. Use it only in specs that change content. A test that only reads, such as the admin login, doesn't need it, and each reset adds about 10 seconds.
+
+```typescript
+import { resetStrapiDb } from "../../../helpers/strapi-db"
+
+test.describe("Strapi …", tags("cms"), () => {
+  test.describe.configure({ mode: "serial" })
+  test.beforeEach(resetStrapiDb)
+```
+
+- A reset wipes the DB under any test that runs at the same time, so run specs that reset one at a time with `pnpm tests:playwright:cms` (`--grep @cms --workers=1`).
+- Both helpers only touch a local Strapi: a local `STRAPI_URL` and a local database in `apps/strapi/.env`. Against dev, staging or production they do nothing and add an annotation saying why; the admin account must already exist there.
+- Their logs are attached to the test as `seed-import.log` and `strapi-admin.log`.
+- A fork resets to its own content: replace the exports with `pnpm seed:export` from `apps/strapi`.
+
 ## Environment
 
 Create a local Playwright env file before running browser tests:
@@ -193,6 +213,7 @@ Run all commands from the monorepo root:
 pnpm tests:playwright:e2e:test              # Playwright E2E, headless (smoke + mock)
 pnpm tests:playwright:e2e:smoke             # Playwright E2E, smoke only
 pnpm tests:playwright:e2e:mock              # Playwright E2E, mock only
+pnpm tests:playwright:cms                   # Strapi CMS tests, one at a time (for specs that reset the DB)
 pnpm tests:playwright:e2e:test:interactive  # Playwright E2E, UI mode
 pnpm tests:playwright:axe                   # Accessibility checks
 pnpm tests:playwright:seo                   # SEO checks
