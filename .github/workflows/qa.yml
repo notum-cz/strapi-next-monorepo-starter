@@ -357,6 +357,11 @@ jobs:
           BASE_URL: ${{ env.BASE_URL }}
         run: pnpm tests:playwright:visual:docker:update
 
+      # The Docker container writes the snapshots as root; give them back to the
+      # runner user so create-pull-request can switch branches over them.
+      - name: Fix snapshot file ownership
+        run: sudo chown -R "$(id -u):$(id -g)" qa/tests/playwright
+
       - name: Build PR description
         id: pr_body
         env:
