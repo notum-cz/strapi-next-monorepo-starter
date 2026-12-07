@@ -9,7 +9,7 @@ sidebar_position: 2
 ```yaml
 on:
   # schedule:
-  #   - cron: "0 0 * * 1"
+  #   - cron: "0 0 * * 1-5"
   workflow_dispatch:
     inputs:
       run_e2e: { type: boolean, default: false }
@@ -105,10 +105,10 @@ Visual tests often fail only because the **content** changed, not because the UI
 
 ```yaml
 # schedule:
-#   - cron: "0 0 * * 1"
+#   - cron: "0 0 * * 1-5"
 ```
 
-- 00:00 UTC on Monday — the night from Sunday to Monday, once a week.
+- 00:00 UTC on weekdays.
 - **Uncommenting alone isn't enough** — `if: inputs.run_X` is always false outside `workflow_dispatch`.
 - Each job additionally needs: `if: ${{ inputs.run_e2e || github.event_name == 'schedule' }}`.
 - `run-name` already handles "SCHEDULED" on its own, and `visual_update` already reacts to scheduled visual failures.

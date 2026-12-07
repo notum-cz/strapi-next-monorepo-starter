@@ -3,10 +3,10 @@ pr: none
 name: QA-Tests-$(Date:yyyyMMdd)
 appendCommitMessageToRunName: false
 
-# Uncomment the schedule trigger to run tests automatically once a week.
+# Uncomment the schedule trigger to run tests automatically on weekdays.
 # schedules:
-# Runs weekly at 00:00 UTC on Monday — the night from Sunday to Monday (01:00 CET / 02:00 CEST).
-# - cron: "0 0 * * 1"
+# Runs at 00:00 UTC on weekdays (02:00 CEST).
+# - cron: "0 0 * * 1-5"
 
 parameters:
   - name: run_e2e
