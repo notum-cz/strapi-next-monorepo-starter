@@ -407,7 +407,7 @@ jobs:
           add-paths: ${{ env.SNAPSHOTS_DIR }}
           commit-message: "feat(tests-playwright): update visual snapshots"
           title: "feat(tests-playwright): update visual snapshots"
-          labels: QA, auto-generated, needs-human
+          labels: auto-generated
           body-path: ${{ steps.pr_body.outputs.path }}
 
       - name: Write job summary

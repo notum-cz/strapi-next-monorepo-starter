@@ -81,7 +81,7 @@ Visual tests often fail only because the **content** changed, not because the UI
 **What it does:**
 
 1. Checks out `dev` and runs `tests:playwright:visual:docker:update` — only snapshots that no longer match are rewritten.
-2. `peter-evans/create-pull-request` commits them to `feat/STAR-0-visual-snapshots-auto-update` and opens a PR into `dev`, or updates the one already open. Labels: `QA`, `auto-generated`, `needs-human`.
+2. `peter-evans/create-pull-request` commits them to `feat/STAR-0-visual-snapshots-auto-update` and opens a PR into `dev`, or updates the one already open. Label: `auto-generated`.
 3. Nothing changed against `dev` → the branch is deleted, which closes an obsolete PR.
 4. The run summary links to the PR.
 
