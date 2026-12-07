@@ -3,10 +3,10 @@ pr: none
 name: QA-Tests-$(Date:yyyyMMdd)
 appendCommitMessageToRunName: false
 
-# Uncomment the schedule trigger to run tests automatically on weekdays.
+# Uncomment the schedule trigger to run tests automatically once a week.
 # schedules:
-# Runs at 00:00 UTC on weekdays (02:00 CEST).
-# - cron: "0 0 * * 1-5"
+# Runs weekly at 00:00 UTC on Monday — the night from Sunday to Monday (01:00 CET / 02:00 CEST).
+# - cron: "0 0 * * 1"
 
 parameters:
   - name: run_e2e
@@ -31,6 +31,11 @@ parameters:
 
   - name: run_visual
     displayName: "Visual tests"
+    type: boolean
+    default: false
+
+  - name: run_visual_update
+    displayName: "Update Visual snapshots and open PR into dev (with Visual tests: only if they fail)"
     type: boolean
     default: false
 
@@ -78,6 +83,7 @@ jobs:
             [ "${{ parameters.run_seo }}" = "True" ] && LABELS+=("SEO")
             [ "${{ parameters.run_lhci_perfo }}" = "True" ] && LABELS+=("Perfo")
             [ "${{ parameters.run_visual }}" = "True" ] && LABELS+=("Visual")
+            [ "${{ parameters.run_visual_update }}" = "True" ] && LABELS+=("Visual update")
             LABEL=$(IFS=', '; echo "${LABELS[*]}")
           fi
           BASE_URL_INPUT="$PARAM_BASE_URL"
@@ -352,6 +358,224 @@ jobs:
           pathToPublish: "visual-reports-$(Build.BuildId).tgz"
           artifactName: "visual-report"
           publishLocation: "Container"
+
+  # Regenerates snapshots that no longer match (usually because the content
+  # changed, not because the UI broke) and opens — or updates — a single rolling
+  # PR into dev. A human reviews the diff before merging.
+  #   - manual with run_visual_update: runs when Visual tests fail, or directly
+  #     when Visual tests were not selected (also creates the first baselines)
+  #   - schedule: runs when Visual tests fail
+  # Assumes the repository is hosted in Azure Repos.
+  # One-time setup (Project Settings → Repositories → this repo → Security →
+  # "<Project> Build Service (<Org>)"), on this repository only:
+  #   - allow Contribute, Create branch and Contribute to pull requests
+  #   - Force push on the PR branch, if the push or branch delete is rejected
+  # Keep a reviewer-required branch policy on dev and main, so the Build Service
+  # can only push its own branch and a human decides about the merge.
+  - job: visual_update
+    displayName: "Update Visual snapshots"
+    dependsOn: visual
+    condition: >-
+      and(
+        not(canceled()),
+        or(
+          and(eq(variables['Build.Reason'], 'Schedule'), eq(dependencies.visual.result, 'Failed')),
+          and(eq(${{ parameters.run_visual_update }}, true), in(dependencies.visual.result, 'Failed', 'Skipped'))
+        )
+      )
+    timeoutInMinutes: 20
+    variables:
+      VISUAL_RESULT: $[ dependencies.visual.result ]
+      PR_BASE_BRANCH: dev
+      SNAPSHOTS_DIR: qa/tests/playwright/visual/visual.spec.ts-snapshots
+    steps:
+      # No persistCredentials: the token never lands in .git/config, so the test
+      # container and npm packages can't read it. Only the steps that talk to the
+      # repository get it, as an extra header.
+      - checkout: self
+        fetchDepth: 1
+
+      - bash: |
+          set -euo pipefail
+          git -c http.extraheader="AUTHORIZATION: bearer $SYSTEM_ACCESSTOKEN" \
+            fetch --depth=1 --no-tags origin "refs/heads/$PR_BASE_BRANCH"
+          git checkout --force -B "$PR_BASE_BRANCH" FETCH_HEAD
+        displayName: Check out dev
+        env:
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+      - bash: |
+          set -euo pipefail
+          # Rolling PR branch named by the repo's convention (<type>/<KEY>-0-<desc>).
+          # The ticket key is read from scripts/validate-branch-name.sh, so a fork
+          # with its own key keeps working. No key found -> no key in the name.
+          KEY=$(grep -oE '/[A-Z][A-Z0-9]*-\[0-9\]' scripts/validate-branch-name.sh 2>/dev/null \
+            | head -1 | sed -E 's#^/##; s#-\[0-9\]$##' || true)
+          BRANCH="feat/${KEY:+$KEY-0-}visual-snapshots-auto-update"
+          echo "PR branch: $BRANCH"
+          echo "##vso[task.setvariable variable=PR_BRANCH]$BRANCH"
+        displayName: Resolve PR branch name
+
+      - template: ../templates/steps/setup-pnpm.yaml
+
+      - script: |
+          set -e
+          RESOLVED_BASE_URL="$PARAM_BASE_URL"
+          if [ -z "$RESOLVED_BASE_URL" ]; then
+            RESOLVED_BASE_URL="$FALLBACK_BASE_URL"
+          fi
+          echo "##vso[task.setvariable variable=BASE_URL]$RESOLVED_BASE_URL"
+        displayName: Resolve BASE_URL
+        env:
+          PARAM_BASE_URL: ${{ parameters.base_url }}
+          FALLBACK_BASE_URL: $(BASE_URL)
+
+      - bash: |
+          VERSION="$(node -p "require('./qa/tests/playwright/node_modules/@playwright/test/package.json').version")"
+          echo "##vso[task.setvariable variable=PLAYWRIGHT_VERSION]$VERSION"
+        displayName: Resolve Playwright version
+
+      - task: Cache@2
+        inputs:
+          key: '"docker-playwright-v$(PLAYWRIGHT_VERSION)-noble"'
+          path: /tmp/docker-playwright-cache
+        displayName: Cache Playwright Docker image
+
+      - bash: |
+          set -e
+          IMAGE="mcr.microsoft.com/playwright:v$(PLAYWRIGHT_VERSION)-noble"
+          CACHE_FILE="/tmp/docker-playwright-cache/playwright.tar"
+          if [ -f "$CACHE_FILE" ]; then
+            echo "Loading Docker image from cache..."
+            docker load -i "$CACHE_FILE"
+          else
+            echo "Pulling Docker image..."
+            docker pull "$IMAGE"
+            mkdir -p /tmp/docker-playwright-cache
+            docker save "$IMAGE" -o "$CACHE_FILE"
+          fi
+        displayName: Load or pull Playwright Docker image
+
+      - script: pnpm tests:playwright:visual:docker:update
+        displayName: Regenerate Visual snapshots
+        env:
+          BASE_URL: $(BASE_URL)
+          CI: "true"
+
+      # The Docker container writes the snapshots as root; give them back to the
+      # agent user so git can commit them and switch branches over them.
+      - bash: sudo chown -R "$(id -u):$(id -g)" qa/tests/playwright
+        displayName: Fix snapshot file ownership
+
+      # Commits to one fixed branch (always dev + one commit) and creates or
+      # updates its PR through the Azure Repos REST API. When dev already
+      # matches, the obsolete PR is abandoned and the branch deleted.
+      - bash: |
+          set -euo pipefail
+
+          AUTH_HEADER="AUTHORIZATION: bearer $SYSTEM_ACCESSTOKEN"
+          PROJECT_URL="${SYSTEM_COLLECTIONURI}${SYSTEM_TEAMPROJECTID}"
+          API="$PROJECT_URL/_apis/git/repositories/$BUILD_REPOSITORY_ID"
+          API_VERSION="api-version=7.1"
+          RUN_URL="$PROJECT_URL/_build/results?buildId=$BUILD_BUILDID"
+          TITLE="feat(tests-playwright): update visual snapshots"
+          SUMMARY_FILE="$AGENT_TEMPDIRECTORY/visual-snapshots-summary.md"
+
+          git_auth() { git -c http.extraheader="$AUTH_HEADER" "$@"; }
+
+          api() { # method, url, [JSON body]
+            local args=(--fail-with-body --silent --show-error -X "$1"
+              -H "$AUTH_HEADER" -H "Content-Type: application/json")
+            if [[ $# -ge 3 ]]; then args+=(--data "$3"); fi
+            curl "${args[@]}" "$2"
+          }
+
+          summary() {
+            printf '%s\n' "$@" > "$SUMMARY_FILE"
+            echo "##vso[task.uploadsummary]$SUMMARY_FILE"
+          }
+
+          PR_ID=$(api GET "$API/pullrequests?searchCriteria.sourceRefName=refs/heads/$PR_BRANCH&searchCriteria.targetRefName=refs/heads/$PR_BASE_BRANCH&searchCriteria.status=active&$API_VERSION" \
+            | jq -r '.value[0].pullRequestId // empty')
+
+          git add -- "$SNAPSHOTS_DIR"
+
+          if git diff --cached --quiet; then
+            echo "Snapshots on $PR_BASE_BRANCH match — nothing to update."
+            if [[ -n "$PR_ID" ]]; then
+              api PATCH "$API/pullrequests/$PR_ID?$API_VERSION" '{"status":"abandoned"}' > /dev/null
+              echo "Abandoned obsolete PR !$PR_ID."
+            fi
+            if git_auth ls-remote --exit-code --heads origin "refs/heads/$PR_BRANCH" > /dev/null; then
+              git_auth push origin --delete "$PR_BRANCH"
+            fi
+            if [[ -n "$PR_ID" ]]; then
+              summary "### ✅ Visual snapshots up to date" "Snapshots on \`$PR_BASE_BRANCH\` match — abandoned obsolete PR !$PR_ID."
+            else
+              summary "### ✅ Visual snapshots up to date" "Snapshots on \`$PR_BASE_BRANCH\` match — no PR needed."
+            fi
+            exit 0
+          fi
+
+          CHANGED_FILES=$(git diff --cached --name-only -- "$SNAPSHOTS_DIR" | sed 's|.*/|- `|; s|$|`|')
+
+          # The fixed branch name follows the convention, but CI commits should
+          # never depend on local Git hooks.
+          LEFTHOOK=0 git -c user.name="Azure Pipelines" -c user.email="azure-pipelines@noreply" \
+            commit --quiet -m "$TITLE"
+
+          # Skip the push when the branch already holds exactly these snapshots.
+          if git_auth fetch --depth=1 --no-tags origin "refs/heads/$PR_BRANCH" 2> /dev/null \
+            && [[ "$(git rev-parse 'FETCH_HEAD^{tree}')" == "$(git rev-parse 'HEAD^{tree}')" ]]; then
+            echo "Branch $PR_BRANCH already holds these snapshots — skipping push."
+          else
+            git_auth push --force origin "HEAD:refs/heads/$PR_BRANCH"
+          fi
+
+          if [[ "$VISUAL_RESULT" == "Failed" ]]; then
+            INTRO="Visual tests failed in [QA run]($RUN_URL). The failing snapshots were regenerated against \`$BASE_URL\`."
+            REVIEW="Check the image diffs in the *Files* tab, or download the \`visual-report\` artifact from the run."
+          else
+            INTRO="Snapshots were regenerated manually in [QA run]($RUN_URL) against \`$BASE_URL\` (Visual tests were not run)."
+            REVIEW="Check the image diffs in the *Files* tab."
+          fi
+
+          BODY=$(cat <<EOF
+          ## TL;DR
+
+          $INTRO
+
+          **Review before merging:** $REVIEW Merge only if the changes are content updates, not broken UI.
+
+          ## Updated snapshots
+
+          $CHANGED_FILES
+          EOF
+          )
+          # Azure DevOps caps PR descriptions at 4000 characters.
+          BODY="${BODY:0:4000}"
+
+          if [[ -z "$PR_ID" ]]; then
+            PAYLOAD=$(jq -n \
+              --arg src "refs/heads/$PR_BRANCH" --arg tgt "refs/heads/$PR_BASE_BRANCH" \
+              --arg title "$TITLE" --arg body "$BODY" \
+              '{sourceRefName: $src, targetRefName: $tgt, title: $title, description: $body, labels: [{name: "auto-generated"}]}')
+            PR_JSON=$(api POST "$API/pullrequests?$API_VERSION" "$PAYLOAD")
+            OPERATION="Created"
+          else
+            PAYLOAD=$(jq -n --arg body "$BODY" '{description: $body}')
+            PR_JSON=$(api PATCH "$API/pullrequests/$PR_ID?$API_VERSION" "$PAYLOAD")
+            OPERATION="Updated"
+          fi
+
+          PR_ID=$(jq -r '.pullRequestId' <<< "$PR_JSON")
+          PR_URL="$(jq -r '.repository.webUrl' <<< "$PR_JSON")/pullrequest/$PR_ID"
+          echo "$OPERATION PR !$PR_ID: $PR_URL"
+          summary "### 📸 Visual snapshots PR" "$OPERATION PR: [!$PR_ID]($PR_URL)"
+        displayName: Create or update PR
+        env:
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+          BASE_URL: $(BASE_URL)
 
   - job: lhci_perfo
     displayName: "LHCI Performance tests"

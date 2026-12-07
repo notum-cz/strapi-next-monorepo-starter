@@ -352,6 +352,18 @@ jobs:
             docker save "$IMAGE" -o "$CACHE_FILE"
           fi
 
+      - name: Resolve PR branch name
+        id: pr_branch
+        run: |
+          # Rolling PR branch named by the repo's convention (<type>/<KEY>-0-<desc>).
+          # The ticket key is read from scripts/validate-branch-name.sh, so a fork
+          # with its own key keeps working. No key found -> no key in the name.
+          KEY=$(grep -oE '/[A-Z][A-Z0-9]*-\[0-9\]' scripts/validate-branch-name.sh 2>/dev/null \
+            | head -1 | sed -E 's#^/##; s#-\[0-9\]$##' || true)
+          BRANCH="feat/${KEY:+$KEY-0-}visual-snapshots-auto-update"
+          echo "PR branch: $BRANCH"
+          echo "name=$BRANCH" >> "$GITHUB_OUTPUT"
+
       - name: Regenerate Visual snapshots
         env:
           BASE_URL: ${{ env.BASE_URL }}
@@ -402,7 +414,7 @@ jobs:
           LEFTHOOK: "0"
         with:
           base: ${{ env.PR_BASE_BRANCH }}
-          branch: feat/STAR-0-visual-snapshots-auto-update
+          branch: ${{ steps.pr_branch.outputs.name }}
           delete-branch: true
           add-paths: ${{ env.SNAPSHOTS_DIR }}
           commit-message: "feat(tests-playwright): update visual snapshots"
