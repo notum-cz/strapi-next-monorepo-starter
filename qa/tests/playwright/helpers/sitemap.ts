@@ -98,7 +98,7 @@ export function requestTarget(url: string, baseURL: string): string {
  * Requests a file on the tested origin. Redirects are followed by hand, so
  * every hop is checked against the origin before it is requested.
  */
-async function requestOnOrigin(
+export async function requestOnOrigin(
   request: APIRequestContext,
   baseURL: string,
   url: string

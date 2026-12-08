@@ -197,7 +197,7 @@ pnpm tests:playwright:e2e:mock              # Playwright E2E, mock only
 pnpm tests:playwright:e2e:test:interactive  # Playwright E2E, UI mode
 pnpm tests:playwright:axe                   # Accessibility checks
 pnpm tests:playwright:seo                   # SEO checks
-pnpm tests:playwright:sitemap-crawl         # Every sitemap page answers 2xx (on demand)
+pnpm tests:playwright:sitemap-crawl         # Every sitemap page answers 2xx, no broken links (on demand)
 pnpm tests:playwright:visual                # Visual regression checks
 pnpm tests:playwright:visual:update         # Update visual snapshots
 pnpm tests:playwright:visual:docker         # Visual regression checks via Docker (CI-compatible)
@@ -262,6 +262,22 @@ test.describe("Title", () => {
 Local runs check only the structure, because the app's `APP_ENV` is unknown there.
 
 To check every page instead of a sample, run `pnpm tests:playwright:sitemap-crawl` (`crawl/sitemap-crawl.spec.ts`). It requests every page in `/sitemap.xml`, including each sitemap of an index (first 50), 5 at a time, and expects 2xx without a redirect. Each failing page is reported with its status, and a redirect with its target. It is not part of `pnpm tests:playwright:seo`, because a big sitemap takes long.
+
+The same run includes `crawl/broken-links.spec.ts`. It reads the server-rendered HTML of every page in the sitemap and collects internal links (`<a>`, `<area>`) and images (`<img>`, `<source srcset>` in `<picture>`, one candidate per image). Each unique URL is requested once and fails at HTTP 4xx or 5xx:
+
+- Only the tested origin is checked; external links are skipped. That includes Next.js image URLs (`/_next/image?url=…`), so a missing Strapi upload shows up too.
+- Redirects are followed while they stay on the origin. A redirect to another host (a login provider, say) counts as working.
+- A link to a sitemap page that loaded isn't requested again.
+- Each broken link is reported with the first pages it was found on.
+- Links rendered only on the client (after hydration) are not seen.
+
+To skip URLs (logout, downloads, routes with side effects), add patterns to `IGNORED_LINKS` at the top of the spec. They match the path and query.
+
+To run only the broken-link check:
+
+```bash
+pnpm -F @repo/tests-playwright exec playwright test crawl/broken-links --project=sitemap-crawl
+```
 
 ## Visual Regression
 
