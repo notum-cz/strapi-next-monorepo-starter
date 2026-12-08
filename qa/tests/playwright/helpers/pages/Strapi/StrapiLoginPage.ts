@@ -1,13 +1,12 @@
 import type { Locator, Page } from "@playwright/test"
 
+import { StrapiAdminPage } from "./StrapiAdminPage"
+
 /**
  * The Strapi admin sign-in form, on the `STRAPI_URL` origin. Strapi's own UI
  * (English by default), so the same in every project.
  */
-export class StrapiLoginPage {
-  private readonly page: Page
-  private readonly strapiUrl: string
-
+export class StrapiLoginPage extends StrapiAdminPage {
   readonly emailInput: Locator
   readonly passwordInput: Locator
   readonly showPasswordButton: Locator
@@ -21,8 +20,7 @@ export class StrapiLoginPage {
   readonly invalidEmailError: Locator
 
   constructor(page: Page, strapiUrl: string) {
-    this.page = page
-    this.strapiUrl = strapiUrl
+    super(page, strapiUrl)
 
     const main = page.getByRole("main")
     this.emailInput = main.getByRole("textbox", { name: "Email" })
@@ -43,11 +41,9 @@ export class StrapiLoginPage {
   }
 
   async goTo() {
-    const response = await this.page.goto(
-      new URL("/admin/auth/login", this.strapiUrl).href,
-      { waitUntil: "domcontentloaded" }
-    )
-    await this.page.waitForLoadState("networkidle")
+    const response = await this.open("/admin/auth/login")
+    // The admin renders the form client-side, once its app has loaded.
+    await this.emailInput.waitFor()
 
     return response
   }

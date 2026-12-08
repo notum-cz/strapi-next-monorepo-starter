@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto"
 
 import { expect, test } from "@playwright/test"
 
-import { StrapiDashboardPage } from "../../../helpers/pages/StrapiDashboardPage"
-import { StrapiLoginPage } from "../../../helpers/pages/StrapiLoginPage"
+import { StrapiDashboardPage } from "../../../helpers/pages/Strapi/StrapiDashboardPage"
+import { StrapiLoginPage } from "../../../helpers/pages/Strapi/StrapiLoginPage"
 import { ensureStrapiAdmin } from "../../../helpers/strapi-db"
 import { tags } from "../../../helpers/test-groups"
 

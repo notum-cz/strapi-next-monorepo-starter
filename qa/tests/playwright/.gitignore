@@ -6,6 +6,7 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 .env
+/.auth/
 /axe/reports/
 /perfo/.lighthouseci/
 /visual/visual.spec.ts-snapshots/darwin/
