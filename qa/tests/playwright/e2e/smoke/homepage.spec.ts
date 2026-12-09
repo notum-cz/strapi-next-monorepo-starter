@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test"
-
+import { expect, test } from "../../helpers/fixtures"
 import { HomePage } from "../../helpers/pages/HomePage"
 import { tags } from "../../helpers/test-groups"
 
