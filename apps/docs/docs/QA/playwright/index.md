@@ -317,7 +317,7 @@ It works from a snapshot, so the check keeps working after the old site is shut 
 3. Run `pnpm tests:playwright:migration` with `BASE_URL` on the new site. One test per page:
    - the path responds with 2xx, after any redirect;
    - the `<title>` matches the old one, compared like a line below. A soft check: a changed title is reported, and the content is still checked;
-   - every line of the old page has a match on the new one. Two lines match when they share enough words, ignoring case, diacritics and punctuation (`MIN_SIMILARITY`, 0.9), so a small edit passes and a rewritten or missing line fails. Order doesn't matter.
+   - every line of the old page has a match on the new one. Two lines match when they share enough words, ignoring case, diacritics and punctuation (`MIN_SIMILARITY`, 0.9), so a small edit passes and a rewritten or missing line fails. An old line the new site splits into several (another `<br>`, a paragraph cut in two) matches too. Order doesn't matter.
 
 Headings are lines like any other: an old heading may be an `<h1>` on the new site, or the other way round. Old sites often lack a proper H1, so the check doesn't compare it; the SEO suite checks the new site's H1.
 

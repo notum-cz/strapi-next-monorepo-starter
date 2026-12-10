@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 import { tags } from "../helpers/test-groups"
-import { extractContent, similarity, type Baseline } from "./content"
+import { extractContent, normalize, similarity, type Baseline } from "./content"
 import { MIN_SIMILARITY, NEW_CONTENT_SELECTOR } from "./migration.config"
 
 import baseline from "./baseline.json"
@@ -63,10 +63,15 @@ for (const old of pages) {
       )
       .toBeGreaterThanOrEqual(MIN_SIMILARITY)
 
-    const missing = old.lines.filter((line) =>
-      current.lines.every(
-        (candidate) => similarity(line, candidate) < MIN_SIMILARITY
-      )
+    // The new page's text in one piece, so an old line the new site splits
+    // into several (another <br>, a paragraph cut in two) still matches.
+    const currentText = ` ${normalize(current.lines.join(" "))} `
+    const missing = old.lines.filter(
+      (line) =>
+        !currentText.includes(` ${normalize(line)} `) &&
+        current.lines.every(
+          (candidate) => similarity(line, candidate) < MIN_SIMILARITY
+        )
     )
     expect(missing.length, missingReport(missing)).toBe(0)
   })
