@@ -19,6 +19,7 @@ import type { Options } from "k6/options"
 import {
   baseUrl,
   hostOf,
+  noPagesMessage,
   pagesFor,
   pageUrl,
   QA_GROUPS,
@@ -56,6 +57,10 @@ const SLOW_4G = {
   download: (1474.56 * 1024) / 8,
   upload: (675 * 1024) / 8,
 }
+
+/** Latency the device's network throttling adds to every request (ms). */
+const emulatedLatency = (mode: keyof typeof DEVICES) =>
+  DEVICES[mode].throttle ? SLOW_4G.latency : 0
 
 /** The two devices, matching Lighthouse's mobile and desktop presets. */
 const DEVICES = {
@@ -107,6 +112,12 @@ const RECORD_HISTORY = (__ENV.VITALS_HISTORY || "true") === "true"
 const BASE_URL = baseUrl()
 const PATHS = pagesFor("perfo", BASE_URL)
 /**
+ * The selected groups have no "perfo" pages (QA_GROUPS=auth, say): nothing to
+ * measure, so the run passes and records nothing — like the Playwright suites
+ * with --pass-with-no-tests. A mistyped group still fails in pagesFor().
+ */
+const NO_PAGES = PATHS.length === 0
+/**
  * BASE_URL as written to the history and investigations, which CI pushes to
  * Git: without `user:password@`, query and fragment. BASE_URL itself is only
  * used to navigate.
@@ -135,6 +146,8 @@ const VITALS = [
 ]
 
 const VISITS = DEVICE_MODES.length * PATHS.length * RUNS
+/** k6 refuses a scenario of 0 iterations: without pages, one that does nothing. */
+const ITERATIONS = Math.max(VISITS, 1)
 /**
  * 45 s per visit (a slow-4G load plus up to NETWORK_IDLE_MS), 15 minutes at
  * least. The CI jobs' timeouts (60 minutes) must stay above this plus set-up.
@@ -148,7 +161,7 @@ export const options: Options = {
       vus: 1,
       // Sequential (one browser at a time): a second Chrome running alongside
       // would compete for CPU and skew the throttled phone numbers.
-      iterations: VISITS,
+      iterations: ITERATIONS,
       maxDuration: `${MAX_DURATION_S}s`,
       options: { browser: { type: "chromium" } },
     },
@@ -160,7 +173,7 @@ export const options: Options = {
     // finish (not cut off by maxDuration or an error), and each loaded page
     // must have reported its vitals (the `vitals reported` check).
     checks: ["rate==1"],
-    iterations: [`count==${VISITS}`],
+    iterations: [`count==${ITERATIONS}`],
     ...Object.fromEntries(
       DEVICE_MODES.flatMap((mode) =>
         PATHS.flatMap((path) =>
@@ -191,10 +204,29 @@ const VITALS_REPORTED_SCRIPT = `() => {
 /** How long a loaded page may take to go network idle before the visit moves on. */
 const NETWORK_IDLE_MS = 15_000
 
+/**
+ * An error for the log, without what a URL in it may carry: `user:password@`
+ * and the query (tokens). The rest stays, so the failure is still clear.
+ */
+const safeError = (error: unknown) =>
+  String(error)
+    .replaceAll(/\/\/[^/\s@]*@/g, "//")
+    .replaceAll(/\?[^\s"'#]+/g, "?…")
+
 /** Name of the check that a visit loaded, one per page and device. */
 const loadCheck = (mode: string, path: string) => `status 200 · ${mode} ${path}`
+/** Name of the check that a loaded page reported its vitals. */
+const reportedCheck = (mode: string, path: string) =>
+  `vitals reported · ${mode} ${path}`
+/**
+ * Name of the one check per visit that says whether it was measured: status
+ * 200, vitals reported, nothing broke. The history counts failed visits by it.
+ */
+const measuredCheck = (mode: string, path: string) =>
+  `visit measured · ${mode} ${path}`
 
 export default async function () {
+  if (NO_PAGES) return
   // All visits of the first device, then all of the next.
   const visit = exec.scenario.iterationInTest
   const mode = DEVICE_MODES[Math.floor(visit / (PATHS.length * RUNS))]
@@ -210,30 +242,31 @@ export default async function () {
       ? { ...device.context, userAgent: mobileUserAgent() }
       : device.context
   )
+  let measured = false
   // The context closes whatever fails below, page set-up and page.close()
   // included, so no context is left open in the shared browser.
   try {
     // Watches the LCP element, layout shifts and long tasks from the first byte.
     await context.addInitScript(OBSERVE_SCRIPT)
     const page = await context.newPage()
-    await visitPage(page, mode, path, visit)
+    measured = await visitPage(page, mode, path, visit)
   } catch (error) {
     // A visit that broke (no page opened, say) must fail the run, not just
     // end the iteration: k6 still counts such an iteration as done.
-    console.error(`${mode} ${path}: ${String(error)}`)
-    check(false, { [`visit completed · ${mode} ${path}`]: (ok) => ok })
+    console.error(`${mode} ${path}: ${safeError(error)}`)
   } finally {
+    check(measured, { [measuredCheck(mode, path)]: (ok) => ok })
     await context.close()
   }
 }
 
-/** One visit: load the page, check it, collect the clues. */
+/** One visit: load the page, check it, collect the clues. True when it was measured. */
 async function visitPage(
   page: Page,
   mode: Mode,
   path: string,
   visit: number
-): Promise<void> {
+): Promise<boolean> {
   const device = DEVICES[mode]
   try {
     if (device.throttle) {
@@ -250,22 +283,26 @@ async function visitPage(
         waitUntil: "load",
       })
     } catch (error) {
-      console.error(`${mode} ${path}: ${String(error)}`)
+      console.error(`${mode} ${path}: ${safeError(error)}`)
     }
-    check(response, { [loadCheck(mode, path)]: (r) => r?.status() === 200 })
-    if (response) {
-      // Give late images (the LCP candidate, say) time to arrive, but no
-      // longer than NETWORK_IDLE_MS: a page that never goes quiet moves on.
-      try {
-        await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS })
-      } catch {
-        // Still busy after NETWORK_IDLE_MS: measure what is there.
-      }
-      // A vital without samples would pass its threshold (see `iterations`).
-      const reported = (await page.evaluate(VITALS_REPORTED_SCRIPT)) === true
-      check(reported, { [`vitals reported · ${mode} ${path}`]: (r) => r })
-      await recordDiagnostics(page, mode, path, visit)
+    const ok = check(response, {
+      [loadCheck(mode, path)]: (r) => r?.status() === 200,
+    })
+    if (!response) return false
+
+    // Give late images (the LCP candidate, say) time to arrive, but no
+    // longer than NETWORK_IDLE_MS: a page that never goes quiet moves on.
+    try {
+      await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS })
+    } catch {
+      // Still busy after NETWORK_IDLE_MS: measure what is there.
     }
+    // A vital without samples would pass its threshold (see `iterations`).
+    const reported = (await page.evaluate(VITALS_REPORTED_SCRIPT)) === true
+    check(reported, { [reportedCheck(mode, path)]: (r) => r })
+    await recordDiagnostics(page, mode, path, visit)
+
+    return ok && reported
   } finally {
     // Closing the page reports the final LCP and CLS, before its context closes.
     await page.close()
@@ -280,7 +317,7 @@ async function visitPage(
 
 /** Absolute path of a file next to this script (k6 hands back a file URL). */
 const local = (relative: string) =>
-  decodeURI(import.meta.resolve(relative)).replace(/^file:\/\//, "")
+  decodeURIComponent(import.meta.resolve(relative)).replace(/^file:\/\//, "")
 
 /**
  * The trend log. k6 can only write whole files, so the existing history is
@@ -399,6 +436,11 @@ function limit(label: string, value: number): string {
 }
 
 export function handleSummary(data: SummaryData): Record<string, string> {
+  if (NO_PAGES) {
+    return {
+      stdout: `\n⚠ ${noPagesMessage("perfo", BASE_URL)} — nothing measured, nothing recorded.\n\n`,
+    }
+  }
   const results = DEVICE_MODES.flatMap((mode) =>
     PATHS.map((path) => ({ mode, path }))
   ).map(({ mode, path }) => {
@@ -422,13 +464,14 @@ export function handleSummary(data: SummaryData): Record<string, string> {
       ).map(({ label }) => label)
     )
 
-    // A planned visit that didn't load (timeout, 404, 500) or never ran (the
-    // run was cut short) fails the row even when the median of the others is
-    // green.
-    const visits = data.root_group.checks.find(
-      ({ name }) => name === loadCheck(mode, path)
-    )
-    const failedVisits = RUNS - Math.min(visits?.passes ?? 0, RUNS)
+    // A planned visit that wasn't measured (timeout, 404, 500, no vitals, it
+    // broke) or never ran (the run was cut short) fails the row even when the
+    // median of the others is green. Each visit counts once.
+    const measuredVisits =
+      data.root_group.checks.find(
+        ({ name }) => name === measuredCheck(mode, path)
+      )?.passes ?? 0
+    const failedVisits = RUNS - Math.min(measuredVisits, RUNS)
 
     return {
       mode,
@@ -485,10 +528,10 @@ export function handleSummary(data: SummaryData): Record<string, string> {
         `${DEVICES[mode].label} · ${path} — why it isn't 🟢`,
         ...(failedVisits > 0
           ? [
-              `  ${failedVisits} of ${RUNS} visit(s) didn't load with status 200 or didn't run`,
+              `  ${failedVisits} of ${RUNS} visit(s) didn't load with status 200, didn't report their vitals, broke or didn't run`,
             ]
           : []),
-        ...explain(clues, notGreen, DEVICES[mode].throttle).map(
+        ...explain(clues, notGreen, emulatedLatency(mode)).map(
           (clue) => `  ${clue}`
         ),
       ])
@@ -566,7 +609,7 @@ export function handleSummary(data: SummaryData): Record<string, string> {
         const { findings, recommendations } = investigate(
           clues,
           notGreen,
-          DEVICES[mode].throttle
+          emulatedLatency(mode)
         )
 
         return [
@@ -574,7 +617,7 @@ export function handleSummary(data: SummaryData): Record<string, string> {
           "",
           ...(failedVisits > 0
             ? [
-                `**Didn't load:** ${failedVisits} of ${RUNS} visit(s) didn't return status 200 (timeout, error page or redirect) or didn't run (the run was cut short). Check the run log for the error.`,
+                `**Didn't load:** ${failedVisits} of ${RUNS} visit(s) didn't return status 200 (timeout, error page or redirect), didn't report their vitals, broke before they finished or didn't run (the run was cut short). Check the run log for the error.`,
                 "",
               ]
             : []),

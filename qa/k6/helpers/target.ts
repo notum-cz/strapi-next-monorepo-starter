@@ -17,9 +17,12 @@ import {
   type TestEnv,
 } from "../../shared/test-groups.ts"
 
-/** Opens a file relative to this module (decoded: k6 trips on `%20` in paths). */
+/**
+ * Opens a file relative to this module. Fully decoded: k6 trips on `%20` in
+ * paths, and decodeURI would leave `%23` for a `#` in a checkout path.
+ */
 function openRelative(path: string): string {
-  return open(decodeURI(import.meta.resolve(path)))
+  return open(decodeURIComponent(import.meta.resolve(path)))
 }
 
 /**
@@ -64,9 +67,8 @@ export function baseUrl(): string {
   if (!url) throw new Error("Set BASE_URL in qa/.env")
   // Without a protocol every visit fails ("Cannot navigate to invalid URL").
   if (!/^https?:\/\//i.test(url)) {
-    throw new Error(
-      `BASE_URL must start with http:// or https://, got "${url}"`
-    )
+    // Not the value itself: it may carry credentials or a token.
+    throw new Error("BASE_URL must start with http:// or https://")
   }
 
   return url
@@ -143,7 +145,8 @@ export const QA_GROUPS = __ENV.QA_GROUPS ?? DOT_ENV.QA_GROUPS ?? ""
  * does it: groups from QA_GROUPS, else what ENV_GROUPS lists for the
  * environment, and each group's pages for that environment — every page for
  * a local host. A mistyped group or environment fails the run instead of
- * testing nothing.
+ * testing nothing. Valid groups without pages of `suite` give an empty list:
+ * the caller decides whether that is an error (see noPagesMessage()).
  */
 export function pagesFor(suite: string, base: string): string[] {
   const urlsJson: unknown = JSON.parse(openRelative("../../shared/urls.json"))
@@ -198,11 +201,11 @@ export function pagesFor(suite: string, base: string): string[] {
         })
     ),
   ]
-  if (paths.length === 0) {
-    throw new Error(
-      `No "${suite}" pages for ${env ?? "a local run"}${QA_GROUPS ? ` and QA_GROUPS=${QA_GROUPS}` : ""} in shared/urls.json`
-    )
-  }
 
   return paths
+}
+
+/** Why pagesFor() came back empty: the selected groups have no pages of `suite` here. */
+export function noPagesMessage(suite: string, base: string): string {
+  return `No "${suite}" pages for ${testEnv(base) ?? "a local run"}${QA_GROUPS ? ` and QA_GROUPS=${QA_GROUPS}` : ""} in shared/urls.json`
 }

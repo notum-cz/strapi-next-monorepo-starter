@@ -245,7 +245,7 @@ test.describe("Title", () => {
 - New page to cover → add it under its group in `shared/urls.json`. Every check runs against it automatically.
 - New check → a new `test.describe` block inside the suite's `for (const { group, path } of PATHS)` loop.
 - Production-only checks (robots, Heroku references) `test.skip` themselves on every environment that does not [resolve to production](#test-groups), including local runs.
-- A page that does not answer with a 2xx status fails every check with its status, as in AXE, visual and Core Web Vitals.
+- A page that does not answer with a 2xx status fails every check with its status, as in AXE and visual. Core Web Vitals is stricter: it needs status 200, and any other status fails its `status 200` check.
 
 ## Visual Regression
 

@@ -501,9 +501,12 @@ jobs:
           git add -f "$(HISTORY_FILE)" "$INVESTIGATIONS"
           # Host and path only: credentials or a token in BASE_URL stay out of Git.
           TARGET=$(printf '%s' "$BASE_URL" | sed -E 's#^([a-zA-Z][a-zA-Z0-9+.-]*://)([^/?#]*@)?#\1#; s#[?#].*$##')
+          if git diff --cached --quiet; then
+            echo "No new rows to record."
+            exit 0
+          fi
           git commit -m "chore(qa): record Core Web Vitals for $TARGET" \
-            -m "Run: $(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)" \
-            || { echo "No new rows to record."; exit 0; }
+            -m "Run: $(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)"
           git push origin "$(HISTORY_BRANCH)"
         displayName: "Save Core Web Vitals history"
         condition: succeededOrFailed()
