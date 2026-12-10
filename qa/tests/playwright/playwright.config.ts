@@ -99,6 +99,18 @@ const specializedProjects: Project[] = [
     },
   },
   {
+    // Content of the old site (migration/baseline.json) against the new one.
+    name: "migration",
+    testMatch: ["migration/**/*.spec.ts"],
+    retries: 0,
+    use: {
+      ...devices["Desktop Chrome"],
+      trace: "off",
+      screenshot: "off",
+      video: "off",
+    },
+  },
+  {
     name: "axe",
     testMatch: ["axe/**/*.spec.ts"],
     workers: 1,
