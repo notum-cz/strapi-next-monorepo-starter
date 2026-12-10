@@ -19,6 +19,7 @@ import type { Options } from "k6/options"
 import {
   baseUrl,
   hostOf,
+  noPagesMessage,
   pagesFor,
   pageUrl,
   QA_GROUPS,
@@ -111,6 +112,12 @@ const RECORD_HISTORY = (__ENV.VITALS_HISTORY || "true") === "true"
 const BASE_URL = baseUrl()
 const PATHS = pagesFor("perfo", BASE_URL)
 /**
+ * The selected groups have no "perfo" pages (QA_GROUPS=auth, say): nothing to
+ * measure, so the run passes and records nothing — like the Playwright suites
+ * with --pass-with-no-tests. A mistyped group still fails in pagesFor().
+ */
+const NO_PAGES = PATHS.length === 0
+/**
  * BASE_URL as written to the history and investigations, which CI pushes to
  * Git: without `user:password@`, query and fragment. BASE_URL itself is only
  * used to navigate.
@@ -139,6 +146,8 @@ const VITALS = [
 ]
 
 const VISITS = DEVICE_MODES.length * PATHS.length * RUNS
+/** k6 refuses a scenario of 0 iterations: without pages, one that does nothing. */
+const ITERATIONS = Math.max(VISITS, 1)
 /**
  * 45 s per visit (a slow-4G load plus up to NETWORK_IDLE_MS), 15 minutes at
  * least. The CI jobs' timeouts (60 minutes) must stay above this plus set-up.
@@ -152,7 +161,7 @@ export const options: Options = {
       vus: 1,
       // Sequential (one browser at a time): a second Chrome running alongside
       // would compete for CPU and skew the throttled phone numbers.
-      iterations: VISITS,
+      iterations: ITERATIONS,
       maxDuration: `${MAX_DURATION_S}s`,
       options: { browser: { type: "chromium" } },
     },
@@ -164,7 +173,7 @@ export const options: Options = {
     // finish (not cut off by maxDuration or an error), and each loaded page
     // must have reported its vitals (the `vitals reported` check).
     checks: ["rate==1"],
-    iterations: [`count==${VISITS}`],
+    iterations: [`count==${ITERATIONS}`],
     ...Object.fromEntries(
       DEVICE_MODES.flatMap((mode) =>
         PATHS.flatMap((path) =>
@@ -199,6 +208,7 @@ const NETWORK_IDLE_MS = 15_000
 const loadCheck = (mode: string, path: string) => `status 200 · ${mode} ${path}`
 
 export default async function () {
+  if (NO_PAGES) return
   // All visits of the first device, then all of the next.
   const visit = exec.scenario.iterationInTest
   const mode = DEVICE_MODES[Math.floor(visit / (PATHS.length * RUNS))]
@@ -403,6 +413,11 @@ function limit(label: string, value: number): string {
 }
 
 export function handleSummary(data: SummaryData): Record<string, string> {
+  if (NO_PAGES) {
+    return {
+      stdout: `\n⚠ ${noPagesMessage("perfo", BASE_URL)} — nothing measured, nothing recorded.\n\n`,
+    }
+  }
   const results = DEVICE_MODES.flatMap((mode) =>
     PATHS.map((path) => ({ mode, path }))
   ).map(({ mode, path }) => {

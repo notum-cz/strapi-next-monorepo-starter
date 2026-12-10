@@ -143,7 +143,8 @@ export const QA_GROUPS = __ENV.QA_GROUPS ?? DOT_ENV.QA_GROUPS ?? ""
  * does it: groups from QA_GROUPS, else what ENV_GROUPS lists for the
  * environment, and each group's pages for that environment — every page for
  * a local host. A mistyped group or environment fails the run instead of
- * testing nothing.
+ * testing nothing. Valid groups without pages of `suite` give an empty list:
+ * the caller decides whether that is an error (see noPagesMessage()).
  */
 export function pagesFor(suite: string, base: string): string[] {
   const urlsJson: unknown = JSON.parse(openRelative("../urls.json"))
@@ -202,11 +203,11 @@ export function pagesFor(suite: string, base: string): string[] {
         })
     ),
   ]
-  if (paths.length === 0) {
-    throw new Error(
-      `No "${suite}" pages for ${env ?? "a local run"}${QA_GROUPS ? ` and QA_GROUPS=${QA_GROUPS}` : ""} in helpers/urls.json`
-    )
-  }
 
   return paths
+}
+
+/** Why pagesFor() came back empty: the selected groups have no pages of `suite` here. */
+export function noPagesMessage(suite: string, base: string): string {
+  return `No "${suite}" pages for ${testEnv(base) ?? "a local run"}${QA_GROUPS ? ` and QA_GROUPS=${QA_GROUPS}` : ""} in helpers/urls.json`
 }

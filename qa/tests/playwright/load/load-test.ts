@@ -15,6 +15,7 @@ import type { Options, Scenario } from "k6/options"
 import {
   baseUrl,
   hostOf,
+  noPagesMessage,
   pagesFor,
   pageUrl,
   testEnv,
@@ -51,6 +52,8 @@ const BASE_URL = baseUrl()
 const HOST = hostOf(BASE_URL)
 const ENV = testEnv(BASE_URL)
 const PATHS = pagesFor("load", BASE_URL)
+// A load test without pages would report nothing under load: fail instead.
+if (PATHS.length === 0) throw new Error(noPagesMessage("load", BASE_URL))
 
 const VUS = {
   preAllocatedVUs: Math.max(5, RPS * 5),
