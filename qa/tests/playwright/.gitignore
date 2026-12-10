@@ -8,6 +8,9 @@ node_modules/
 .env
 /.auth/
 /axe/reports/
-/perfo/.lighthouseci/
+/perfo/report.html
+/perfo/web-vitals-history.md
+/perfo/investigations/*
+!/perfo/investigations/.gitkeep
 /visual/visual.spec.ts-snapshots/darwin/
 /load/report.html
