@@ -17,9 +17,12 @@ import {
   type TestEnv,
 } from "../test-groups.ts"
 
-/** Opens a file relative to this module (decoded: k6 trips on `%20` in paths). */
+/**
+ * Opens a file relative to this module. Fully decoded: k6 trips on `%20` in
+ * paths, and decodeURI would leave `%23` for a `#` in a checkout path.
+ */
 function openRelative(path: string): string {
-  return open(decodeURI(import.meta.resolve(path)))
+  return open(decodeURIComponent(import.meta.resolve(path)))
 }
 
 /**
@@ -64,9 +67,8 @@ export function baseUrl(): string {
   if (!url) throw new Error("Set BASE_URL in qa/tests/playwright/.env")
   // Without a protocol every visit fails ("Cannot navigate to invalid URL").
   if (!/^https?:\/\//i.test(url)) {
-    throw new Error(
-      `BASE_URL must start with http:// or https://, got "${url}"`
-    )
+    // Not the value itself: it may carry credentials or a token.
+    throw new Error("BASE_URL must start with http:// or https://")
   }
 
   return url

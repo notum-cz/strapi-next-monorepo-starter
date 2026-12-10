@@ -3,14 +3,14 @@ name: write-tests
 description: >
   Use when asked to add or extend automated tests — e.g. "write test",
   "add test", "cover X with tests", "reproduce with a test", "test
-  this", "e2e test", "playwright test", "load test", "k6", "web vitals".
-  Covers Vitest (apps/ui, apps/strapi), Playwright (qa/tests/playwright:
-  e2e, visual, axe, seo) and the k6 load and Core Web Vitals tests
-  (qa/tests/playwright/load, qa/tests/playwright/perfo).
+  this", "e2e test", "playwright test", "load test", "k6", "web vitals",
+  "core web vitals", "accessibility test", "seo test", "visual regression".
 argument-hint: "[file-or-feature-to-cover]"
 ---
 
 # Write Tests
+
+Covers Vitest (`apps/ui`, `apps/strapi`), Playwright (`qa/tests/playwright`: e2e, visual, axe, seo) and the k6 load and Core Web Vitals tests (`qa/tests/playwright/load`, `qa/tests/playwright/perfo`).
 
 Add or extend tests using the starter's existing conventions. Do not introduce new test frameworks. Do not invent new helpers when an existing one fits.
 

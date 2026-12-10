@@ -204,8 +204,23 @@ const VITALS_REPORTED_SCRIPT = `() => {
 /** How long a loaded page may take to go network idle before the visit moves on. */
 const NETWORK_IDLE_MS = 15_000
 
+/**
+ * An error for the log, without what a URL in it may carry: `user:password@`
+ * and the query (tokens). The rest stays, so the failure is still clear.
+ */
+const safeError = (error: unknown) =>
+  String(error)
+    .replaceAll(/\/\/[^/\s@]*@/g, "//")
+    .replaceAll(/\?[^\s"'#]+/g, "?…")
+
 /** Name of the check that a visit loaded, one per page and device. */
 const loadCheck = (mode: string, path: string) => `status 200 · ${mode} ${path}`
+/** Name of the check that a loaded page reported its vitals. */
+const reportedCheck = (mode: string, path: string) =>
+  `vitals reported · ${mode} ${path}`
+/** Name of the check that fails when a visit broke before it finished. */
+const completedCheck = (mode: string, path: string) =>
+  `visit completed · ${mode} ${path}`
 
 export default async function () {
   if (NO_PAGES) return
@@ -234,8 +249,8 @@ export default async function () {
   } catch (error) {
     // A visit that broke (no page opened, say) must fail the run, not just
     // end the iteration: k6 still counts such an iteration as done.
-    console.error(`${mode} ${path}: ${String(error)}`)
-    check(false, { [`visit completed · ${mode} ${path}`]: (ok) => ok })
+    console.error(`${mode} ${path}: ${safeError(error)}`)
+    check(false, { [completedCheck(mode, path)]: (ok) => ok })
   } finally {
     await context.close()
   }
@@ -264,7 +279,7 @@ async function visitPage(
         waitUntil: "load",
       })
     } catch (error) {
-      console.error(`${mode} ${path}: ${String(error)}`)
+      console.error(`${mode} ${path}: ${safeError(error)}`)
     }
     check(response, { [loadCheck(mode, path)]: (r) => r?.status() === 200 })
     if (response) {
@@ -277,7 +292,7 @@ async function visitPage(
       }
       // A vital without samples would pass its threshold (see `iterations`).
       const reported = (await page.evaluate(VITALS_REPORTED_SCRIPT)) === true
-      check(reported, { [`vitals reported · ${mode} ${path}`]: (r) => r })
+      check(reported, { [reportedCheck(mode, path)]: (r) => r })
       await recordDiagnostics(page, mode, path, visit)
     }
   } finally {
@@ -294,7 +309,7 @@ async function visitPage(
 
 /** Absolute path of a file next to this script (k6 hands back a file URL). */
 const local = (relative: string) =>
-  decodeURI(import.meta.resolve(relative)).replace(/^file:\/\//, "")
+  decodeURIComponent(import.meta.resolve(relative)).replace(/^file:\/\//, "")
 
 /**
  * The trend log. k6 can only write whole files, so the existing history is
@@ -441,13 +456,20 @@ export function handleSummary(data: SummaryData): Record<string, string> {
       ).map(({ label }) => label)
     )
 
-    // A planned visit that didn't load (timeout, 404, 500) or never ran (the
-    // run was cut short) fails the row even when the median of the others is
-    // green.
-    const visits = data.root_group.checks.find(
-      ({ name }) => name === loadCheck(mode, path)
+    // A planned visit that didn't load (timeout, 404, 500), didn't report its
+    // vitals, broke before it finished or never ran (the run was cut short)
+    // fails the row even when the median of the others is green. One visit
+    // can fail more than one check, so the count stops at RUNS.
+    const checkOf = (name: string) =>
+      data.root_group.checks.find((check) => check.name === name)
+    const loadedVisits = checkOf(loadCheck(mode, path))?.passes ?? 0
+    const failedVisits = Math.min(
+      RUNS,
+      RUNS -
+        Math.min(loadedVisits, RUNS) +
+        (checkOf(reportedCheck(mode, path))?.fails ?? 0) +
+        (checkOf(completedCheck(mode, path))?.fails ?? 0)
     )
-    const failedVisits = RUNS - Math.min(visits?.passes ?? 0, RUNS)
 
     return {
       mode,
@@ -504,7 +526,7 @@ export function handleSummary(data: SummaryData): Record<string, string> {
         `${DEVICES[mode].label} · ${path} — why it isn't 🟢`,
         ...(failedVisits > 0
           ? [
-              `  ${failedVisits} of ${RUNS} visit(s) didn't load with status 200 or didn't run`,
+              `  ${failedVisits} of ${RUNS} visit(s) didn't load with status 200, didn't report their vitals, broke or didn't run`,
             ]
           : []),
         ...explain(clues, notGreen, emulatedLatency(mode)).map(
@@ -593,7 +615,7 @@ export function handleSummary(data: SummaryData): Record<string, string> {
           "",
           ...(failedVisits > 0
             ? [
-                `**Didn't load:** ${failedVisits} of ${RUNS} visit(s) didn't return status 200 (timeout, error page or redirect) or didn't run (the run was cut short). Check the run log for the error.`,
+                `**Didn't load:** ${failedVisits} of ${RUNS} visit(s) didn't return status 200 (timeout, error page or redirect), didn't report their vitals, broke before they finished or didn't run (the run was cut short). Check the run log for the error.`,
                 "",
               ]
             : []),

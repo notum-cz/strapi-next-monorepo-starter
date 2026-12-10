@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Core Web Vitals (k6)
 
-Measures how fast pages feel to a visitor: [Core Web Vitals](https://web.dev/articles/vitals), the same metrics Google uses for search ranking. It uses the [k6 browser module](https://grafana.com/docs/k6/latest/using-k6-browser/), so it shares a tool with the [load tests](./load-testing.md). The whole test is one TypeScript file: `qa/tests/playwright/perfo/web-vitals.ts`.
+Measures how fast pages feel to a visitor: [Core Web Vitals](https://web.dev/articles/vitals), the same metrics Google uses for search ranking. It uses the [k6 browser module](https://grafana.com/docs/k6/latest/using-k6-browser/), so it shares a tool with the [load tests](./load-testing.md). The test starts from `qa/tests/playwright/perfo/web-vitals.ts`; it picks its pages with `qa/tests/playwright/helpers/k6/target.ts` and collects the clues for investigations in `qa/tests/playwright/perfo/diagnostics.ts`.
 
 ## Run
 
@@ -70,8 +70,8 @@ Investigations are kept too, so every past failure stays explained.
 
 - **Where it lives:** on its own branch, `qa/web-vitals-history`, which holds nothing but the history and the investigations. Open it on GitHub by switching to that branch. It never lands in `dev`, so it adds no noise to PRs and causes no merge conflicts. On code branches these files are gitignored.
 - **Who writes it:** every run. Locally the files are your own log: gitignored and never pushed, so local rows (your hardware, your network, your `BASE_URL`) don't mix with the shared CI trend. Skip recording for one run with `VITALS_HISTORY=false pnpm tests:k6:vitals`; the clues are then printed to the terminal instead.
-- **When:** on a manual run with Core Web Vitals ticked. A weekly schedule, Mondays at 03:00 UTC, is prepared but commented out (`0 3 * * 1` in `.github/workflows/qa.yml`, the `Weekly Core Web Vitals` schedule in `.azuredevops/pipelines/qa.yml`) — uncomment it to turn it on. Scheduled runs use the default branch and the `BASE_URL` variable, which must include `https://`.
-- **How:** the `web_vitals` job (GitHub Actions and Azure DevOps) fetches the history from the branch, runs the test, which appends rows and writes an investigation, and pushes both back from a separate Git worktree, so the checked-out code is left alone. Failing runs are recorded too; a run in which no page loaded (the browser didn't start, a `BASE_URL` without `https://`, the site was down) is not, and it fails the job, since it says nothing about the pages. CI starts Chrome with `K6_BROWSER_ARGS=no-sandbox`, because Ubuntu 24.04 runners block the sandbox and Chrome aborts at launch.
+- **When:** on a manual run with Core Web Vitals ticked. A weekly schedule, Mondays at 03:00 UTC, is prepared but commented out (`0 3 * * 1` in `.github/workflows/qa.yml`, the `Weekly Core Web Vitals` schedule in `.azuredevops/pipelines/qa.yml`) — uncomment it to turn it on. Scheduled runs use the default branch and the `BASE_URL` variable, which must start with `http://` or `https://`.
+- **How:** the `web_vitals` job (GitHub Actions and Azure DevOps) fetches the history from the branch, runs the test, which appends rows and writes an investigation, and pushes both back from a separate Git worktree, so the checked-out code is left alone. Failing runs are recorded too; a run in which no page loaded (the browser didn't start, a `BASE_URL` without `http://` or `https://`, the site was down) is not, and it fails the job, since it says nothing about the pages. CI starts Chrome with `K6_BROWSER_ARGS=no-sandbox`, because Ubuntu 24.04 runners block the sandbox and Chrome aborts at launch.
 - **Setup:**
   - **GitHub:** works as is. The job asks for `contents: write`, and runs queue, so two at once can't overwrite each other's rows.
   - **Azure DevOps:** the project's build service needs **Contribute** and **Create branch** on the repository (Project settings → Repositories → Security). Azure doesn't queue the runs: if another run recorded while this one was testing, this run stops at "Save" instead of overwriting its rows; re-run it.
@@ -120,4 +120,4 @@ The clues reach the summary as passing checks named `ⓘ …` (k6 passes nothing
 
 ## CI
 
-The QA workflow (GitHub Actions and Azure DevOps) has a **Core Web Vitals (k6)** checkbox. It installs k6, runs `pnpm tests:k6:vitals` against `base_url`, and uploads `report.html` as the `web-vitals-report` artifact on every run, pass or fail.
+The QA workflow (GitHub Actions and Azure DevOps) has a **Core Web Vitals (k6)** checkbox. It installs k6, runs `pnpm tests:k6:vitals` against `base_url`, and uploads `report.html` as the `web-vitals-report` artifact, pass or fail. A run that stops at start-up (invalid `BASE_URL`, no browser) writes no report, so there is nothing to upload.
