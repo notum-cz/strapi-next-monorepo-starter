@@ -15,7 +15,7 @@ on:
       run_e2e: { type: boolean, default: false }
       run_axe: { type: boolean, default: false }
       run_seo: { type: boolean, default: false }
-      run_lhci_perfo: { type: boolean, default: false }
+      run_web_vitals: { type: boolean, default: false }
       run_visual: { type: boolean, default: false }
       run_visual_update: { type: boolean, default: false }
       base_url: { type: string, required: false, default: "" }
@@ -30,7 +30,7 @@ on:
 
 ## Job structure
 
-- 6 jobs: `e2e`, `axe`, `seo`, `visual`, `visual_update`, `lhci_perfo`.
+- 6 jobs: `e2e`, `axe`, `seo`, `visual`, `visual_update`, `web_vitals`.
 - Each gated by `if: ${{ inputs.run_X }}`, no `needs:` between them → they run in parallel.
 - Exception: `visual_update` has `needs: [visual]` — it reacts to the visual result (see [below](#automatic-visual-snapshots-pr)).
 - Unchecked = _skipped_, not failed.
@@ -55,7 +55,7 @@ concurrency:
 | `axe`        | `axe-report`                             | tarball                                               |
 | `seo`        | `seo-report`                             | tarball                                               |
 | `visual`     | `visual-report`                          | only if a comparison actually ran                     |
-| `lhci_perfo` | `perfo-report`                           | `if: always()` — even on a green run                  |
+| `web_vitals` | `web-vitals-report`                      | `if: always()` — even on a green run                  |
 
 - `retention-days: 7`, `if-no-files-found: warn` — nothing to upload ≠ failure.
 
@@ -105,17 +105,19 @@ Visual tests often fail only because the **content** changed, not because the UI
 
 ```yaml
 # schedule:
+#   - cron: "0 3 * * 1"
 #   - cron: "0 0 * * 1-5"
 ```
 
-- 00:00 UTC on weekdays.
-- **Uncommenting alone isn't enough** — `if: inputs.run_X` is always false outside `workflow_dispatch`.
-- Each job additionally needs: `if: ${{ inputs.run_e2e || github.event_name == 'schedule' }}`.
+- `0 3 * * 1` — Core Web Vitals, Mondays 03:00 UTC. The `web_vitals` job already runs on it; nothing else does.
+- `0 0 * * 1-5` — 00:00 UTC on weekdays, for the other suites.
+- **Uncommenting the weekday cron alone isn't enough** — `if: inputs.run_X` is always false outside `workflow_dispatch`.
+- Each job that should run on it additionally needs: `if: ${{ inputs.run_e2e || github.event.schedule == '0 0 * * 1-5' }}`. Match the cron string, not `github.event_name == 'schedule'`, or the job also runs on the weekly Core Web Vitals cron.
 - `run-name` already handles "SCHEDULED" on its own, and `visual_update` already reacts to scheduled visual failures.
 
 **Decide before enabling:**
 
-- Which suites run nightly (not the whole Visual+Lighthouse combo — slowest).
+- Which suites run nightly (not Visual — the slowest).
 - `vars.BASE_URL` must point at something stable (no one types it in by hand).
 - How a failure gets noticed (the default email is easy to miss → Slack/Teams).
 - Multiple `cron:` entries are fine (nightly smoke + weekly full run).
