@@ -24,8 +24,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p load"
   },
   "dependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "axe-core": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
+    "axe-core": "4.14.1",
     "get-sitemap-links": "1.1.0"
   },
   "devDependencies": {

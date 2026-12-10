@@ -7,6 +7,14 @@ import { tags } from "../helpers/test-groups"
 
 import urls from "../helpers/urls.json"
 
+/**
+ * The target is WCAG 2.2 AA. axe's defaults cover WCAG 2.0 and 2.1 A/AA plus
+ * best practices; its only WCAG 2.2 A/AA rule, target-size (2.5.8, targets at
+ * least 24 × 24 px), is off by default, so it is switched on here. The other
+ * new 2.2 criteria can't be checked automatically: see the QA docs.
+ */
+const WCAG_22_RULES = { "target-size": { enabled: true } }
+
 // Rule IDs that should be treated as warnings instead of errors on all pages.
 const GLOBAL_WARNING_RULE_IDS = new Set<string>()
 
@@ -63,7 +71,7 @@ test.describe("AXE accessibility", () => {
       const results: AxeResults = await excludeSelectors
         .reduce(
           (builder, selector) => builder.exclude(selector),
-          new AxeBuilder({ page })
+          new AxeBuilder({ page }).options({ rules: WCAG_22_RULES })
         )
         .analyze()
 
