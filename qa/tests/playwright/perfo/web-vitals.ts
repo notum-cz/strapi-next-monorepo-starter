@@ -57,6 +57,10 @@ const SLOW_4G = {
   upload: (675 * 1024) / 8,
 }
 
+/** Latency the device's network throttling adds to every request (ms). */
+const emulatedLatency = (mode: keyof typeof DEVICES) =>
+  DEVICES[mode].throttle ? SLOW_4G.latency : 0
+
 /** The two devices, matching Lighthouse's mobile and desktop presets. */
 const DEVICES = {
   mobile: {
@@ -488,7 +492,7 @@ export function handleSummary(data: SummaryData): Record<string, string> {
               `  ${failedVisits} of ${RUNS} visit(s) didn't load with status 200 or didn't run`,
             ]
           : []),
-        ...explain(clues, notGreen, DEVICES[mode].throttle).map(
+        ...explain(clues, notGreen, emulatedLatency(mode)).map(
           (clue) => `  ${clue}`
         ),
       ])
@@ -566,7 +570,7 @@ export function handleSummary(data: SummaryData): Record<string, string> {
         const { findings, recommendations } = investigate(
           clues,
           notGreen,
-          DEVICES[mode].throttle
+          emulatedLatency(mode)
         )
 
         return [

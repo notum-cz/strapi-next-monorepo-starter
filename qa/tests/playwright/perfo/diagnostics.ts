@@ -270,7 +270,8 @@ const kB = (bytes: number | undefined) =>
 export function explain(
   clues: Clues,
   notGreen: Set<string>,
-  throttled: boolean
+  /** Emulated network latency of the device (ms), 0 when unthrottled. */
+  emulatedLatency: number
 ): string[] {
   const lines: string[] = []
   if (notGreen.has("LCP")) {
@@ -289,7 +290,7 @@ export function explain(
   }
   if (notGreen.has("TTFB")) {
     lines.push(
-      `TTFB → before the request ${clues.number("beforeRequest") ?? "?"} ms (redirects: ${clues.number("redirects") ?? "?"}) + waiting for the server ${clues.number("wait") ?? "?"} ms${throttled ? " (includes 562 ms emulated 4G latency)" : ""}`
+      `TTFB → before the request ${clues.number("beforeRequest") ?? "?"} ms (redirects: ${clues.number("redirects") ?? "?"}) + waiting for the server ${clues.number("wait") ?? "?"} ms${emulatedLatency ? ` (includes ${emulatedLatency} ms emulated network latency)` : ""}`
     )
   }
   if (notGreen.has("CLS")) {
@@ -473,12 +474,13 @@ function fcpPart(clues: Clues, notGreen: Set<string>): Part {
 function ttfbPart(
   clues: Clues,
   notGreen: Set<string>,
-  throttled: boolean
+  /** Emulated network latency of the device (ms), 0 when unthrottled. */
+  emulatedLatency: number
 ): Part {
   const wait = clues.number("wait")
   const redirects = clues.number("redirects") ?? 0
   const findings = [
-    `**TTFB breakdown:** before the request ${clues.number("beforeRequest") ?? "?"} ms (redirects ${redirects}, DNS ${clues.number("dns") ?? "?"} ms, connecting ${clues.number("connect") ?? "?"} ms) + waiting for the server ${wait ?? "?"} ms${throttled ? " (includes 562 ms emulated 4G latency)" : ""}`,
+    `**TTFB breakdown:** before the request ${clues.number("beforeRequest") ?? "?"} ms (redirects ${redirects}, DNS ${clues.number("dns") ?? "?"} ms, connecting ${clues.number("connect") ?? "?"} ms) + waiting for the server ${wait ?? "?"} ms${emulatedLatency ? ` (includes ${emulatedLatency} ms emulated network latency)` : ""}`,
   ]
   if (!notGreen.has("TTFB")) return { findings, recommendations: [] }
 
@@ -489,7 +491,7 @@ function ttfbPart(
       text: `The page is reached through ${redirects} redirect(s). Link to the final URL (trailing slash, www, locale prefix) — check \`BASE_URL\` and the paths in \`helpers/urls.json\` too.`,
     })
   }
-  const serverWait = (wait ?? 0) - (throttled ? 562 : 0)
+  const serverWait = Math.round((wait ?? 0) - emulatedLatency)
   if (serverWait > 400) {
     recommendations.push({
       area: "Infra",
@@ -585,12 +587,13 @@ function weightPart(clues: Clues): Part {
 export function investigate(
   clues: Clues,
   notGreen: Set<string>,
-  throttled: boolean
+  /** Emulated network latency of the device (ms), 0 when unthrottled. */
+  emulatedLatency: number
 ): Part {
   const parts = [
     lcpPart(clues, notGreen),
     fcpPart(clues, notGreen),
-    ttfbPart(clues, notGreen, throttled),
+    ttfbPart(clues, notGreen, emulatedLatency),
     clsPart(clues, notGreen),
     weightPart(clues),
   ]
