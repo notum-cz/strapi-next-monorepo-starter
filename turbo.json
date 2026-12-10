@@ -147,9 +147,15 @@
       "cache": false,
       "persistent": false
     },
-    "lhci-perfo-check": {
+    "k6-load-test": {
       "cache": false,
-      "persistent": false
+      "persistent": false,
+      "passThroughEnv": ["LOAD_*"]
+    },
+    "k6-web-vitals": {
+      "cache": false,
+      "persistent": false,
+      "passThroughEnv": ["VITALS_*", "K6_BROWSER_*"]
     },
     "playwright-visual-tests": {
       "cache": false,
