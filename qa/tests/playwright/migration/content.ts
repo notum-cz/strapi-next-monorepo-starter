@@ -110,11 +110,16 @@ export async function extractContent(
     if (!(await trigger.isVisible())) continue
 
     // A real click, so controls that react to mousedown or pointerdown (Radix
-    // tabs) open too. One that something covers is skipped, not fatal.
+    // tabs) open too. A failed one stops the run: skipping it would leave its
+    // text out unnoticed. Something covering it (a cookie banner) is the
+    // usual cause.
     try {
       await trigger.click({ timeout: 5000 })
-    } catch {
-      continue
+    } catch (error) {
+      const label = (await trigger.textContent())?.trim()
+      throw new Error(`Could not open "${label}" on ${page.url()}`, {
+        cause: error,
+      })
     }
 
     if ((await trigger.getAttribute("role")) === "tab") {
