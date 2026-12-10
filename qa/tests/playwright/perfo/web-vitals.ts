@@ -218,9 +218,12 @@ const loadCheck = (mode: string, path: string) => `status 200 · ${mode} ${path}
 /** Name of the check that a loaded page reported its vitals. */
 const reportedCheck = (mode: string, path: string) =>
   `vitals reported · ${mode} ${path}`
-/** Name of the check that fails when a visit broke before it finished. */
-const completedCheck = (mode: string, path: string) =>
-  `visit completed · ${mode} ${path}`
+/**
+ * Name of the one check per visit that says whether it was measured: status
+ * 200, vitals reported, nothing broke. The history counts failed visits by it.
+ */
+const measuredCheck = (mode: string, path: string) =>
+  `visit measured · ${mode} ${path}`
 
 export default async function () {
   if (NO_PAGES) return
@@ -239,30 +242,31 @@ export default async function () {
       ? { ...device.context, userAgent: mobileUserAgent() }
       : device.context
   )
+  let measured = false
   // The context closes whatever fails below, page set-up and page.close()
   // included, so no context is left open in the shared browser.
   try {
     // Watches the LCP element, layout shifts and long tasks from the first byte.
     await context.addInitScript(OBSERVE_SCRIPT)
     const page = await context.newPage()
-    await visitPage(page, mode, path, visit)
+    measured = await visitPage(page, mode, path, visit)
   } catch (error) {
     // A visit that broke (no page opened, say) must fail the run, not just
     // end the iteration: k6 still counts such an iteration as done.
     console.error(`${mode} ${path}: ${safeError(error)}`)
-    check(false, { [completedCheck(mode, path)]: (ok) => ok })
   } finally {
+    check(measured, { [measuredCheck(mode, path)]: (ok) => ok })
     await context.close()
   }
 }
 
-/** One visit: load the page, check it, collect the clues. */
+/** One visit: load the page, check it, collect the clues. True when it was measured. */
 async function visitPage(
   page: Page,
   mode: Mode,
   path: string,
   visit: number
-): Promise<void> {
+): Promise<boolean> {
   const device = DEVICES[mode]
   try {
     if (device.throttle) {
@@ -281,20 +285,24 @@ async function visitPage(
     } catch (error) {
       console.error(`${mode} ${path}: ${safeError(error)}`)
     }
-    check(response, { [loadCheck(mode, path)]: (r) => r?.status() === 200 })
-    if (response) {
-      // Give late images (the LCP candidate, say) time to arrive, but no
-      // longer than NETWORK_IDLE_MS: a page that never goes quiet moves on.
-      try {
-        await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS })
-      } catch {
-        // Still busy after NETWORK_IDLE_MS: measure what is there.
-      }
-      // A vital without samples would pass its threshold (see `iterations`).
-      const reported = (await page.evaluate(VITALS_REPORTED_SCRIPT)) === true
-      check(reported, { [reportedCheck(mode, path)]: (r) => r })
-      await recordDiagnostics(page, mode, path, visit)
+    const ok = check(response, {
+      [loadCheck(mode, path)]: (r) => r?.status() === 200,
+    })
+    if (!response) return false
+
+    // Give late images (the LCP candidate, say) time to arrive, but no
+    // longer than NETWORK_IDLE_MS: a page that never goes quiet moves on.
+    try {
+      await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS })
+    } catch {
+      // Still busy after NETWORK_IDLE_MS: measure what is there.
     }
+    // A vital without samples would pass its threshold (see `iterations`).
+    const reported = (await page.evaluate(VITALS_REPORTED_SCRIPT)) === true
+    check(reported, { [reportedCheck(mode, path)]: (r) => r })
+    await recordDiagnostics(page, mode, path, visit)
+
+    return ok && reported
   } finally {
     // Closing the page reports the final LCP and CLS, before its context closes.
     await page.close()
@@ -456,20 +464,14 @@ export function handleSummary(data: SummaryData): Record<string, string> {
       ).map(({ label }) => label)
     )
 
-    // A planned visit that didn't load (timeout, 404, 500), didn't report its
-    // vitals, broke before it finished or never ran (the run was cut short)
-    // fails the row even when the median of the others is green. One visit
-    // can fail more than one check, so the count stops at RUNS.
-    const checkOf = (name: string) =>
-      data.root_group.checks.find((check) => check.name === name)
-    const loadedVisits = checkOf(loadCheck(mode, path))?.passes ?? 0
-    const failedVisits = Math.min(
-      RUNS,
-      RUNS -
-        Math.min(loadedVisits, RUNS) +
-        (checkOf(reportedCheck(mode, path))?.fails ?? 0) +
-        (checkOf(completedCheck(mode, path))?.fails ?? 0)
-    )
+    // A planned visit that wasn't measured (timeout, 404, 500, no vitals, it
+    // broke) or never ran (the run was cut short) fails the row even when the
+    // median of the others is green. Each visit counts once.
+    const measuredVisits =
+      data.root_group.checks.find(
+        ({ name }) => name === measuredCheck(mode, path)
+      )?.passes ?? 0
+    const failedVisits = RUNS - Math.min(measuredVisits, RUNS)
 
     return {
       mode,
