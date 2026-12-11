@@ -20,6 +20,43 @@ function normalizePath(url: string): string {
   }
 }
 
+/** "cs" from "cs", "cs-CZ" or "CS_cz": the language without its region. */
+function language(tag: string | null): string {
+  return (tag ?? "").split(/[-_]/, 1)[0].toLowerCase()
+}
+
+/**
+ * The page's language versions from its hreflang tags, x-default left out:
+ * one entry per URL with every hreflang that points to it, so a version listed
+ * for many regions (`en-at`, `en-be`, … → `/EU/en-GB`) is opened only once.
+ */
+async function languageVersions(page: Page) {
+  const links = await page
+    .locator("link[rel='alternate'][hreflang]:not([hreflang='x-default'])")
+    .evaluateAll((elements) =>
+      elements.map((link) => ({
+        hreflang: link.getAttribute("hreflang") ?? "",
+        href: (link as HTMLLinkElement).href,
+      }))
+    )
+  const byUrl = new Map<string, string[]>()
+  for (const { hreflang, href } of links) {
+    byUrl.set(href, [...(byUrl.get(href) ?? []), hreflang])
+  }
+
+  return [...byUrl].map(([href, hreflangs]) => ({ href, hreflangs }))
+}
+
+/** Opens a language version; fails the test if it doesn't answer with 2xx. */
+async function openLanguageVersion(page: Page, href: string) {
+  const response = await page.goto(href, { waitUntil: "domcontentloaded" })
+  expect(response?.ok(), `${href} responded with ${response?.status()}`).toBe(
+    true
+  )
+
+  return response
+}
+
 async function expectAttrNonEmpty(page: Page, selector: string, attr: string) {
   const el = page.locator(selector)
   const count = await el.count()
@@ -440,6 +477,25 @@ for (const { group, path } of PATHS) {
         await expectAttrNonEmpty(page, "meta[property='og:url']", "content")
         await expectAttrNonEmpty(page, "meta[property='og:type']", "content")
       })
+
+      // Social previews of a translation shouldn't come out in the main language.
+      test("og:locale should match the page language", async ({ page }) => {
+        const [ogLocale] = await page
+          .locator("meta[property='og:locale']")
+          .evaluateAll((tags) => tags.map((tag) => tag.getAttribute("content")))
+        test.skip(!ogLocale, "No og:locale tag")
+
+        const lang = await page.locator("html").getAttribute("lang")
+        expect(
+          language(ogLocale),
+          [
+            "og:locale doesn't match <html lang>",
+            `URL: ${page.url()}`,
+            `og:locale: "${ogLocale}"`,
+            `<html lang>: "${lang ?? ""}"`,
+          ].join("\n")
+        ).toBe(language(lang))
+      })
     })
 
     test.describe("hreflang", () => {
@@ -452,10 +508,15 @@ for (const { group, path } of PATHS) {
           .locator("link[rel='alternate'][hreflang='x-default']")
           .count()
 
-        expect(
-          xDefaultCount,
-          ["x-default hreflang tag is missing", `URL: ${page.url()}`].join("\n")
-        ).toBeGreaterThan(0)
+        // Recommended, not required: some sites leave it out on purpose, and
+        // search engines then pick a version themselves for other visitors.
+        if (xDefaultCount === 0) {
+          const warning = `x-default hreflang tag is missing on ${page.url()}`
+          console.warn(`🟠 ${warning}`)
+          test
+            .info()
+            .annotations.push({ type: "warning", description: warning })
+        }
 
         const entries = await alternates.evaluateAll((links) =>
           links.map((l) => ({
@@ -496,6 +557,100 @@ for (const { group, path } of PATHS) {
             ...entries.map(({ hreflang, href }) => `  ${hreflang}: ${href}`),
           ].join("\n")
         ).toBeTruthy()
+      })
+
+      // Search engines ignore an hreflang pair unless both pages list each other.
+      test("every language version should link back to this page", async ({
+        page,
+      }) => {
+        const currentUrl = page.url()
+        const currentPath = normalizePath(currentUrl)
+        const others = (await languageVersions(page)).filter(
+          ({ href }) => normalizePath(href) !== currentPath
+        )
+        test.skip(others.length === 0, "No other language versions")
+
+        for (const { hreflangs, href } of others) {
+          await openLanguageVersion(page, href)
+          const backLinks = await languageVersions(page)
+
+          expect
+            .soft(
+              backLinks.some(({ href }) => normalizePath(href) === currentPath),
+              [
+                "Language version doesn't link back to this page",
+                `URL: ${currentUrl}`,
+                `Version (${hreflangs.join(", ")}): ${href}`,
+                "Its hreflang entries:",
+                ...backLinks.map(
+                  (link) => `  ${link.hreflangs.join(", ")}: ${link.href}`
+                ),
+              ].join("\n")
+            )
+            .toBe(true)
+        }
+      })
+
+      test("every language version should be served in its own language", async ({
+        page,
+      }) => {
+        const currentUrl = page.url()
+        const versions = await languageVersions(page)
+        test.skip(versions.length < 2, "Single-language page")
+
+        for (const { hreflangs, href } of versions) {
+          const hreflang = hreflangs.join(", ")
+          const response = await openLanguageVersion(page, href)
+
+          // A redirect means the hreflang points at an address search engines
+          // won't index (e.g. `/en` → `/` with `localePrefix: "as-needed"`).
+          expect
+            .soft(
+              response?.request().redirectedFrom()?.url(),
+              [
+                "hreflang URL redirects",
+                `URL: ${currentUrl}`,
+                `Version (${hreflang}): ${href}`,
+                `Lands on: ${page.url()}`,
+              ].join("\n")
+            )
+            .toBeUndefined()
+
+          // Every hreflang of this URL must name the page's language; regions
+          // may differ (`en-at` and `en-us` both match `<html lang="en-GB">`).
+          const lang = await page.locator("html").getAttribute("lang")
+          expect
+            .soft(
+              [...new Set(hreflangs.map(language))],
+              [
+                "<html lang> doesn't match the hreflang",
+                `URL: ${currentUrl}`,
+                `Version (${hreflang}): ${href}`,
+                `<html lang>: "${lang ?? ""}"`,
+              ].join("\n")
+            )
+            .toEqual([language(lang)])
+
+          // A translation whose canonical points at another language drops out
+          // of the index.
+          // Read without waiting: a missing canonical fails at once, not on timeout.
+          const [canonical = ""] = await page
+            .locator("link[rel='canonical']")
+            .evaluateAll((links) =>
+              links.map((link) => link.getAttribute("href") ?? "")
+            )
+          expect
+            .soft(
+              normalizePath(canonical),
+              [
+                "Canonical of the language version doesn't point to itself",
+                `URL: ${currentUrl}`,
+                `Version (${hreflang}): ${href}`,
+                `Canonical: "${canonical}"`,
+              ].join("\n")
+            )
+            .toBe(normalizePath(href))
+        }
       })
     })
 
