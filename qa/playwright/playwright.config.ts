@@ -138,6 +138,9 @@ export default defineConfig({
     // httpCredentials: {
     //   username: "xx",
     //   password: "yyy",
+    //   // Only BASE_URL's origin gets them, never the http:// or other-www
+    //   // probes in seo/redirects.spec.ts.
+    //   origin: process.env.BASE_URL && new URL(process.env.BASE_URL).origin,
     // },
 
     trace: "on-first-retry",

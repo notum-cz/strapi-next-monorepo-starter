@@ -55,7 +55,7 @@ on:
         required: false
         default: ""
       groups:
-        description: "Test groups, comma-separated (homepage, auth). auto = what shared/test-groups.ts lists for the target env."
+        description: "Test groups, comma-separated (see TEST_GROUPS in shared/test-groups.ts). auto = what that file lists for the target env."
         type: string
         required: false
         default: auto
