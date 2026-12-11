@@ -5,7 +5,7 @@ import {
   TEST_GROUPS,
   type TestEnv,
   type TestGroup,
-} from "../../shared/test-groups"
+} from "@repo/tests-shared/test-groups"
 
 /** A group's paths: one list for every environment, or one per environment when the content differs. */
 type GroupUrls = string[] | Partial<Record<TestEnv, string[]>>

@@ -1,9 +1,8 @@
 import { expect, test, type Page } from "@playwright/test"
+import { resolveTestEnv, tags } from "@repo/tests-shared/test-groups"
+import urls from "@repo/tests-shared/urls.json"
 
-import { resolveTestEnv, tags } from "../../shared/test-groups"
 import { urlsByGroup } from "../helpers/flatten-urls"
-
-import urls from "../../shared/urls.json"
 
 const PATHS = urlsByGroup(urls.seo)
 

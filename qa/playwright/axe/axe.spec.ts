@@ -1,11 +1,10 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
+import { tags } from "@repo/tests-shared/test-groups"
+import urls from "@repo/tests-shared/urls.json"
 import type { AxeResults, Result } from "axe-core"
 
-import { tags } from "../../shared/test-groups"
 import { urlsByGroup } from "../helpers/flatten-urls"
-
-import urls from "../../shared/urls.json"
 
 // Rule IDs that should be treated as warnings instead of errors on all pages.
 const GLOBAL_WARNING_RULE_IDS = new Set<string>()

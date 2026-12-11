@@ -134,9 +134,10 @@ A feature that is not deployed on production yet needs no tag; leave its group o
 `urlsByGroup` from `helpers/flatten-urls.ts` returns each path with its group, so every generated test is tagged:
 
 ```typescript
+import { tags } from "@repo/tests-shared/test-groups"
+import urls from "@repo/tests-shared/urls.json"
+
 import { urlsByGroup } from "../helpers/flatten-urls"
-import { tags } from "../../shared/test-groups"
-import urls from "../../shared/urls.json"
 
 const PATHS = urlsByGroup(urls.seo)
 

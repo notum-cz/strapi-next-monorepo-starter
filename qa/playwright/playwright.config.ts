@@ -2,9 +2,8 @@ import fs from "node:fs"
 import path from "node:path"
 
 import { defineConfig, devices, type Project } from "@playwright/test"
+import { groupsGrep, resolveTestEnv } from "@repo/tests-shared/test-groups"
 import dotenv from "dotenv"
-
-import { groupsGrep, resolveTestEnv } from "../shared/test-groups"
 
 // One .env for every QA suite (Playwright and k6), in qa/.
 const envPath = path.resolve(__dirname, "../.env")

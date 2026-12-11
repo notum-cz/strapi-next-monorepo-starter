@@ -1,11 +1,10 @@
 import fs from "node:fs"
 
 import { expect, test } from "@playwright/test"
+import { tags } from "@repo/tests-shared/test-groups"
+import urls from "@repo/tests-shared/urls.json"
 
-import { tags } from "../../shared/test-groups"
 import { urlsByGroup } from "../helpers/flatten-urls"
-
-import urls from "../../shared/urls.json"
 
 const COMPARE_TIMEOUT = 20000
 

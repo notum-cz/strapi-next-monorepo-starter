@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@axe-core/playwright": "4.14.0",
+    "@repo/tests-shared": "workspace:*",
     "axe-core": "4.14.0",
     "get-sitemap-links": "1.1.0"
   },

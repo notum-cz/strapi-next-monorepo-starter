@@ -116,13 +116,13 @@ Rules:
 
 #### Spec file template — smoke
 
-Specs live one level deeper than before (`e2e/smoke/`, `e2e/mock/`), so the import path back to `helpers/` is `../../helpers/...`, not `../helpers/...`. Test groups and page lists live outside the package in `qa/shared/` (`../../../shared/...` from a spec in `e2e/smoke/`).
+Specs live one level deeper than before (`e2e/smoke/`, `e2e/mock/`), so the import path back to `helpers/` is `../../helpers/...`, not `../helpers/...`. Test groups and page lists come from the `@repo/tests-shared` package (`qa/shared/`): import them by package name, not by relative path.
 
 ```typescript
 import { expect, test } from "@playwright/test"
+import { tags } from "@repo/tests-shared/test-groups"
 
 import { ExamplePage } from "../../helpers/pages/ExamplePage"
-import { tags } from "../../../shared/test-groups"
 
 // The page's feature group from TEST_GROUPS.
 test.describe("Example page", tags("homepage"), () => {
@@ -150,9 +150,10 @@ Use `test.beforeEach` to construct the POM and navigate once a file has more tha
 Same POM, imported alongside `mockTest as test` and `expect` from the fixtures file instead of `@playwright/test` directly, so `mockJson` is available on the test context:
 
 ```typescript
-import { ExamplePage } from "../../helpers/pages/ExamplePage"
+import { tags } from "@repo/tests-shared/test-groups"
+
 import { expect, mockTest as test } from "../../helpers/fixtures"
-import { tags } from "../../../shared/test-groups"
+import { ExamplePage } from "../../helpers/pages/ExamplePage"
 
 test.describe("Example page — mocked backend", tags("homepage"), () => {
   test("shows an error when the backend rejects the request", async ({
