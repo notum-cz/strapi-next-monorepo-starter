@@ -7,23 +7,23 @@ slug: /QA
 
 Testing is split between fast app-level Vitest suites and browser-based QA checks.
 
-| Area          | Tooling                | Location                     |
-| ------------- | ---------------------- | ---------------------------- |
-| Strapi        | Vitest                 | `apps/strapi/tests`          |
-| UI            | Vitest                 | `apps/ui/**/*.test.ts`       |
-| E2E           | Playwright             | `qa/tests/playwright/e2e`    |
-| Accessibility | Playwright + axe-core  | `qa/tests/playwright/axe`    |
-| SEO           | Playwright             | `qa/tests/playwright/seo`    |
-| Visual        | Playwright screenshots | `qa/tests/playwright/visual` |
-| Web Vitals    | k6 browser             | `qa/tests/playwright/perfo`  |
-| Load          | k6 (TypeScript)        | `qa/tests/playwright/load`   |
+| Area          | Tooling                | Location               |
+| ------------- | ---------------------- | ---------------------- |
+| Strapi        | Vitest                 | `apps/strapi/tests`    |
+| UI            | Vitest                 | `apps/ui/**/*.test.ts` |
+| E2E           | Playwright             | `qa/playwright/e2e`    |
+| Accessibility | Playwright + axe-core  | `qa/playwright/axe`    |
+| SEO           | Playwright             | `qa/playwright/seo`    |
+| Visual        | Playwright screenshots | `qa/playwright/visual` |
+| Web Vitals    | k6 browser             | `qa/k6/perfo`          |
+| Load          | k6 (TypeScript)        | `qa/k6/load`           |
 
 ## References
 
 - [Unit Testing](./unit-testing.md) — Vitest tests for Strapi and UI code.
 - [Playwright Testing](./playwright/index.md) — E2E, accessibility, SEO, and visual regression.
-- [Core Web Vitals (k6)](./playwright/web-vitals.md) — LCP, CLS, FCP and TTFB per page, on an emulated phone and on desktop.
-- [Load Testing (k6)](./playwright/load-testing.md) — simulated visitor traffic: does the site hold, where does it break, does it recover.
+- [Core Web Vitals (k6)](./k6/web-vitals.md) — LCP, CLS, FCP and TTFB per page, on an emulated phone and on desktop.
+- [Load Testing (k6)](./k6/load-testing.md) — simulated visitor traffic: does the site hold, where does it break, does it recover.
 - [GitHub Actions QA Pipeline](./playwright/ci-pipeline.md) — how the `qa.yml` workflow triggers, runs, and reports.
 - [Page Object Model and Smoke vs Mock](./playwright/pom-and-test-types.md) — POM conventions and when to use a mocked backend.
 - [Test Cases](./test-cases/index.md) — Gherkin-style test case docs with a live Pass/Fail checklist and one-click results export.
