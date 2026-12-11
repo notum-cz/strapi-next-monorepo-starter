@@ -147,6 +147,10 @@
       "cache": false,
       "persistent": false
     },
+    "playwright-sitemap-crawl-tests": {
+      "cache": false,
+      "persistent": false
+    },
     "k6-load-test": {
       "cache": false,
       "persistent": false,
