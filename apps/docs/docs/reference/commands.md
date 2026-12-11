@@ -96,7 +96,7 @@ pnpm tests:k6:load:spike                    # k6 load test, campaign launch (5×
 pnpm tests:k6:load:breakpoint               # k6 load test, find the limit and check recovery
 ```
 
-See [Playwright Testing](../QA/playwright/index.md) for browser setup and visual snapshot workflow, and [Load Testing (k6)](../QA/playwright/load-testing.md) for load profiles.
+See [Playwright Testing](../QA/playwright/index.md) for browser setup and visual snapshot workflow, and [Load Testing (k6)](../QA/k6/load-testing.md) for load profiles.
 
 ## Worktrees
 

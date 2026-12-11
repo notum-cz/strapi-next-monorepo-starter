@@ -1,0 +1,23 @@
+{
+  "name": "@repo/tests-shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pages (urls.json) and test groups shared by the Playwright and k6 suites. Playwright imports the package; k6 imports the files by relative path, because it can't resolve packages.",
+  "license": "ISC",
+  "exports": {
+    "./test-groups": "./test-groups.ts",
+    "./urls.json": "./urls.json"
+  },
+  "scripts": {
+    "lint": "eslint -c ../../eslint.config.mjs './**/*.{js,ts,jsx,tsx,cjs,mjs}'",
+    "lint:fix": "pnpm lint --fix",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": "^26.0.0"
+  }
+}
