@@ -252,7 +252,7 @@ test.describe("Title", () => {
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | every       | `text/plain`, known directives, rules after a `User-agent`, every `Sitemap:` on the tested origin loads (others are a warning) | XML, `<urlset>`/`<sitemapindex>`, `<loc>` on `BASE_URL` origin, no duplicate pages, size limits, first 3 pages per file load without redirect (prod: and are indexable) |
 | prod        | no `Disallow: /` for `*`, `Sitemap:` points to `<BASE_URL>/sitemap.xml`                                                        | at least one page                                                                                                                                                       |
-| dev, stg    | `User-agent: *` + `Disallow: /`, no `Sitemap:`                                                                                 | 404 is fine; otherwise stg: no entries, dev: structure only                                                                                                             |
+| dev, stg    | `Disallow: /` for `User-agent: *` and every named crawler, no `Allow`, no `Sitemap:`                                           | 404 is fine; otherwise stg: no entries, dev: structure only                                                                                                             |
 
 - A `<sitemapindex>` is followed: the sitemaps it lists (first 50) get the same checks.
 - Size limits are the sitemaps.org ones: 50,000 entries and 50 MB per file.

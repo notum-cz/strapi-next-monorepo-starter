@@ -9,10 +9,10 @@ export type PageLink = { kind: LinkKind; url: string }
 
 /**
  * Links (`<a>`, `<area>`) and images (`<img>`, `<source srcset>` in `<picture>`) in a
- * page's server-rendered HTML that point to `origin`. Resolved against
- * `pageUrl`, without the `#fragment`, each URL once. For a responsive image
- * only one candidate is taken (`src`, else the first in `srcset`), since every
- * width comes from the same file.
+ * page's server-rendered HTML that point to `origin`. Resolved against the
+ * page's `<base href>`, else `pageUrl`, without the `#fragment`, each URL
+ * once. For a responsive image only one candidate is taken (`src`, else the
+ * first in `srcset`), since every width comes from the same file.
  */
 export async function internalLinks(
   page: Page,
@@ -27,7 +27,7 @@ export async function internalLinks(
     const firstCandidate = (srcset: string | null) =>
       (srcset ?? "").split(",")[0].trim().split(/\s+/)[0]
 
-    return [
+    const links = [
       ...Array.from(doc.querySelectorAll("a[href], area[href]"), (el) => ({
         kind: "link" as const,
         value: el.getAttribute("href") ?? "",
@@ -42,12 +42,19 @@ export async function internalLinks(
         value: firstCandidate(el.getAttribute("srcset")),
       })),
     ]
+
+    return {
+      base: doc.querySelector("base[href]")?.getAttribute("href"),
+      links,
+    }
   }, html)
 
+  // A `<base href>` changes what relative URLs resolve against.
+  const documentBase = URL.parse(found.base ?? "", pageUrl)?.href ?? pageUrl
   const links = new Map<string, PageLink>()
-  for (const { kind, value } of found) {
+  for (const { kind, value } of found.links) {
     // `mailto:`, `tel:`, `javascript:` and `data:` don't parse to this origin.
-    const url = URL.parse(value.trim(), pageUrl)
+    const url = URL.parse(value.trim(), documentBase)
     if (!url || url.origin !== origin) continue
 
     url.hash = ""

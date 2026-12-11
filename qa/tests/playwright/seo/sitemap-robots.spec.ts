@@ -285,14 +285,18 @@ test.describe("robots.txt", tags("crawling"), () => {
       "Runs on dev and staging only (local APP_ENV is unknown)"
     )
 
-    const rules = robots.rulesByAgent.get("*") ?? []
-    // The whole site must stay blocked: any Allow reopens part of it, and
-    // `Allow: /` even wins over `Disallow: /` (equal length, RFC 9309).
+    // The whole site must stay blocked for every crawler: a named group
+    // (Googlebot, say) replaces `*` for that crawler, so each group needs its
+    // own block. Any Allow reopens part of the site, and `Allow: /` even wins
+    // over `Disallow: /` (equal length, RFC 9309).
+    const groups = new Map(robots.rulesByAgent)
+    if (!groups.has("*")) groups.set("*", [])
     const problems = [
-      ...(rules.some(isDisallowAll)
-        ? []
-        : ['No "Disallow: /" for "User-agent: *"']),
-      ...rules
+      ...[...groups]
+        .filter(([, rules]) => !rules.some(isDisallowAll))
+        .map(([agent]) => `No "Disallow: /" for "User-agent: ${agent}"`),
+      // A Set: a group for several agents shares its lines, report each once.
+      ...[...new Set(groups.values().toArray().flat())]
         .filter((r) => r.field === "allow" && r.value)
         .map((r) => `${quoteLine(r)} reopens part of the site`),
       ...robots.sitemaps.map(
@@ -454,7 +458,9 @@ test.describe("sitemap.xml", tags("crawling"), () => {
       root.doc.root === "sitemapindex"
         ? root.doc.locs.filter((loc) => isOn(loc, site.origin)).length
         : 0
-    const everyPartRead = readable.length === parts + 1
+    // An oversized file isn't parsed, so its pages are unknown.
+    const everyPartRead =
+      readable.filter((file) => !file.tooBig).length === parts + 1
     test.skip(
       !everyPartRead,
       "A part of the sitemap can't be read; reported by the other sitemap tests"

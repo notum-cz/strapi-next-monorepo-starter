@@ -137,11 +137,16 @@ test(
         if (!response.ok() || !contentType.includes("text/html")) return
 
         loaded.add(new URL(loc).href)
+        // Relative links resolve against the page a redirect lands on; `loc`
+        // stays the source in the report. No BASE_URL credentials in links.
+        const documentUrl = new URL(response.url())
+        documentUrl.username = ""
+        documentUrl.password = ""
         const html = await response.text()
         for (const { kind, url } of await internalLinks(
           page,
           html,
-          loc,
+          documentUrl.href,
           origin
         )) {
           const link = links.get(url) ?? { kind, foundOn: [] }
