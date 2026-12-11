@@ -31,7 +31,11 @@ test(
       baseURL!,
       `${origin}/sitemap.xml`
     )
-    expect(root.loadError, "/sitemap.xml").toBeNull()
+    expect(
+      unreadableParts(root, []),
+      "Parts of /sitemap.xml can't be read"
+    ).toEqual([])
+    if (!isLoaded(root)) throw new Error("Could not load /sitemap.xml")
 
     const children = await loadChildSitemaps(
       request,

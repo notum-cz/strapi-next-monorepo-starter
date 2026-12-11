@@ -282,7 +282,7 @@ test.describe("Title", () => {
 
 Local runs skip the environment-specific expectations (the prod and dev, stg rows, and `noindex`), because the app's `APP_ENV` is unknown there. The rest still runs, including the sampled pages loading with 200 without a redirect.
 
-To check every page instead of a sample, run `pnpm tests:playwright:sitemap-crawl` (`crawl/sitemap-crawl.spec.ts`). It requests every page in `/sitemap.xml`, including each sitemap of an index (first 50), 5 at a time, and expects 2xx without a redirect. Each failing page is reported with its status, and a redirect with its target. It is not part of `pnpm tests:playwright:seo`, because a big sitemap takes long.
+To check every page instead of a sample, run `pnpm tests:playwright:sitemap-crawl` (`crawl/sitemap-crawl.spec.ts`). It requests every same-origin page in `/sitemap.xml`, including each sitemap of an index (first 50), 5 at a time, and expects 2xx without a redirect. Pages on another origin are skipped. Child sitemap 404s and other unreadable parts are reported instead of being silently dropped. Run the SEO suite too for root/child sitemap discovery and entry validation. Each failing page is reported with its status, and a redirect with its target. It is not part of `pnpm tests:playwright:seo`, because a big sitemap takes long.
 
 The same run includes `crawl/broken-links.spec.ts`. It reads the server-rendered HTML of every page in the sitemap and collects internal links (`<a>`, `<area>`) and images (`<img>`, `<source srcset>` in `<picture>`, one candidate per image). Each unique URL is requested once and fails at HTTP 4xx or 5xx:
 

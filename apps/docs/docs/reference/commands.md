@@ -85,7 +85,7 @@ pnpm tests:playwright:e2e:test              # Playwright E2E
 pnpm tests:playwright:e2e:test:interactive  # Playwright UI mode
 pnpm tests:playwright:axe                   # axe-core a11y
 pnpm tests:playwright:seo                   # SEO checks
-pnpm tests:playwright:sitemap-crawl         # Sitemap pages answer 2xx, no broken links (first 50 child sitemaps)
+pnpm tests:playwright:sitemap-crawl         # Same-origin sitemap pages answer 2xx (first 50 child sitemaps); external links and external redirect targets aren't validated
 pnpm tests:playwright:visual                # Visual regression
 pnpm tests:playwright:visual:docker         # Visual regression in Docker/Linux
 pnpm tests:playwright:visual:docker:update  # Update Linux visual snapshots in Docker

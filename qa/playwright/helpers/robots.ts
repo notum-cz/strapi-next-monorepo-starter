@@ -1,6 +1,11 @@
 /** robots.txt parsing (RFC 9309) and robots directives for the SEO tests. */
 
-export type RobotsLine = { field: string; value: string; line: number }
+export type RobotsLine = {
+  field: string
+  value: string
+  line: number
+  separator: boolean
+}
 
 export type RobotsFile = {
   lines: RobotsLine[]
@@ -24,7 +29,17 @@ const isRule = ({ field }: RobotsLine) =>
   field === "allow" || field === "disallow"
 
 export const isDisallowAll = ({ field, value }: RobotsLine) =>
-  field === "disallow" && value === "/"
+  field === "disallow" && ["/", "/*", "/**", "/*$"].includes(value)
+
+/** Whether a rule set fully blocks a crawler, accounting for an equal Allow. */
+export const isCrawlerBlocked = (rules: RobotsLine[]) => {
+  if (!rules.some(isDisallowAll)) return false
+
+  return rules.every(
+    ({ field, value }) =>
+      field !== "allow" || !["/", "/*", "/**", "/*$"].includes(value)
+  )
+}
 
 export const quoteLine = ({ field, value, line }: RobotsLine) =>
   `Line ${line}: "${field}: ${value}"`
@@ -44,6 +59,7 @@ function splitLines(body: string): RobotsLine[] {
       field: field.trim().toLowerCase(),
       value: value.trim(),
       line: i + 1,
+      separator: colon !== -1,
     }
 
     return [entry]
@@ -95,6 +111,14 @@ export function lintRobots(lines: RobotsLine[]) {
 
     if (!KNOWN_FIELDS.has(entry.field)) {
       unknown.push(quoted)
+    } else if (!entry.separator) {
+      problems.push(
+        `${quoted} is missing the ":" separator required by a robots.txt directive.`
+      )
+    } else if (entry.field === "user-agent" && !entry.value) {
+      problems.push(
+        `${quoted} has no user-agent value, so crawlers ignore this record.`
+      )
     } else if (isRule(entry) && i < firstAgent) {
       problems.push(
         `${quoted} comes before any "User-agent" line, so crawlers ignore it.`
@@ -104,10 +128,16 @@ export function lintRobots(lines: RobotsLine[]) {
       problems.push(
         `${quoted} must be a path starting with "/" (for example "/admin").`
       )
-    } else if (entry.field === "sitemap" && !/^https?:\/\//.test(entry.value)) {
-      problems.push(
-        `${quoted} must be a full URL (for example "https://example.com/sitemap.xml").`
-      )
+    } else if (entry.field === "sitemap") {
+      try {
+        const sitemap = new URL(entry.value)
+        if (!["http:", "https:"].includes(sitemap.protocol))
+          throw new Error("unsupported protocol")
+      } catch {
+        problems.push(
+          `${quoted} must be a full HTTP(S) URL (for example "https://example.com/sitemap.xml").`
+        )
+      }
     }
   }
 
@@ -122,5 +152,14 @@ export function lintRobots(lines: RobotsLine[]) {
 export const hasNoindex = (value: string) =>
   value
     .toLowerCase()
-    .split(/[\s,:]+/)
-    .some((token) => token === "noindex" || token === "none")
+    .split(",")
+    .some((directive) => {
+      const normalized = directive.trim()
+
+      return (
+        normalized === "noindex" ||
+        normalized === "none" ||
+        normalized.startsWith("noindex ") ||
+        normalized.startsWith("none ")
+      )
+    })

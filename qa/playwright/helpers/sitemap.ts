@@ -62,18 +62,40 @@ const NOT_LOADED = {
 export const isLoaded = (file: SitemapFile): file is LoadedSitemap =>
   file.doc !== null
 
-export const isAbsolute = (url: string | null): url is string =>
-  !!url && /^https?:\/\//.test(url)
+export const isAbsolute = (url: string | null): url is string => {
+  if (!url) return false
+  try {
+    const parsed = new URL(url)
+
+    return ["http:", "https:"].includes(parsed.protocol)
+  } catch {
+    return false
+  }
+}
 
 /** An absolute URL on `origin`. */
-export const isOn = (url: string | null, origin: string): url is string =>
-  isAbsolute(url) && new URL(url).origin === origin
+export const isOn = (url: string | null, origin: string): url is string => {
+  if (!isAbsolute(url)) return false
+  try {
+    return new URL(url).origin === origin
+  } catch {
+    return false
+  }
+}
 
 export function countOccurrences(items: string[]): Map<string, number> {
   const counts = new Map<string, number>()
   for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1)
 
   return counts
+}
+
+/** One normalized address for duplicate checks: URL syntax, hostname and port normalized; fragment ignored. */
+export function normalizedRequestUrl(url: string): string {
+  const parsed = new URL(url)
+  parsed.hash = ""
+
+  return parsed.href
 }
 
 /**
@@ -205,21 +227,29 @@ function parseXml(page: Page, xml: string): Promise<SitemapDoc> {
       const misplaced = expected
         ? children.filter((el) => el.localName !== expected)
         : []
+      const duplicateLocEntries: string[] = []
 
       return {
         parseError: null,
         root: root.localName,
         namespace: root.namespaceURI,
         locs: entries.map((entry) => {
-          const loc = Array.from(entry.children).find(
+          const locs = Array.from(entry.children).filter(
             (el) => el.localName === "loc" && el.namespaceURI === ns
           )
+          if (locs.length > 1)
+            duplicateLocEntries.push(
+              `<${entry.localName}> has ${locs.length} <loc> elements`
+            )
 
-          return loc ? (loc.textContent ?? "").trim() : null
+          return locs[0] ? (locs[0].textContent ?? "").trim() : null
         }),
-        invalidEntries: misplaced.map(
-          (el) => `<${el.localName}> inside <${root.localName}>`
-        ),
+        invalidEntries: [
+          ...misplaced.map(
+            (el) => `<${el.localName}> inside <${root.localName}>`
+          ),
+          ...duplicateLocEntries,
+        ],
       }
     },
     { xml, ns: SITEMAP_NS }

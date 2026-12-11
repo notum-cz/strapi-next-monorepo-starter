@@ -2,7 +2,7 @@ import { test as base, expect } from "@playwright/test"
 import { resolveTestEnv, tags } from "@repo/tests-shared/test-groups"
 
 import {
-  isDisallowAll,
+  isCrawlerBlocked,
   lintRobots,
   parseRobots,
   quoteLine,
@@ -16,6 +16,7 @@ import {
   isLoaded,
   isOn,
   languageVersionUrls,
+  normalizedRequestUrl,
   loadChildSitemaps,
   loadSitemap,
   pageLocs,
@@ -218,8 +219,29 @@ test.describe("robots.txt", tags("crawling"), () => {
   }) => {
     test.skip(ENV !== "prod", "Crawling is allowed only on production")
 
+    const crawlerAgents = [
+      "*",
+      "googlebot",
+      "bingbot",
+      "duckduckbot",
+      "baiduspider",
+      "yandex",
+      "applebot",
+    ]
+    const blocked = crawlerAgents
+      .map((agent) => {
+        const named = agent === "*" ? undefined : robots.rulesByAgent.get(agent)
+
+        return {
+          agent,
+          rules: named?.length ? named : (robots.rulesByAgent.get("*") ?? []),
+        }
+      })
+      .filter(({ rules }) => isCrawlerBlocked(rules))
+      .map(({ agent }) => `User-agent: ${agent}`)
+
     expectNoProblems(
-      (robots.rulesByAgent.get("*") ?? []).filter(isDisallowAll).map(quoteLine),
+      blocked,
       "robots.txt blocks all search engines on production, so the site will drop out of search results.",
       'remove "Disallow: /" from the "User-agent: *" group. Check the robots settings in Strapi and that APP_ENV is "production" and Basic Auth is off.',
       robots.url
@@ -293,7 +315,7 @@ test.describe("robots.txt", tags("crawling"), () => {
     if (!groups.has("*")) groups.set("*", [])
     const problems = [
       ...[...groups]
-        .filter(([, rules]) => !rules.some(isDisallowAll))
+        .filter(([, rules]) => !isCrawlerBlocked(rules))
         .map(([agent]) => `No "Disallow: /" for "User-agent: ${agent}"`),
       // A Set: a group for several agents shares its lines, report each once.
       ...[...new Set(groups.values().toArray().flat())]
@@ -314,6 +336,8 @@ test.describe("robots.txt", tags("crawling"), () => {
 })
 
 test.describe("sitemap.xml", tags("crawling"), () => {
+  test.setTimeout(120_000)
+
   test("should respond with XML", async ({ sitemaps: { root } }) => {
     expect(
       root.contentType,
@@ -377,7 +401,11 @@ test.describe("sitemap.xml", tags("crawling"), () => {
   test("should not list the same page twice", async ({
     sitemaps: { root, readable },
   }) => {
-    const duplicates = [...countOccurrences(pageLocs(readable))]
+    const duplicates = [
+      ...countOccurrences(
+        pageLocs(readable).filter(isAbsolute).map(normalizedRequestUrl)
+      ),
+    ]
       .filter(([, count]) => count > 1)
       .map(([loc, count]) => `${loc} (${count}×)`)
 

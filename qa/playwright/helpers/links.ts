@@ -50,7 +50,11 @@ export async function internalLinks(
   }, html)
 
   // A `<base href>` changes what relative URLs resolve against.
-  const documentBase = URL.parse(found.base ?? "", pageUrl)?.href ?? pageUrl
+  const parsedBase = URL.parse(found.base ?? "", pageUrl)
+  const documentBase =
+    parsedBase?.protocol === "http:" || parsedBase?.protocol === "https:"
+      ? parsedBase.href
+      : pageUrl
   const links = new Map<string, PageLink>()
   for (const { kind, value } of found.links) {
     // `mailto:`, `tel:`, `javascript:` and `data:` don't parse to this origin.

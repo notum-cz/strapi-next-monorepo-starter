@@ -32,7 +32,7 @@ function normalizePath(url: string): string {
  */
 async function readRobotsDirectives(page: Page) {
   const robotsMetas = await page
-    .locator("meta[name='robots']")
+    .locator("meta[name='robots' i]")
     .evaluateAll((els) =>
       els.map((e) => (e.getAttribute("content") ?? "").toLowerCase())
     )
