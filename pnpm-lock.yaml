@@ -852,11 +852,23 @@ importers:
 
   packages/typescript-config: {}
 
-  qa/tests/playwright:
+  qa/k6:
+    devDependencies:
+      '@types/k6':
+        specifier: 2.3.1
+        version: 2.3.1
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  qa/playwright:
     dependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.65.1)
+      '@repo/tests-shared':
+        specifier: workspace:*
+        version: link:../shared
       axe-core:
         specifier: 4.14.1
         version: 4.14.1
@@ -867,9 +879,6 @@ importers:
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
-      '@types/k6':
-        specifier: 2.3.1
-        version: 2.3.1
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
@@ -879,9 +888,15 @@ importers:
       eslint-plugin-playwright:
         specifier: 2.12.2
         version: 2.12.2(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))
-      tsx:
-        specifier: 4.23.15
-        version: 4.23.15
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  qa/shared:
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.6
+        version: 26.6.6
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -9850,10 +9865,6 @@ packages:
   available-typed-arrays@1.0.7:
     resolution: {integrity: sha512-wvUjBtSGN7+7SjNpq/9M2Tg350UZD3q62IFZLbRAR1bSMlCo1ZaeW+BJ+D090e4hIIZLBcTDWe4Mh4jvUDajzQ==}
     engines: {node: '>= 0.4'}
-
-  axe-core@4.14.0:
-    resolution: {integrity: sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==}
-    engines: {node: '>=4'}
 
   axe-core@4.14.1:
     resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
@@ -32348,8 +32359,6 @@ snapshots:
     dependencies:
       possible-typed-array-names: 1.1.0
 
-  axe-core@4.14.0: {}
-
   axe-core@4.14.1: {}
 
   axios@0.35.0(debug@4.4.3(supports-color@10.2.2)):
@@ -42262,6 +42271,7 @@ snapshots:
       esbuild: 0.28.2
     optionalDependencies:
       fsevents: 2.3.3
+    optional: true
 
   tsyringe@4.10.0:
     dependencies:

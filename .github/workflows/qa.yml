@@ -55,7 +55,7 @@ on:
         required: false
         default: ""
       groups:
-        description: "Test groups, comma-separated (homepage, auth). auto = what helpers/test-groups.ts lists for the target env."
+        description: "Test groups, comma-separated (homepage, auth). auto = what shared/test-groups.ts lists for the target env."
         type: string
         required: false
         default: auto
@@ -71,7 +71,7 @@ env:
   CI: true
   NPM_CONFIG_IGNORE_SCRIPTS: "true"
   BASE_URL: ${{ inputs.base_url || vars.BASE_URL }}
-  # Read by playwright.config.ts and the k6 scripts (helpers/k6/target.ts). Empty on a scheduled run, which means auto.
+  # Read by playwright.config.ts and the k6 scripts (k6/helpers/target.ts). Empty on a scheduled run, which means auto.
   QA_GROUPS: ${{ inputs.groups }}
 
 jobs:
@@ -109,7 +109,7 @@ jobs:
         if: failure()
         with:
           name: playwright-report
-          path: qa/tests/playwright/playwright-report/**
+          path: qa/playwright/playwright-report/**
           retention-days: 7
           if-no-files-found: warn
 
@@ -117,7 +117,7 @@ jobs:
         if: failure()
         with:
           name: playwright-traces
-          path: qa/tests/playwright/test-results/**/trace.zip
+          path: qa/playwright/test-results/**/trace.zip
           retention-days: 7
           if-no-files-found: warn
 
@@ -154,7 +154,7 @@ jobs:
         if: failure()
         run: |
           tar -czf axe-reports-${{ github.run_id }}.tgz \
-            -C qa/tests/playwright \
+            -C qa/playwright \
             playwright-report
 
       - name: Publish Axe report
@@ -199,7 +199,7 @@ jobs:
         if: failure()
         run: |
           tar -czf seo-reports-${{ github.run_id }}.tgz \
-            -C qa/tests/playwright \
+            -C qa/playwright \
             playwright-report
 
       - name: Publish SEO report
@@ -227,17 +227,17 @@ jobs:
       - name: Resolve Playwright version
         id: playwright_version
         run: |
-          VERSION="$(node -p "require('./qa/tests/playwright/node_modules/@playwright/test/package.json').version")"
+          VERSION="$(node -p "require('./qa/playwright/node_modules/@playwright/test/package.json').version")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Check for baseline snapshots
         id: baseline_check
         run: |
-          if find qa/tests/playwright/visual/visual.spec.ts-snapshots -type f -name '*.png' 2>/dev/null | grep -q .; then
+          if find qa/playwright/visual/visual.spec.ts-snapshots -type f -name '*.png' 2>/dev/null | grep -q .; then
             echo "Baseline snapshots found."
             echo "has_baselines=true" >> "$GITHUB_OUTPUT"
           else
-            echo "No baseline snapshots found under qa/tests/playwright/visual/visual.spec.ts-snapshots - skipping visual regression run."
+            echo "No baseline snapshots found under qa/playwright/visual/visual.spec.ts-snapshots - skipping visual regression run."
             echo "has_baselines=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -274,7 +274,7 @@ jobs:
         if: failure()
         run: |
           tar -czf visual-reports-${{ github.run_id }}.tgz \
-            -C qa/tests/playwright \
+            -C qa/playwright \
             playwright-report
 
       - name: Publish Visual report
@@ -306,7 +306,7 @@ jobs:
       queue: max
     env:
       HISTORY_BRANCH: qa/web-vitals-history
-      HISTORY_FILE: qa/tests/playwright/perfo/web-vitals-history.md
+      HISTORY_FILE: qa/k6/perfo/web-vitals-history.md
 
     steps:
       - name: Checkout code
@@ -405,6 +405,6 @@ jobs:
         if: always()
         with:
           name: web-vitals-report
-          path: qa/tests/playwright/perfo/report.html
+          path: qa/k6/perfo/report.html
           retention-days: 7
           if-no-files-found: warn
