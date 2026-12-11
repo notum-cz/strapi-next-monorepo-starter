@@ -399,7 +399,7 @@ jobs:
     variables:
       VISUAL_RESULT: $[ dependencies.visual.result ]
       PR_BASE_BRANCH: dev
-      SNAPSHOTS_DIR: qa/tests/playwright/visual/visual.spec.ts-snapshots
+      SNAPSHOTS_DIR: qa/playwright/visual/visual.spec.ts-snapshots
     steps:
       # No persistCredentials: the token never lands in .git/config, so the test
       # container and npm packages can't read it. Only the steps that talk to the
@@ -443,7 +443,7 @@ jobs:
           FALLBACK_BASE_URL: $(BASE_URL)
 
       - bash: |
-          VERSION="$(node -p "require('./qa/tests/playwright/node_modules/@playwright/test/package.json').version")"
+          VERSION="$(node -p "require('./qa/playwright/node_modules/@playwright/test/package.json').version")"
           echo "##vso[task.setvariable variable=PLAYWRIGHT_VERSION]$VERSION"
         displayName: Resolve Playwright version
 
@@ -476,7 +476,7 @@ jobs:
 
       # The Docker container writes the snapshots as root; give them back to the
       # agent user so git can commit them and switch branches over them.
-      - bash: sudo chown -R "$(id -u):$(id -g)" qa/tests/playwright
+      - bash: sudo chown -R "$(id -u):$(id -g)" qa/playwright
         displayName: Fix snapshot file ownership
 
       # Commits to one fixed branch (always dev + one commit) and creates or

@@ -318,7 +318,7 @@ jobs:
       pull-requests: write
     env:
       PR_BASE_BRANCH: dev
-      SNAPSHOTS_DIR: qa/tests/playwright/visual/visual.spec.ts-snapshots
+      SNAPSHOTS_DIR: qa/playwright/visual/visual.spec.ts-snapshots
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
     steps:
@@ -333,7 +333,7 @@ jobs:
       - name: Resolve Playwright version
         id: playwright_version
         run: |
-          VERSION="$(node -p "require('./qa/tests/playwright/node_modules/@playwright/test/package.json').version")"
+          VERSION="$(node -p "require('./qa/playwright/node_modules/@playwright/test/package.json').version")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright Docker image
@@ -376,7 +376,7 @@ jobs:
       # The Docker container writes the snapshots as root; give them back to the
       # runner user so create-pull-request can switch branches over them.
       - name: Fix snapshot file ownership
-        run: sudo chown -R "$(id -u):$(id -g)" qa/tests/playwright
+        run: sudo chown -R "$(id -u):$(id -g)" qa/playwright
 
       - name: Build PR description
         id: pr_body
