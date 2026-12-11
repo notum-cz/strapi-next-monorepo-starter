@@ -6,7 +6,7 @@
 const fs = require("fs")
 const path = require("path")
 
-/** Resolves Playwright from the pnpm store, since qa/tests/playwright only links the binary. */
+/** Resolves Playwright from the pnpm store, since qa/playwright only links the binary. */
 function loadPlaywright() {
   const store = path.resolve("node_modules/.pnpm")
   const dir = fs
