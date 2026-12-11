@@ -27,6 +27,7 @@ qa/
 │   │   └── mock/           # same flows, with the network layer stubbed (see below)
 │   ├── axe/                # accessibility checks
 │   ├── seo/                # SEO checks
+│   ├── migration/          # migrated content against a snapshot of the old site
 │   ├── visual/             # visual regression checks
 │   ├── helpers/            # page objects, fixtures, URL helpers
 │   ├── playwright.config.ts
@@ -47,7 +48,7 @@ qa/
 Every test carries a feature tag such as `@homepage` or `@auth`. `shared/test-groups.ts` lists the groups and which of them are live on each environment:
 
 ```typescript
-export const TEST_GROUPS = ["homepage", "auth"] as const
+export const TEST_GROUPS = ["homepage", "auth", "migration"] as const
 
 export const ENV_GROUPS: Record<TestEnv, readonly TestGroup[] | "all"> = {
   dev: "all",
@@ -74,10 +75,11 @@ An unknown name in `QA_GROUPS` fails the run and lists the valid ones. A describ
 
 The environment comes from the `BASE_URL` hostname. A `dev` segment means dev and a `stg` or `staging` segment means staging, where a segment is a part of a subdomain between `-` or `.` characters. The domain never counts (the last two labels, or three after a short label before a country code such as `co.uk`), so `client.dev`, `dev.to` and `example-dev.co.uk` are production, and so is an IPv6 address other than `[::1]`. `localhost`, `127.0.0.1`, `[::1]` and `host.docker.internal` are local. Every other host counts as production, including preview domains such as `*.vercel.app`, so an unrecognised domain never runs `@no-prod` tests.
 
-| Group      | E2E specs        | `urls.json` suites            |
-| ---------- | ---------------- | ----------------------------- |
-| `homepage` | `smoke/homepage` | seo, axe, visual, perfo, load |
-| `auth`     | `mock/sign-in`   |                               |
+| Group       | E2E specs                         | `urls.json` suites            |
+| ----------- | --------------------------------- | ----------------------------- |
+| `homepage`  | `smoke/homepage`                  | seo, axe, visual, perfo, load |
+| `auth`      | `mock/sign-in`                    |                               |
+| `migration` | `migration/migration` (on demand) |                               |
 
 The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. The k6 scripts (Core Web Vitals and load tests) are not Playwright; they pick their `urls.perfo` and `urls.load` pages by the same selection themselves (`k6/helpers/target.ts`).
 
@@ -92,7 +94,7 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth|migration)(?![\w-])"
 ```
 
 The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, so only a feature-group tag counts, not any other `@` word such as an email address in a test title.
@@ -201,6 +203,8 @@ pnpm tests:playwright:e2e:mock              # Playwright E2E, mock only
 pnpm tests:playwright:e2e:test:interactive  # Playwright E2E, UI mode
 pnpm tests:playwright:axe                   # Accessibility checks
 pnpm tests:playwright:seo                   # SEO checks
+pnpm tests:migration:scrape                 # Snapshot of the old site's content
+pnpm tests:playwright:migration             # Migrated content against that snapshot
 pnpm tests:playwright:visual                # Visual regression checks
 pnpm tests:playwright:visual:update         # Update visual snapshots
 pnpm tests:playwright:visual:docker         # Visual regression checks via Docker (CI-compatible)
@@ -321,6 +325,23 @@ pnpm tests:playwright:visual:docker
 The `visual` job in `qa.yml` runs on a Linux runner and compares against committed baseline snapshots. Trigger it manually via the QA workflow with the **Visual tests** checkbox and a `base_url` value.
 
 Commit baseline updates only with the related UI change.
+
+## Migration
+
+For a project that moves an old site's content to this one. It checks that each page of the old site exists on the new one with the same content. On demand, not part of any other suite.
+
+It works from a snapshot, so the check keeps working after the old site is shut down:
+
+1. List the old site's paths under `migration` in `shared/urls.json`, e.g. `"migration": ["/", "/about-us"]`. A plain list, without groups or environments: the paths belong to the old site. In `migration/migration.config.ts`, set the element that holds each site's content (`OLD_CONTENT_SELECTOR`, `NEW_CONTENT_SELECTOR`, `main` by default).
+2. Set `OLD_BASE_URL` in `.env` and run `pnpm tests:migration:scrape`. It opens each path on the old site and writes its title and the content's text to `migration/baseline.json`, one entry per line as the visitor reads it (`innerText`: each block element and `<br>` starts a line, whatever the tag). Text behind accordions, tabs and "show more" buttons is read too: it opens every `<details>` and clicks each collapsed `aria-expanded="false"` trigger and inactive tab. Other hidden text is left out. Commit that file.
+3. Run `pnpm tests:playwright:migration` with `BASE_URL` on the new site. One test per page:
+   - the path responds with 2xx, after any redirect;
+   - the `<title>` matches the old one, compared like a line below. A soft check: a changed title is reported, and the content is still checked;
+   - every line of the old page has a match on the new one. Two lines match when they share enough words, ignoring case, diacritics and punctuation (`MIN_SIMILARITY`, 0.9), so a small edit passes and a rewritten or missing line fails. An old line the new site splits into several (another `<br>`, a paragraph cut in two) matches too. Order doesn't matter.
+
+Headings are lines like any other: an old heading may be an `<h1>` on the new site, or the other way round. Old sites often lack a proper H1, so the check doesn't compare it; the SEO suite checks the new site's H1.
+
+The template's snapshot is empty, so the suite has no tests until a project runs the scrape.
 
 ## Core Web Vitals
 
