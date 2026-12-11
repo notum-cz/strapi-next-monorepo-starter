@@ -29,6 +29,10 @@ Playwright tests run by [feature group](../../../QA/playwright/index.md#test-gro
 - For the `seo`, `axe` and `visual` suites, it adds pages under their group in `shared/urls.json` and reads them with `urlsByGroup`.
 - After adding or retagging tests, it runs the untagged-test check from the [Playwright docs](../../../QA/playwright/index.md#checking-for-untagged-tests).
 
+## Accessibility tests
+
+The axe suite targets [WCAG 2.2 AA](../../../QA/playwright/index.md#accessibility-testing): axe's default rules plus `target-size`, which the spec switches on. The skill doesn't narrow the run with `withTags`, which would drop the best-practice rules. A known violation that can't be fixed yet becomes a warning in `GLOBAL_WARNING_RULE_IDS` or the page's `PATH_CONFIGS` entry; the skill doesn't skip the page.
+
 ## k6 load and Core Web Vitals tests
 
 For throughput and latency under traffic, the skill extends `qa/k6/load/load-test.ts` instead of adding files: new pages go under `load` in `shared/urls.json`, new load shapes go in its `PROFILES`. See [Load Testing (k6)](../../../QA/k6/load-testing.md).
