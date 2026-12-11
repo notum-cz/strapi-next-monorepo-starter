@@ -261,6 +261,7 @@ test.describe("Title", () => {
 - New check → a new `test.describe` block inside the suite's `for (const { group, path } of PATHS)` loop.
 - Production-only checks (robots, Heroku references) `test.skip` themselves on every environment that does not [resolve to production](#test-groups), including local runs.
 - A page that does not answer with a 2xx status fails every check with its status, as in AXE and visual. Core Web Vitals is stricter: it needs status 200, and any other status fails its `status 200` check.
+- On a multilingual page, the hreflang checks also open each language version listed in its hreflang tags. Every version must link back to the page, answer without a redirect, have an `<html lang>` that matches its hreflang (the language, ignoring the region), and have a canonical pointing to itself. Pages without hreflang tags skip these checks. A missing `x-default` tag is a warning, not a failure, because some sites leave it out on purpose.
 
 ## Visual Regression
 
