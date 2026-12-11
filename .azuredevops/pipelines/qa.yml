@@ -53,7 +53,7 @@ parameters:
     default: ""
 
   - name: groups
-    displayName: "Test groups (auto = what helpers/test-groups.ts lists for the target env)"
+    displayName: "Test groups (auto = what shared/test-groups.ts lists for the target env)"
     type: stringList
     default:
       - auto
@@ -154,14 +154,14 @@ jobs:
         displayName: "Publish Playwright report"
         condition: failed()
         inputs:
-          pathToPublish: "qa/tests/playwright/playwright-report"
+          pathToPublish: "qa/playwright/playwright-report"
           artifactName: "playwright-report"
           publishLocation: "Container"
 
       - bash: |
           set -e
           mkdir -p "$(Build.ArtifactStagingDirectory)/traces"
-          cd qa/tests/playwright
+          cd qa/playwright
           find test-results -name 'trace.zip' | tar -cf - -T - | tar -xf - -C "$(Build.ArtifactStagingDirectory)/traces"
         displayName: Collect Playwright traces
         condition: failed()
@@ -217,7 +217,7 @@ jobs:
 
       - bash: |
           tar -czf axe-reports-$(Build.BuildId).tgz \
-            -C qa/tests/playwright \
+            -C qa/playwright \
             playwright-report
         displayName: "Pack Axe reports"
         condition: failed()
@@ -274,7 +274,7 @@ jobs:
 
       - bash: |
           tar -czf seo-reports-$(Build.BuildId).tgz \
-            -C qa/tests/playwright \
+            -C qa/playwright \
             playwright-report
         displayName: "Pack SEO reports"
         condition: failed()
@@ -298,17 +298,17 @@ jobs:
       - template: ../templates/steps/setup-pnpm.yaml
 
       - bash: |
-          VERSION="$(node -p "require('./qa/tests/playwright/node_modules/@playwright/test/package.json').version")"
+          VERSION="$(node -p "require('./qa/playwright/node_modules/@playwright/test/package.json').version")"
           echo "##vso[task.setvariable variable=PLAYWRIGHT_VERSION]$VERSION"
         displayName: Resolve Playwright version
 
       - bash: |
           set -e
-          if find qa/tests/playwright/visual/visual.spec.ts-snapshots -type f -name '*.png' 2>/dev/null | grep -q .; then
+          if find qa/playwright/visual/visual.spec.ts-snapshots -type f -name '*.png' 2>/dev/null | grep -q .; then
             echo "Baseline snapshots found."
             echo "##vso[task.setvariable variable=HAS_BASELINES]true"
           else
-            echo "No baseline snapshots found under qa/tests/playwright/visual/visual.spec.ts-snapshots - skipping visual regression run."
+            echo "No baseline snapshots found under qa/playwright/visual/visual.spec.ts-snapshots - skipping visual regression run."
             echo "##vso[task.setvariable variable=HAS_BASELINES]false"
           fi
         displayName: Check for baseline snapshots
@@ -358,7 +358,7 @@ jobs:
 
       - bash: |
           tar -czf visual-reports-$(Build.BuildId).tgz \
-            -C qa/tests/playwright \
+            -C qa/playwright \
             playwright-report
         displayName: "Pack Visual reports"
         condition: failed()
@@ -603,7 +603,7 @@ jobs:
     variables:
       K6_VERSION: "2.3.0"
       HISTORY_BRANCH: qa/web-vitals-history
-      HISTORY_FILE: qa/tests/playwright/perfo/web-vitals-history.md
+      HISTORY_FILE: qa/k6/perfo/web-vitals-history.md
     steps:
       - checkout: self
         fetchDepth: 1
@@ -672,7 +672,7 @@ jobs:
       # PublishBuildArtifacts fails on a missing file, and k6 writes no report
       # when it stops at start-up (bad BASE_URL, no browser).
       - bash: |
-          if [ -f qa/tests/playwright/perfo/report.html ]; then
+          if [ -f qa/k6/perfo/report.html ]; then
             echo "##vso[task.setvariable variable=HAS_VITALS_REPORT]true"
           else
             echo "No report.html, nothing to publish."
@@ -684,7 +684,7 @@ jobs:
         displayName: "Publish Core Web Vitals report"
         condition: and(always(), eq(variables['HAS_VITALS_REPORT'], 'true'))
         inputs:
-          pathToPublish: "qa/tests/playwright/perfo/report.html"
+          pathToPublish: "qa/k6/perfo/report.html"
           artifactName: "web-vitals-report"
           publishLocation: "Container"
 

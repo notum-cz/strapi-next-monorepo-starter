@@ -25,7 +25,7 @@ on:
 - Only `workflow_dispatch` is active — nothing runs on its own until someone (or a cron) starts it.
 - Every suite defaults to `false` — an empty checkbox set runs the shell, not a job.
 - Empty `base_url` → falls back to the repo/environment variable `BASE_URL` (Settings → Actions → Variables).
-- `groups` picks the [test groups](./index.md#test-groups) to run, comma-separated (`homepage,auth`). `auto` runs what `ENV_GROUPS` in `qa/tests/playwright/helpers/test-groups.ts` lists for the target environment. The workflow exports it as `QA_GROUPS`, which `turbo.json` lists in `globalEnv` so Turborepo passes it to the test task. A suite with no test for the picked groups passes with zero tests.
+- `groups` picks the [test groups](./index.md#test-groups) to run, comma-separated (`homepage,auth`). `auto` runs what `ENV_GROUPS` in `qa/shared/test-groups.ts` lists for the target environment. The workflow exports it as `QA_GROUPS`, which `turbo.json` lists in `globalEnv` so Turborepo passes it to the test task. A suite with no test for the picked groups passes with zero tests.
 - `run-name` is built from the checked inputs and the groups (`[E2E, AXE] QA – https://staging... – auto`) — a scannable run list.
 
 ## Job structure
