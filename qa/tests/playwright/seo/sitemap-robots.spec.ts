@@ -9,10 +9,12 @@ import {
 } from "../helpers/robots"
 import {
   checkSitemapPage,
+  comparableUrl,
   countOccurrences,
   isAbsolute,
   isLoaded,
   isOn,
+  languageVersionUrls,
   loadChildSitemaps,
   loadSitemap,
   pageLocs,
@@ -95,6 +97,17 @@ const warn = (description: string) => {
 /** Prefixes a problem with its file when more than one sitemap is checked. */
 const inFile = (file: SitemapFile, count: number, text: string) =>
   count > 1 ? `${file.url}: ${text}` : text
+
+/**
+ * The first pages of every <urlset>, so each part of a sitemap index is
+ * covered. Addresses on another origin are reported by the <loc> test.
+ */
+const sampleLocs = (files: LoadedSitemap[], origin: string) =>
+  files.flatMap((file) =>
+    pageLocs([file])
+      .filter((loc) => isOn(loc, origin))
+      .slice(0, PAGE_SAMPLE_SIZE)
+  )
 
 type Robots = RobotsFile & { url: string; contentType: string }
 
@@ -403,13 +416,7 @@ test.describe("sitemap.xml", tags("crawling"), () => {
     request,
     page,
   }) => {
-    // The first pages of every <urlset>, so each part of a sitemap index is
-    // covered. Addresses on another origin are reported by the <loc> test.
-    const sample = readable.flatMap((file) =>
-      pageLocs([file])
-        .filter((loc) => isOn(loc, site.origin))
-        .slice(0, PAGE_SAMPLE_SIZE)
-    )
+    const sample = sampleLocs(readable, site.origin)
     test.skip(sample.length === 0, "The sitemap lists no pages")
 
     const problems: string[] = []
@@ -430,6 +437,50 @@ test.describe("sitemap.xml", tags("crawling"), () => {
       problems,
       `${problems.length} of ${sample.length} checked pages in the sitemap don't load directly or can't be indexed:`,
       "the sitemap must list only public, indexable pages that load directly. Remove the listed addresses from the sitemap, replace them with the address they redirect to, or remove their noindex.",
+      root.url
+    )
+  })
+
+  // A translation missing from the sitemap is found later, or not at all.
+  test("language versions of sampled pages should be in the sitemap", async ({
+    sitemaps: { root, children, readable },
+    site,
+    request,
+    page,
+  }) => {
+    // Without every part of the sitemap, a listed page would look missing.
+    const everyPartRead = readable.length === children.length + 1
+    test.skip(
+      !everyPartRead,
+      "A part of the sitemap can't be read; reported by the other sitemap tests"
+    )
+    const sample = sampleLocs(readable, site.origin)
+    test.skip(sample.length === 0, "The sitemap lists no pages")
+
+    const listed = new Set(pageLocs(readable).map(comparableUrl))
+    const problems: string[] = []
+    let hasHreflang = false
+    for (const loc of sample) {
+      const versions = await languageVersionUrls(
+        request,
+        page,
+        site.baseURL,
+        loc
+      )
+      hasHreflang ||= versions.length > 0
+
+      for (const version of versions) {
+        // Another origin (a country domain, say) has its own sitemap.
+        if (isOn(version, site.origin) && !listed.has(comparableUrl(version)))
+          problems.push(`${version} (a language version of ${loc})`)
+      }
+    }
+    test.skip(!hasHreflang, "The sampled pages have no hreflang tags")
+
+    expectNoProblems(
+      problems,
+      "Language versions listed in hreflang tags are missing from the sitemap:",
+      "list every language version of a page in the sitemap, or remove the hreflang tag of a version that isn't public.",
       root.url
     )
   })

@@ -257,6 +257,7 @@ test.describe("Title", () => {
 - A `<sitemapindex>` is followed: the sitemaps it lists (first 50) get the same checks.
 - Size limits are the sitemaps.org ones: 50,000 entries and 50 MB per file.
 - The first 3 pages of each sitemap file (each part of an index) must answer 200 without a redirect; on production they also must not be `noindex` (meta tag or `X-Robots-Tag` header). The sitemap must list final, indexable addresses.
+- Every language version those sampled pages list in their hreflang tags (x-default left out) must be in the sitemap too. Versions on another domain are skipped, and so is the check when a part of the sitemap can't be read or the sampled pages have no language versions.
 - Directives the spec doesn't know (such as Cloudflare's `Content-Signal`) are warnings in the report, not failures, because crawlers ignore them.
 
 Local runs check only the structure, because the app's `APP_ENV` is unknown there.

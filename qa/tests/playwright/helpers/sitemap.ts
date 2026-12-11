@@ -311,6 +311,58 @@ export function pageLocs(files: LoadedSitemap[]): string[] {
     .flatMap((file) => file.doc.locs.filter((loc): loc is string => !!loc))
 }
 
+/**
+ * A page address to compare sitemap entries with hreflang URLs: no trailing
+ * slash (except the root) and no fragment, so `/cs/` and `/cs` are one page.
+ */
+export function comparableUrl(url: string): string {
+  const parsed = new URL(url)
+  parsed.hash = ""
+  parsed.pathname = parsed.pathname.replace(/(.)\/$/, "$1")
+
+  return parsed.href
+}
+
+/**
+ * The language versions a page lists in its hreflang tags (x-default left
+ * out), as absolute URLs. Empty when the page doesn't load with 200 (reported
+ * by checkSitemapPage) or has no hreflang tags.
+ */
+export async function languageVersionUrls(
+  request: APIRequestContext,
+  page: Page,
+  baseURL: string,
+  loc: string
+): Promise<string[]> {
+  const response = await request.get(requestTarget(loc, baseURL), {
+    maxRedirects: 0,
+  })
+
+  try {
+    if (response.status() !== 200) return []
+
+    const hrefs = await page.evaluate(
+      (source) => {
+        const doc = new DOMParser().parseFromString(source, "text/html")
+
+        return Array.from(
+          doc.querySelectorAll(
+            "link[rel='alternate'][hreflang]:not([hreflang='x-default' i])"
+          ),
+          (el) => el.getAttribute("href") ?? ""
+        )
+      },
+      await response.text()
+    )
+
+    return [
+      ...new Set(hrefs.filter(Boolean).map((href) => new URL(href, loc).href)),
+    ]
+  } finally {
+    await response.dispose()
+  }
+}
+
 /** Why search engines can't read a sitemap file, as phrases; empty when they can. */
 export function readProblems(file: SitemapFile, roots: string[]): string[] {
   if (!isLoaded(file))
