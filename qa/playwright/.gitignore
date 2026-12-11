@@ -1,0 +1,11 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+.env
+/.auth/
+/axe/reports/
+/visual/visual.spec.ts-snapshots/darwin/

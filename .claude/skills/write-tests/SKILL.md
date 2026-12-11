@@ -10,7 +10,7 @@ argument-hint: "[file-or-feature-to-cover]"
 
 # Write Tests
 
-Covers Vitest (`apps/ui`, `apps/strapi`), Playwright (`qa/tests/playwright`: e2e, visual, axe, seo) and the k6 load and Core Web Vitals tests (`qa/tests/playwright/load`, `qa/tests/playwright/perfo`).
+Covers Vitest (`apps/ui`, `apps/strapi`), Playwright (`qa/playwright`: e2e, visual, axe, seo) and the k6 load and Core Web Vitals tests (`qa/k6/load`, `qa/k6/perfo`).
 
 Add or extend tests using the starter's existing conventions. Do not introduce new test frameworks. Do not invent new helpers when an existing one fits.
 
@@ -20,18 +20,18 @@ Reference: `apps/docs/docs/QA/overview.md` (layers), `unit-testing.md` (Vitest),
 
 Pick before writing. Wrong layer = wasted test.
 
-| Goal                                                                               | Layer                          | Where                                                                                                                            |
-| ---------------------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Pure function / utility / hook (no network, no DOM)                                | **Vitest unit** (`apps/ui`)    | `*.test.ts` next to source (`apps/ui/src/**/*.test.ts`)                                                                          |
-| Strapi service / util / schema / middleware behaviour                              | **Vitest** (`apps/strapi`)     | `apps/strapi/tests/**/*.test.ts`                                                                                                 |
-| Critical-path browser flow against the real app/backend (POM)                      | **Playwright e2e/smoke**       | spec: `qa/tests/playwright/e2e/smoke/*.spec.ts`, page object: `qa/tests/playwright/helpers/pages/<Page>Page.ts`                  |
-| UI behavior that needs a specific/edge-case backend response (POM + route mocking) | **Playwright e2e/mock**        | spec: `qa/tests/playwright/e2e/mock/*.spec.ts`, same page objects, network stubbed via `qa/tests/playwright/helpers/fixtures.ts` |
-| Pure HTTP check (status/redirect/JSON), no browser needed                          | **Playwright e2e** (`request`) | `qa/tests/playwright/e2e/smoke/*.spec.ts` — no POM, use the `request` fixture directly                                           |
-| Visual regression                                                                  | **Playwright visual**          | `qa/tests/playwright/visual/*.spec.ts`                                                                                           |
-| Accessibility                                                                      | **Playwright axe**             | `qa/tests/playwright/axe/*.spec.ts`                                                                                              |
-| SEO meta, head, robots                                                             | **Playwright seo**             | `qa/tests/playwright/seo/*.spec.ts`                                                                                              |
-| Throughput / latency under traffic (web pages)                                     | **k6 load**                    | `qa/tests/playwright/load/load-test.ts` — runs in k6, not Node (no npm packages, `.ts` import extensions)                        |
-| LCP / CLS / FCP / TTFB of a page (Core Web Vitals)                                 | **k6 Web Vitals**              | `qa/tests/playwright/perfo/web-vitals.ts` — k6 browser module; pages come from `perfo` in `helpers/urls.json`                    |
+| Goal                                                                               | Layer                          | Where                                                                                                                |
+| ---------------------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Pure function / utility / hook (no network, no DOM)                                | **Vitest unit** (`apps/ui`)    | `*.test.ts` next to source (`apps/ui/src/**/*.test.ts`)                                                              |
+| Strapi service / util / schema / middleware behaviour                              | **Vitest** (`apps/strapi`)     | `apps/strapi/tests/**/*.test.ts`                                                                                     |
+| Critical-path browser flow against the real app/backend (POM)                      | **Playwright e2e/smoke**       | spec: `qa/playwright/e2e/smoke/*.spec.ts`, page object: `qa/playwright/helpers/pages/<Page>Page.ts`                  |
+| UI behavior that needs a specific/edge-case backend response (POM + route mocking) | **Playwright e2e/mock**        | spec: `qa/playwright/e2e/mock/*.spec.ts`, same page objects, network stubbed via `qa/playwright/helpers/fixtures.ts` |
+| Pure HTTP check (status/redirect/JSON), no browser needed                          | **Playwright e2e** (`request`) | `qa/playwright/e2e/smoke/*.spec.ts` — no POM, use the `request` fixture directly                                     |
+| Visual regression                                                                  | **Playwright visual**          | `qa/playwright/visual/*.spec.ts`                                                                                     |
+| Accessibility                                                                      | **Playwright axe**             | `qa/playwright/axe/*.spec.ts`                                                                                        |
+| SEO meta, head, robots                                                             | **Playwright seo**             | `qa/playwright/seo/*.spec.ts`                                                                                        |
+| Throughput / latency under traffic (web pages)                                     | **k6 load**                    | `qa/k6/load/load-test.ts` — runs in k6, not Node (no npm packages, `.ts` import extensions)                          |
+| LCP / CLS / FCP / TTFB of a page (Core Web Vitals)                                 | **k6 Web Vitals**              | `qa/k6/perfo/web-vitals.ts` — k6 browser module; pages come from `perfo` in `shared/urls.json`                       |
 
 Unit > integration > e2e. Push tests down the pyramid when behavior allows.
 
@@ -43,13 +43,13 @@ Before writing, read **one existing test in the same layer** to mirror style:
 - Strapi pure-logic ref: `apps/strapi/tests/hierarchy-compute.test.ts`
 - Strapi schema-from-disk ref: `apps/strapi/tests/app.test.ts` (reads `schema.json` directly — no Strapi boot)
 - Strapi service-with-mocked-`strapi`-global ref: `apps/strapi/tests/revalidate.test.ts` (`vi.stubGlobal("strapi", …)`)
-- Playwright e2e/smoke ref: `qa/tests/playwright/e2e/smoke/homepage.spec.ts`
-- Playwright e2e/mock ref: `qa/tests/playwright/e2e/mock/sign-in.spec.ts`
-- Playwright visual ref: `qa/tests/playwright/visual/visual.spec.ts`
-- Playwright axe ref: `qa/tests/playwright/axe/axe.spec.ts`
-- Playwright seo ref: `qa/tests/playwright/seo/seo.spec.ts`
-- k6 load ref: `qa/tests/playwright/load/load-test.ts` (extend it rather than adding files; new load shapes go in `PROFILES`)
-- k6 Web Vitals ref: `qa/tests/playwright/perfo/web-vitals.ts` (extend it rather than adding files; a new page only needs an entry under `perfo` in `urls.json`)
+- Playwright e2e/smoke ref: `qa/playwright/e2e/smoke/homepage.spec.ts`
+- Playwright e2e/mock ref: `qa/playwright/e2e/mock/sign-in.spec.ts`
+- Playwright visual ref: `qa/playwright/visual/visual.spec.ts`
+- Playwright axe ref: `qa/playwright/axe/axe.spec.ts`
+- Playwright seo ref: `qa/playwright/seo/seo.spec.ts`
+- k6 load ref: `qa/k6/load/load-test.ts` (extend it rather than adding files; new load shapes go in `PROFILES`)
+- k6 Web Vitals ref: `qa/k6/perfo/web-vitals.ts` (extend it rather than adding files; a new page only needs an entry under `perfo` in `urls.json`)
 
 Match imports, helper usage, describe/it nesting, naming.
 
@@ -65,16 +65,16 @@ Match imports, helper usage, describe/it nesting, naming.
 
 ### Playwright — e2e (Page Object Model)
 
-Any e2e spec that drives the browser (navigation, clicks, assertions on rendered content) uses the **Page Object Model**, whether it's a smoke or a mock spec. Every page under test gets one POM class in `qa/tests/playwright/helpers/pages/<Page>Page.ts`, shared by both its smoke and mock specs — a page has one POM, not one per test kind.
+Any e2e spec that drives the browser (navigation, clicks, assertions on rendered content) uses the **Page Object Model**, whether it's a smoke or a mock spec. Every page under test gets one POM class in `qa/playwright/helpers/pages/<Page>Page.ts`, shared by both its smoke and mock specs — a page has one POM, not one per test kind.
 
 Pure HTTP checks (status code, redirect location, JSON body via the `request` fixture — no DOM involved) skip the POM entirely.
 
 #### Smoke vs mock — which folder
 
 - **`e2e/smoke/`** — drives the browser against the real running app and its real backend. Small, critical-path set: does the page load, does the core flow complete.
-- **`e2e/mock/`** — drives the browser but stubs the network layer with [Playwright's route mocking](https://playwright.dev/docs/mock), via the shared fixture in `qa/tests/playwright/helpers/fixtures.ts` (built with [Playwright's test-fixtures pattern](https://playwright.dev/docs/test-fixtures)). Use it for backend states that are hard or slow to produce for real — a specific error shape, a dropped connection, data that would need seeding — not to re-test something the real backend already exercises for free in a smoke spec. If a scenario doesn't need a specific stubbed response, it belongs in `smoke/`, not `mock/`.
+- **`e2e/mock/`** — drives the browser but stubs the network layer with [Playwright's route mocking](https://playwright.dev/docs/mock), via the shared fixture in `qa/playwright/helpers/fixtures.ts` (built with [Playwright's test-fixtures pattern](https://playwright.dev/docs/test-fixtures)). Use it for backend states that are hard or slow to produce for real — a specific error shape, a dropped connection, data that would need seeding — not to re-test something the real backend already exercises for free in a smoke spec. If a scenario doesn't need a specific stubbed response, it belongs in `smoke/`, not `mock/`.
 
-`qa/tests/playwright/helpers/fixtures.ts` exports `mockTest` (a `@playwright/test` `test` extended with a `mockJson` fixture — fulfills a route with a JSON body/status, no real request made) and re-exports `expect`. Import `mockTest as test` from there instead of `@playwright/test` in a mock spec — matches `sign-in.spec.ts`, the reference. For a non-JSON case (e.g. simulating a dropped connection), call `page.route(url, (route) => route.abort())` directly — the fixture doesn't need to cover everything Playwright's routing API already does.
+`qa/playwright/helpers/fixtures.ts` exports `mockTest` (a `@playwright/test` `test` extended with a `mockJson` fixture — fulfills a route with a JSON body/status, no real request made) and re-exports `expect`. Import `mockTest as test` from there instead of `@playwright/test` in a mock spec — matches `sign-in.spec.ts`, the reference. For a non-JSON case (e.g. simulating a dropped connection), call `page.route(url, (route) => route.abort())` directly — the fixture doesn't need to cover everything Playwright's routing API already does.
 
 #### POM class template
 
@@ -116,13 +116,13 @@ Rules:
 
 #### Spec file template — smoke
 
-Specs live one level deeper than before (`e2e/smoke/`, `e2e/mock/`), so the import path back to `helpers/` is `../../helpers/...`, not `../helpers/...`.
+Specs live one level deeper than before (`e2e/smoke/`, `e2e/mock/`), so the import path back to `helpers/` is `../../helpers/...`, not `../helpers/...`. Test groups and page lists come from the `@repo/tests-shared` package (`qa/shared/`): import them by package name, not by relative path.
 
 ```typescript
 import { expect, test } from "@playwright/test"
+import { tags } from "@repo/tests-shared/test-groups"
 
 import { ExamplePage } from "../../helpers/pages/ExamplePage"
-import { tags } from "../../helpers/test-groups"
 
 // The page's feature group from TEST_GROUPS.
 test.describe("Example page", tags("homepage"), () => {
@@ -150,9 +150,10 @@ Use `test.beforeEach` to construct the POM and navigate once a file has more tha
 Same POM, imported alongside `mockTest as test` and `expect` from the fixtures file instead of `@playwright/test` directly, so `mockJson` is available on the test context:
 
 ```typescript
-import { ExamplePage } from "../../helpers/pages/ExamplePage"
+import { tags } from "@repo/tests-shared/test-groups"
+
 import { expect, mockTest as test } from "../../helpers/fixtures"
-import { tags } from "../../helpers/test-groups"
+import { ExamplePage } from "../../helpers/pages/ExamplePage"
 
 test.describe("Example page — mocked backend", tags("homepage"), () => {
   test("shows an error when the backend rejects the request", async ({
@@ -177,21 +178,21 @@ Set up the route mock **before** navigating/triggering the request it intercepts
 
 #### Checklist when adding a new e2e page
 
-1. Create `qa/tests/playwright/helpers/pages/<Page>Page.ts` with locators + a `goTo()` method. One POM, reused by both its smoke and mock specs.
+1. Create `qa/playwright/helpers/pages/<Page>Page.ts` with locators + a `goTo()` method. One POM, reused by both its smoke and mock specs.
 2. Decide smoke, mock, or both (see "Smoke vs mock — which folder" above).
-3. Create `qa/tests/playwright/e2e/smoke/<page>.spec.ts` and/or `qa/tests/playwright/e2e/mock/<page>.spec.ts`, importing the POM as `../../helpers/pages/<Page>Page`.
+3. Create `qa/playwright/e2e/smoke/<page>.spec.ts` and/or `qa/playwright/e2e/mock/<page>.spec.ts`, importing the POM as `../../helpers/pages/<Page>Page`.
 4. Keep assertions in the spec, not the POM.
 5. If the flow doesn't touch the DOM at all (pure status/redirect/JSON check), skip the POM and use the `request` fixture directly instead.
 
 ### Playwright — visual, axe, seo
 
-- **Feature groups**: every Playwright test belongs to a group from `TEST_GROUPS` in `qa/tests/playwright/helpers/test-groups.ts` (`homepage`, `auth`, …). `playwright.config.ts` runs only the groups selected by `QA_GROUPS`, or by `ENV_GROUPS` for the target environment, so an untagged test silently stops running as soon as an environment is narrowed.
-  - Tag every top-level `test.describe` with `tags("homepage")` from `helpers/test-groups.ts`, or `tags("auth", "no-prod")` for more than one tag. The first name must be a group.
+- **Feature groups**: every Playwright test belongs to a group from `TEST_GROUPS` in `qa/shared/test-groups.ts` (`homepage`, `auth`, …). `playwright.config.ts` runs only the groups selected by `QA_GROUPS`, or by `ENV_GROUPS` for the target environment, so an untagged test silently stops running as soon as an environment is narrowed.
+  - Tag every top-level `test.describe` with `tags("homepage")` from `shared/test-groups.ts`, or `tags("auth", "no-prod")` for more than one tag. The first name must be a group.
   - A nested test that only has to stay off production takes `NO_PROD` from the same file; its describe already carries the group.
   - Never write `{ tag: … }` by hand. `tags()` throws on a mistyped name when the spec loads; nothing checks a hand-written tag.
   - After adding or retagging tests, run this from the monorepo root and expect `Total: 0 tests`: `BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth|cms)(?![\w-])"`. The localhost `BASE_URL` and empty `QA_GROUPS` (which overrides `.env`) turn off the config filter, which a CLI `--grep` does not replace. The alternation lists `TEST_GROUPS`, so other `@` words, such as an email in a title, don't count.
   - A new feature gets a new group in `TEST_GROUPS`, in `ENV_GROUPS` where it is live, in the `groups` parameter of `.azuredevops/pipelines/qa.yml`, and in the audit alternation (here and in `apps/docs/docs/QA/playwright/index.md`).
-- **Page lists**: `seo`, `axe` and `visual` read their paths from `qa/tests/playwright/helpers/urls.json`, keyed by group. A group is one list for every environment, or `{ "dev": [...], "stg": [...], "prod": [...] }` when the content differs. Resolve them with `urlsByGroup(urls.<suite>)` from `helpers/flatten-urls.ts` and tag each generated test with its `group`; never index a key directly (`urls.axe.homepage`). `urlsByGroup` throws when `BASE_URL` is not set. To cover a new page, add it under its group in `urls.json`; no spec change is needed.
+- **Page lists**: `seo`, `axe` and `visual` read their paths from `qa/shared/urls.json`, keyed by group. A group is one list for every environment, or `{ "dev": [...], "stg": [...], "prod": [...] }` when the content differs. Resolve them with `urlsByGroup(urls.<suite>)` from `helpers/flatten-urls.ts` and tag each generated test with its `group`; never index a key directly (`urls.axe.homepage`). `urlsByGroup` throws when `BASE_URL` is not set. To cover a new page, add it under its group in `urls.json`; no spec change is needed.
 - **Production (`@no-prod`)**: a spec that cannot pass on production, or must not change data there, gets `"no-prod"` in the `tags(…)` of its `test` or `test.describe`, with a one-line comment saying why. `playwright.config.ts` leaves those tests out whenever `BASE_URL` resolves to production, locally and in the pipeline. A feature that is not deployed on production yet needs no tag; its group is simply missing from `ENV_GROUPS.prod`.
 - **Visual**: see `visual.spec.ts`. If no baseline snapshot exists yet for a page/browser combination, the spec creates one and skips comparison for that run instead of failing — inspect a newly created baseline before committing it. Update existing baselines only when the change is intentional: `pnpm tests:playwright:visual:update` (local OS) or `pnpm tests:playwright:visual:docker:update` (Linux, commit-ready — matches what CI compares against).
 - **Axe**: add per-page exceptions via `GLOBAL_WARNING_RULE_IDS` / `PATH_CONFIGS` in `axe.spec.ts` rather than skipping a page outright — a known, unfixable violation becomes a warning, not a silent gap.
