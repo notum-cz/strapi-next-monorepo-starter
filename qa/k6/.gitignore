@@ -1,0 +1,6 @@
+node_modules/
+/load/report.html
+/perfo/report.html
+/perfo/web-vitals-history.md
+/perfo/investigations/*
+!/perfo/investigations/.gitkeep

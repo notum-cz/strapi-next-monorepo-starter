@@ -13,7 +13,9 @@ Monorepo starter with Strapi v5 CMS, Next.js 16 UI, Docusaurus docs, pnpm worksp
 | `packages/design-system` | Shared TailwindCSS tokens, CKEditor and TipTap editor styles            |
 | `packages/shared-data`   | Shared constants and types                                              |
 | `packages/logging`       | Structured pino logging + OpenTelemetry trace context (`@repo/logging`) |
-| `qa/tests/playwright`    | E2E, accessibility, SEO, visual, Core Web Vitals, and load tests        |
+| `qa/playwright`          | Playwright E2E, accessibility, SEO, and visual tests                    |
+| `qa/k6`                  | k6 Core Web Vitals and load tests                                       |
+| `qa/shared`              | Test groups and page lists shared by Playwright and k6                  |
 
 Config-only workspaces (`@repo/eslint-config`, `@repo/typescript-config`, `@repo/semantic-release-config`) are omitted from the table.
 
