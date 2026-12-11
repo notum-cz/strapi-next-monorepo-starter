@@ -23,9 +23,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@repo/tests-shared": "workspace:*",
-    "axe-core": "4.14.0"
+    "axe-core": "4.14.1"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

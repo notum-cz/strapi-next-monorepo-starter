@@ -221,6 +221,20 @@ The k6 scripts have their own pages: [Core Web Vitals (k6)](../k6/web-vitals.md)
 
 `axe/axe.spec.ts` runs [axe-core](https://github.com/dequelabs/axe-core) via `@axe-core/playwright`, one test per page from `shared/urls.json`.
 
+The target is **[WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA**. axe runs its default rules, which cover WCAG 2.0 and 2.1 A/AA plus best practices, and the spec also switches on `target-size`, axe's only WCAG 2.2 A/AA rule, which is off by default. That rule checks success criterion 2.5.8: clickable targets must be at least 24 × 24 CSS px, or have enough space around them. A smaller target can still pass under one of the [exceptions](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html): a link inside a sentence, a target with an equivalent control of the right size elsewhere on the page, a browser's own control, or a size that is essential or legally required.
+
+axe can't check the other criteria WCAG 2.2 added at A/AA. Test them by hand:
+
+| Criterion                       | Check                                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.4.11 Focus Not Obscured       | A focused element is never hidden behind a sticky header, cookie banner or other overlay                                                               |
+| 2.5.7 Dragging Movements        | Everything done by dragging can also be done with single clicks                                                                                        |
+| 3.2.6 Consistent Help           | Help repeated across pages (contact details, contact form, chatbot, FAQ or other self-help) appears in the same order relative to the rest of the page |
+| 3.3.7 Redundant Entry           | A process doesn't ask again for what the user entered or was shown earlier in it (such as a reference code); it fills it in or offers it to select     |
+| 3.3.8 Accessible Authentication | Sign-in needs no puzzle or memory test, and pasting the password works                                                                                 |
+
+WCAG 2.2 also removed 4.1.1 Parsing; axe no longer reports it as a WCAG failure.
+
 The suite distinguishes a hard failure from a known, accepted warning:
 
 ```typescript
