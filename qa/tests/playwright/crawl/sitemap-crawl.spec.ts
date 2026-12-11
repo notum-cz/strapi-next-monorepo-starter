@@ -7,6 +7,7 @@ import {
   loadSitemap,
   pageLocs,
   requestTarget,
+  unreadableParts,
   type LoadedSitemap,
 } from "../helpers/sitemap"
 import { tags } from "../helpers/test-groups"
@@ -15,8 +16,7 @@ import { tags } from "../helpers/test-groups"
 const CONCURRENCY = 5
 
 // Every page in /sitemap.xml must answer 2xx without a redirect. On demand:
-// `pnpm tests:playwright:sitemap-crawl`. Child sitemaps that fail to load are
-// reported by seo/sitemap-robots.spec.ts.
+// `pnpm tests:playwright:sitemap-crawl`.
 test(
   "every page in the sitemap responds with 2xx",
   tags("crawling"),
@@ -39,6 +39,14 @@ test(
       baseURL!,
       root as LoadedSitemap
     )
+    // The pages of a part that can't be read are never requested.
+    expect
+      .soft(
+        unreadableParts(root, children),
+        "Parts of /sitemap.xml can't be read, so their pages aren't checked"
+      )
+      .toEqual([])
+
     const locs = [
       ...new Set(
         pageLocs([root, ...children].filter(isLoaded)).filter((loc) =>

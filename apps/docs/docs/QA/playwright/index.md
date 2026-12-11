@@ -89,10 +89,10 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth|crawling)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|crawling)(?![\w-])"
 ```
 
-The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, so only a feature-group tag counts, not any other `@` word such as an email address in a test title.
+The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, and a tag must start a word, so only a feature-group tag counts, not any other `@` word or an email address such as `user@homepage.com` in a test title.
 
 #### Adding a group
 
@@ -248,11 +248,11 @@ test.describe("Title", () => {
 
 `seo/sitemap-robots.spec.ts` (group `crawling`) checks `/robots.txt` and `/sitemap.xml` once per site. It checks their structure, not their content:
 
-| Environment | robots.txt                                                                                | sitemap.xml                                                                                                                                                             |
-| ----------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| every       | `text/plain`, known directives, rules after a `User-agent`, every listed `Sitemap:` loads | XML, `<urlset>`/`<sitemapindex>`, `<loc>` on `BASE_URL` origin, no duplicate pages, size limits, first 3 pages per file load without redirect (prod: and are indexable) |
-| prod        | no `Disallow: /` for `*`, `Sitemap:` points to `<BASE_URL>/sitemap.xml`                   | at least one page                                                                                                                                                       |
-| dev, stg    | `User-agent: *` + `Disallow: /`, no `Sitemap:`                                            | 404 is fine; otherwise stg: no entries, dev: structure only                                                                                                             |
+| Environment | robots.txt                                                                                                                     | sitemap.xml                                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| every       | `text/plain`, known directives, rules after a `User-agent`, every `Sitemap:` on the tested origin loads (others are a warning) | XML, `<urlset>`/`<sitemapindex>`, `<loc>` on `BASE_URL` origin, no duplicate pages, size limits, first 3 pages per file load without redirect (prod: and are indexable) |
+| prod        | no `Disallow: /` for `*`, `Sitemap:` points to `<BASE_URL>/sitemap.xml`                                                        | at least one page                                                                                                                                                       |
+| dev, stg    | `User-agent: *` + `Disallow: /`, no `Sitemap:`                                                                                 | 404 is fine; otherwise stg: no entries, dev: structure only                                                                                                             |
 
 - A `<sitemapindex>` is followed: the sitemaps it lists (first 50) get the same checks.
 - Size limits are the sitemaps.org ones: 50,000 entries and 50 MB per file.
@@ -260,7 +260,7 @@ test.describe("Title", () => {
 - Every language version those sampled pages list in their hreflang tags (x-default left out) must be in the sitemap too. Versions on another domain are skipped, and so is the check when a part of the sitemap can't be read or the sampled pages have no language versions.
 - Directives the spec doesn't know (such as Cloudflare's `Content-Signal`) are warnings in the report, not failures, because crawlers ignore them.
 
-Local runs check only the structure, because the app's `APP_ENV` is unknown there.
+Local runs skip the environment-specific expectations (the prod and dev, stg rows, and `noindex`), because the app's `APP_ENV` is unknown there. The rest still runs, including the sampled pages loading with 200 without a redirect.
 
 To check every page instead of a sample, run `pnpm tests:playwright:sitemap-crawl` (`crawl/sitemap-crawl.spec.ts`). It requests every page in `/sitemap.xml`, including each sitemap of an index (first 50), 5 at a time, and expects 2xx without a redirect. Each failing page is reported with its status, and a redirect with its target. It is not part of `pnpm tests:playwright:seo`, because a big sitemap takes long.
 
@@ -272,7 +272,7 @@ The same run includes `crawl/broken-links.spec.ts`. It reads the server-rendered
 - Each broken link is reported with the first pages it was found on.
 - Links rendered only on the client (after hydration) are not seen.
 
-To skip URLs (logout, downloads, routes with side effects), add patterns to `IGNORED_LINKS` at the top of the spec. They match the path and query.
+To skip links found on the pages (logout, downloads, routes with side effects), add patterns to `IGNORED_LINKS` at the top of the spec. They match the path and query of the links only: every page in the sitemap is still requested, so a URL with side effects must not be in the sitemap.
 
 To run only the broken-link check:
 

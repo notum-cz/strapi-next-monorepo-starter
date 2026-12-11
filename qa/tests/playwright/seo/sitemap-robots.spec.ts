@@ -443,13 +443,18 @@ test.describe("sitemap.xml", tags("crawling"), () => {
 
   // A translation missing from the sitemap is found later, or not at all.
   test("language versions of sampled pages should be in the sitemap", async ({
-    sitemaps: { root, children, readable },
+    sitemaps: { root, readable },
     site,
     request,
     page,
   }) => {
     // Without every part of the sitemap, a listed page would look missing.
-    const everyPartRead = readable.length === children.length + 1
+    // Counted from the index itself: loadChildSitemaps reads only the first 50.
+    const parts =
+      root.doc.root === "sitemapindex"
+        ? root.doc.locs.filter((loc) => isOn(loc, site.origin)).length
+        : 0
+    const everyPartRead = readable.length === parts + 1
     test.skip(
       !everyPartRead,
       "A part of the sitemap can't be read; reported by the other sitemap tests"

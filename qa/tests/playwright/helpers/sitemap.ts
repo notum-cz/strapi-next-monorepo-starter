@@ -363,24 +363,50 @@ export async function languageVersionUrls(
   }
 }
 
-/** Why search engines can't read a sitemap file, as phrases; empty when they can. */
-export function readProblems(file: SitemapFile, roots: string[]): string[] {
+/** Why a sitemap file can't be read at all, or `null` when it can. */
+function readError(file: SitemapFile, roots: string[]): string | null {
   if (!isLoaded(file))
-    return [file.loadError ?? `could not be loaded (HTTP ${file.status}).`]
-  if (file.tooBig) return [file.tooBig]
+    return file.loadError ?? `could not be loaded (HTTP ${file.status}).`
+  if (file.tooBig) return file.tooBig
 
-  const { parseError, root, namespace, invalidEntries } = file.doc
-  if (parseError) return [parseError]
+  const { parseError, root, namespace } = file.doc
+  if (parseError) return parseError
   if (!root || !roots.includes(root)) {
-    return [`starts with <${root}> instead of <${roots.join("> or <")}>.`]
+    return `starts with <${root}> instead of <${roots.join("> or <")}>.`
   }
   if (namespace !== SITEMAP_NS) {
-    return [`is missing the standard namespace xmlns="${SITEMAP_NS}".`]
+    return `is missing the standard namespace xmlns="${SITEMAP_NS}".`
   }
 
-  return [...countOccurrences(invalidEntries)].map(
+  return null
+}
+
+/** Why search engines can't read a sitemap file, as phrases; empty when they can. */
+export function readProblems(file: SitemapFile, roots: string[]): string[] {
+  const error = readError(file, roots)
+  if (error) return [error]
+
+  return [...countOccurrences((file as LoadedSitemap).doc.invalidEntries)].map(
     ([entry, count]) => `has ${count}× ${entry}, which search engines ignore.`
   )
+}
+
+/**
+ * The parts of a sitemap that can't be read, as `<url> <reason>`: the root
+ * (a `<urlset>` or `<sitemapindex>`) and the `<urlset>` files it lists. The
+ * crawl specs report them, so a part they can't read isn't skipped silently.
+ */
+export function unreadableParts(
+  root: SitemapFile,
+  children: SitemapFile[]
+): string[] {
+  return [root, ...children]
+    .map((file) => ({
+      file,
+      error: readError(file, file === root ? SITEMAP_ROOTS : ["urlset"]),
+    }))
+    .filter(({ error }) => error !== null)
+    .map(({ file, error }) => `${file.url} ${error}`)
 }
 
 /** Explains the common redirects a sitemap page shouldn't have. */

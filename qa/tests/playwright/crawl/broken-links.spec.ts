@@ -12,6 +12,7 @@ import {
   loadSitemap,
   pageLocs,
   requestOnOrigin,
+  unreadableParts,
   type LoadedSitemap,
 } from "../helpers/sitemap"
 import { tags } from "../helpers/test-groups"
@@ -105,6 +106,14 @@ test(
       baseURL!,
       root as LoadedSitemap
     )
+    // The pages of a part that can't be read are never requested.
+    expect
+      .soft(
+        unreadableParts(root, children),
+        "Parts of /sitemap.xml can't be read, so their pages aren't checked"
+      )
+      .toEqual([])
+
     const locs = [
       ...new Set(
         pageLocs([root, ...children].filter(isLoaded)).filter((loc) =>
