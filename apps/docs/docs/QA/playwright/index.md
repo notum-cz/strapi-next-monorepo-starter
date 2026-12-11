@@ -47,7 +47,7 @@ qa/
 Every test carries a feature tag such as `@homepage` or `@auth`. `shared/test-groups.ts` lists the groups and which of them are live on each environment:
 
 ```typescript
-export const TEST_GROUPS = ["homepage", "auth"] as const
+export const TEST_GROUPS = ["homepage", "auth", "cms"] as const
 
 export const ENV_GROUPS: Record<TestEnv, readonly TestGroup[] | "all"> = {
   dev: "all",
@@ -78,6 +78,7 @@ The environment comes from the `BASE_URL` hostname. A `dev` segment means dev an
 | ---------- | ---------------- | ----------------------------- |
 | `homepage` | `smoke/homepage` | seo, axe, visual, perfo, load |
 | `auth`     | `mock/sign-in`   |                               |
+| `cms`      | `smoke/strapi/*` |                               |
 
 The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. The k6 scripts (Core Web Vitals and load tests) are not Playwright; they pick their `urls.perfo` and `urls.load` pages by the same selection themselves (`k6/helpers/target.ts`).
 
@@ -92,7 +93,7 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth|cms)(?![\w-])"
 ```
 
 The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, so only a feature-group tag counts, not any other `@` word such as an email address in a test title.
@@ -162,6 +163,46 @@ To cover a new page, add it under its group in the right suite. The suites pick 
 
 Run them separately with `pnpm tests:playwright:e2e:smoke` / `pnpm tests:playwright:e2e:mock`, or together with `pnpm tests:playwright:e2e:test`.
 
+### CMS tests and the Strapi DB
+
+Strapi admin specs live in `e2e/smoke/strapi/` and run in their own `cms` project, like `seo` and `axe`: desktop Chromium only, because the admin behaves the same in every browser and one browser keeps a run within Strapi's sign-in rate limit, and one worker, because a DB reset wipes the DB under any test running in parallel. The browser and mobile projects ignore that folder. Tag the specs `@cms`.
+
+`helpers/strapi-db.ts` prepares the local Strapi for `@cms` specs:
+
+- **`ensureStrapiAdmin`** creates the admin from `STRAPI_ADMIN_EMAIL` and `STRAPI_ADMIN_PASSWORD`, or resets its password when it exists. Seed exports never contain admin users, so a fresh DB in a fork or in CI has none. Use it as `test.beforeAll(ensureStrapiAdmin)` in specs that sign in but don't reset the DB, such as `login.spec.ts`.
+- **`resetStrapiDb`** restores the DB to the latest seed export from `apps/strapi/seed/exports`, with the test admin in it. Use it only in specs that change content; a test that only reads, such as the admin login, doesn't need it.
+  - The first reset imports the seed (the same as `pnpm seed:import`) and runs `ensureStrapiAdmin`, which takes about 10 seconds. It then copies every table into an `e2e_snapshot` schema in the same database.
+  - Every later reset, in this run or the next, copies the snapshot back in one transaction while Strapi keeps running, in well under a second.
+  - The snapshot lives in the database itself, not in a file. A new seed export, another admin email or password, or a content type added or removed (a changed set of tables) makes it stale, and the next reset takes a new one. To force that, run `DROP SCHEMA e2e_snapshot CASCADE`.
+  - The restore leaves `strapi_sessions` alone, so the saved admin session stays valid. Files aren't part of the snapshot: after the restore, files in `apps/strapi/public/uploads` that no row of the `files` table points to any more (such as those a test uploaded) are deleted, and noted in an `uploads-removed` annotation. Only with the local upload provider; with Azure or S3 file URLs the folder is left alone.
+  - It needs a Postgres superuser, as in the local Docker database. With SQLite every reset imports the seed again.
+
+- Specs that change content don't call it themselves: they import **`strapiCmsTest`** from `helpers/strapi-fixtures.ts`, which runs it before every test (see below).
+
+- Every test starts from the restored DB, so tests don't depend on each other. Don't add `mode: "serial"`: the `cms` project's single worker already keeps resets from overlapping, and serial mode would skip the rest of a file after one failure.
+
+- Run them with `pnpm tests:playwright:cms` (`--project=cms`), or pick the `cms` project in UI mode.
+- Both helpers only touch a local Strapi: a local `STRAPI_URL` and a local database in `apps/strapi/.env`. Against dev, staging or production they do nothing and add an annotation saying why; the admin account must already exist there.
+- When they import or create the admin, their logs are attached to the test as `seed-import.log` and `strapi-admin.log`.
+- **`strapiCmsTest`** from `helpers/strapi-fixtures.ts` is the `test` for specs that change content. Before every test, an automatic fixture skips the test unless `STRAPI_URL`, `STRAPI_ADMIN_EMAIL` and `STRAPI_ADMIN_PASSWORD` are set and Strapi and its database are local, then runs `resetStrapiDb`. The pages open the admin signed in (`strapiAdminTest`, below). It also provides the page objects as fixtures (`pagesPage`, `redirectsPage`, `navbarPage`, `footerPage`, `hierarchyPage`, `mediaLibrary`, `adminUsersPage`) and `strapiUrl`, for page objects a test builds itself, such as for a second browser context. A spec needs no skip, reset or `STRAPI_URL` of its own:
+
+```typescript
+import { strapiCmsTest as test } from "../../../helpers/strapi-fixtures"
+
+test.describe("Strapi …", tags("cms"), () => {
+  test("…", async ({ pagesPage }) => {
+    await pagesPage.openListedEntry()
+```
+
+- **`strapiAdminTest`** from `helpers/strapi-auth.ts` is a `test` whose pages open the admin already signed in; `strapiCmsTest` builds on it. It signs in through the API, not the form, once per worker, and keeps the session in `qa/playwright/.auth/strapi-admin.json` (git-ignored). Later runs reuse it: the saved refresh cookie buys a new access token from `POST /admin/access-token`, which has no rate limit. Only without a usable session, such as on the first run or after it expires, does it call `POST /admin/login`, which Strapi limits to 5 sign-ins per email in 5 minutes, successful ones included. Delete the file to force a fresh sign-in. `e2e/smoke/strapi/pages.spec.ts` is the reference spec.
+- Every Strapi page object extends **`StrapiAdminPage`** (`helpers/pages/Strapi/StrapiAdminPage.ts`), which holds the page, the Strapi origin, `open(path)` and `toast(text)`.
+- Content Manager page objects build on **`StrapiEditorPage`** (`helpers/pages/Strapi/StrapiEditorPage.ts`): save, toasts, validation errors and repeatable components (`componentField`, `addComponentEntry`, `deleteComponentEntry`, `moveComponentEntryDown`).
+  - Collection types extend `StrapiCollectionPage`, which adds the entry list, publish, unpublish, discard and delete; see `StrapiPagesPage` and `StrapiRedirectsPage`. `entryRow(text)` matches a list cell exactly. To open an entry again later, keep `entryUrl()` and pass it to `openEntryUrl()`: titles and slugs need not be unique.
+  - Single types extend `StrapiSingleTypePage`; see `StrapiNavbarPage` and `StrapiFooterPage`.
+  - The Media Library has its own page object, `StrapiMediaLibraryPage`: upload (files built in the test with `setInputFiles`-style buffers), details, folders, move and delete. `StrapiEditorPage.pickLibraryAsset()` picks a library asset for a media field.
+  - A subclass passes the content type's `uid` and adds its own fields.
+- A fork resets to its own content: replace the exports with `pnpm seed:export` from `apps/strapi`.
+
 ## Environment
 
 Create the local QA env file before running browser tests. Playwright and the k6 scripts share it:
@@ -198,6 +239,7 @@ Run all commands from the monorepo root:
 pnpm tests:playwright:e2e:test              # Playwright E2E, headless (smoke + mock)
 pnpm tests:playwright:e2e:smoke             # Playwright E2E, smoke only
 pnpm tests:playwright:e2e:mock              # Playwright E2E, mock only
+pnpm tests:playwright:cms                   # Strapi admin tests (cms project: Chromium, one worker)
 pnpm tests:playwright:e2e:test:interactive  # Playwright E2E, UI mode
 pnpm tests:playwright:axe                   # Accessibility checks
 pnpm tests:playwright:seo                   # SEO checks

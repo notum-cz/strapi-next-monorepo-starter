@@ -99,6 +99,17 @@ const specializedProjects: Project[] = [
     },
   },
   {
+    // Strapi admin specs. Desktop Chromium only: the admin behaves the same in
+    // every browser, and one keeps a run within Strapi's sign-in rate limit.
+    // One worker, because specs that reset the DB wipe it under any spec
+    // running in parallel.
+    name: "cms",
+    testMatch: "e2e/smoke/strapi/**/*.spec.ts",
+    workers: 1,
+    fullyParallel: false,
+    use: { ...devices["Desktop Chrome"] },
+  },
+  {
     name: "axe",
     testMatch: ["axe/**/*.spec.ts"],
     workers: 1,
@@ -113,8 +124,11 @@ const specializedProjects: Project[] = [
 ]
 
 const projects: Project[] = [
-  ...baseProjects,
-  ...mobileProjects,
+  // Browser and mobile projects leave the Strapi admin specs to `cms`.
+  ...[...baseProjects, ...mobileProjects].map((project) => ({
+    ...project,
+    testIgnore: "e2e/smoke/strapi/**/*.spec.ts",
+  })),
   ...specializedProjects,
 ]
 
