@@ -74,14 +74,14 @@ Each selected suite runs as its own job. Playwright jobs cache browser binaries,
 
 Artifacts:
 
-| Job        | Artifact behavior                                                              |
-| ---------- | ------------------------------------------------------------------------------ |
-| E2E        | Uploads Playwright reports and traces on failure.                              |
-| AXE        | Packs and uploads axe reports on failure.                                      |
-| SEO        | Packs and uploads reports on failure.                                          |
-| Visual     | Packs and uploads the Playwright report on failure.                            |
-| Web Vitals | Uploads the k6 Core Web Vitals report on every run.                            |
-| Mutation   | Uploads a `mutation-report-<app>` artifact per app on every run not cancelled. |
+| Job        | Artifact behavior                                                                                                          |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| E2E        | Uploads Playwright reports and traces on failure.                                                                          |
+| AXE        | Packs and uploads axe reports on failure.                                                                                  |
+| SEO        | Packs and uploads reports on failure.                                                                                      |
+| Visual     | Packs and uploads the Playwright report on failure.                                                                        |
+| Web Vitals | Uploads the k6 Core Web Vitals report on every run.                                                                        |
+| Mutation   | Uploads a `mutation-report-<app>` artifact per app unless the run was cancelled or Stryker failed before writing a report. |
 
 :::tip
 Use the browser suites after deploying to a staging or test app. The workflow does not start the application; those jobs test the URL you provide. The mutation job needs no deployment.

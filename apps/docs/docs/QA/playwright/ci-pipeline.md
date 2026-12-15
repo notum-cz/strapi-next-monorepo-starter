@@ -49,14 +49,14 @@ concurrency:
 
 ## Artifacts on failure
 
-| Job          | Uploads                                        | Note                                                      |
-| ------------ | ---------------------------------------------- | --------------------------------------------------------- |
-| `e2e`        | `playwright-report`, `playwright-traces`       | trace = `trace.zip`, open via `playwright show-trace`     |
-| `axe`        | `axe-report`                                   | tarball                                                   |
-| `seo`        | `seo-report`                                   | tarball                                                   |
-| `visual`     | `visual-report`                                | only if a comparison actually ran                         |
-| `web_vitals` | `web-vitals-report`                            | `if: always()` — even on a green run                      |
-| `mutation`   | `mutation-report-ui`, `mutation-report-strapi` | HTML + JSON report, uploaded unless the run was cancelled |
+| Job          | Uploads                                        | Note                                                                                          |
+| ------------ | ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `e2e`        | `playwright-report`, `playwright-traces`       | trace = `trace.zip`, open via `playwright show-trace`                                         |
+| `axe`        | `axe-report`                                   | tarball                                                                                       |
+| `seo`        | `seo-report`                                   | tarball                                                                                       |
+| `visual`     | `visual-report`                                | only if a comparison actually ran                                                             |
+| `web_vitals` | `web-vitals-report`                            | `if: always()` — even on a green run                                                          |
+| `mutation`   | `mutation-report-ui`, `mutation-report-strapi` | HTML + JSON report, uploaded unless the run was cancelled or Stryker failed before writing it |
 
 - `retention-days: 7`, `if-no-files-found: warn` — nothing to upload ≠ failure.
 
