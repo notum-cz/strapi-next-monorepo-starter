@@ -91,13 +91,13 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 
 #### Checking for untagged tests
 
-While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
+While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Untagged: 0` (any untagged test is listed above it):
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|crawling)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -s -F @repo/tests-playwright exec playwright test --list --reporter=json | node -e 'const groups = ["homepage", "auth", "crawling"]; let json = ""; process.stdin.on("data", (d) => (json += d)).on("end", () => { const specs = (s) => [...(s.specs ?? []), ...(s.suites ?? []).flatMap(specs)]; const untagged = JSON.parse(json).suites.flatMap(specs).filter((t) => !t.tags.some((tag) => groups.includes(tag))); for (const t of untagged) console.log(`${t.file}:${t.line} ${t.title}`); console.log(`Untagged: ${untagged.length}`) })'
 ```
 
-The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, and a tag must start a word, so only a feature-group tag counts, not any other `@` word or an email address such as `user@homepage.com` in a test title.
+The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. Otherwise the config filter would hide an untagged test from the check. The check reads each test's tag metadata rather than its title, so an `@` word or an email address in a title, such as `@crawling.example`, can't pass for a tag. The `groups` list mirrors `TEST_GROUPS`.
 
 #### Adding a group
 
@@ -106,7 +106,7 @@ Add the new group to:
 1. `TEST_GROUPS`
 2. `ENV_GROUPS`, for each environment where it is live
 3. the `groups` parameter values in `.azuredevops/pipelines/qa.yml`
-4. the alternation in the audit command above, here and in the `write-tests` skill
+4. the `groups` list in the audit command above, here and in the `write-tests` skill
 
 The GitHub Actions `groups` input is free text and needs no change.
 

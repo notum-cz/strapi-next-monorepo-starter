@@ -123,7 +123,7 @@ export function lintRobots(lines: RobotsLine[]) {
       problems.push(
         `${quoted} comes before any "User-agent" line, so crawlers ignore it.`
       )
-    } else if (isRule(entry) && entry.value && !/^[/*]/.test(entry.value)) {
+    } else if (isRule(entry) && entry.value && !entry.value.startsWith("/")) {
       // An empty Disallow allows everything; any other value is a path.
       problems.push(
         `${quoted} must be a path starting with "/" (for example "/admin").`
@@ -144,22 +144,34 @@ export function lintRobots(lines: RobotsLine[]) {
   return { problems, unknown }
 }
 
+// Robots directives written `name: value`, which a bot scope can't be.
+const VALUE_DIRECTIVES = new Set([
+  "max-snippet",
+  "max-image-preview",
+  "max-video-preview",
+  "unavailable_after",
+])
+
 /**
  * Whether a robots meta `content` or `X-Robots-Tag` value contains `noindex`
  * or `none` (`noindex, nofollow`). Matches whole directives, so a bot name
- * (`somebot: nosnippet`) can't match by accident.
+ * (`somebot: nosnippet`) can't match by accident, and a bot prefix
+ * (`googlebot: noindex`) still counts.
  */
 export const hasNoindex = (value: string) =>
   value
     .toLowerCase()
     .split(",")
-    .some((directive) => {
-      const normalized = directive.trim()
+    .some((raw) => {
+      // `X-Robots-Tag: googlebot: noindex` names the bot before the
+      // directive; `max-image-preview: none` is a directive with a value.
+      const directive = raw.trim()
+      const colon = directive.indexOf(":")
+      const scope = colon === -1 ? "" : directive.slice(0, colon)
+      const rule =
+        scope && !/\s/.test(scope) && !VALUE_DIRECTIVES.has(scope)
+          ? directive.slice(colon + 1).trim()
+          : directive
 
-      return (
-        normalized === "noindex" ||
-        normalized === "none" ||
-        normalized.startsWith("noindex ") ||
-        normalized.startsWith("none ")
-      )
+      return /^(noindex|none)(\s|$)/.test(rule)
     })

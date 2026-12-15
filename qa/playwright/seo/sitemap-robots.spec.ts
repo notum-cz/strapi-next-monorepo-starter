@@ -230,12 +230,12 @@ test.describe("robots.txt", tags("crawling"), () => {
     ]
     const blocked = crawlerAgents
       .map((agent) => {
-        const named = agent === "*" ? undefined : robots.rulesByAgent.get(agent)
+        // A crawler with its own group follows only that group, even an empty
+        // one (RFC 9309); without one it falls back to `*`.
+        const rules =
+          robots.rulesByAgent.get(agent) ?? robots.rulesByAgent.get("*") ?? []
 
-        return {
-          agent,
-          rules: named?.length ? named : (robots.rulesByAgent.get("*") ?? []),
-        }
+        return { agent, rules }
       })
       .filter(({ rules }) => isCrawlerBlocked(rules))
       .map(({ agent }) => `User-agent: ${agent}`)
@@ -243,7 +243,7 @@ test.describe("robots.txt", tags("crawling"), () => {
     expectNoProblems(
       blocked,
       "robots.txt blocks all search engines on production, so the site will drop out of search results.",
-      'remove "Disallow: /" from the "User-agent: *" group. Check the robots settings in Strapi and that APP_ENV is "production" and Basic Auth is off.',
+      'remove "Disallow: /" from the groups listed above. Check the robots settings in Strapi and that APP_ENV is "production" and Basic Auth is off.',
       robots.url
     )
 
@@ -291,6 +291,20 @@ test.describe("robots.txt", tags("crawling"), () => {
       problems.push(
         ...readProblems(file, SITEMAP_ROOTS).map((p) => `${url} ${p}`)
       )
+      if (!isLoaded(file) || file.doc.parseError) continue
+
+      // An index works only if the files it lists do (same origin, first 50).
+      const children = await loadChildSitemaps(
+        request,
+        page,
+        site.baseURL,
+        file
+      )
+      for (const child of children) {
+        problems.push(
+          ...readProblems(child, ["urlset"]).map((p) => `${child.url} ${p}`)
+        )
+      }
     }
 
     expectNoProblems(

@@ -22,10 +22,16 @@ export async function internalLinks(
 ): Promise<PageLink[]> {
   const found = await page.evaluate((source) => {
     const doc = new DOMParser().parseFromString(source, "text/html")
+    // As the HTML spec tokenizes srcset: the URL is the first run of
+    // non-whitespace (it may contain commas), minus trailing commas.
     // Runs in the browser, so it can't live in the outer scope.
     // eslint-disable-next-line unicorn/consistent-function-scoping
-    const firstCandidate = (srcset: string | null) =>
-      (srcset ?? "").split(",")[0].trim().split(/\s+/)[0]
+    const firstCandidate = (srcset: string | null) => {
+      let url = (srcset ?? "").replace(/^[\s,]+/, "").split(/\s/)[0]
+      while (url.endsWith(",")) url = url.slice(0, -1)
+
+      return url
+    }
 
     const links = [
       ...Array.from(doc.querySelectorAll("a[href], area[href]"), (el) => ({
@@ -49,10 +55,14 @@ export async function internalLinks(
     }
   }, html)
 
-  // A `<base href>` changes what relative URLs resolve against.
-  const parsedBase = URL.parse(found.base ?? "", pageUrl)
+  // A `<base href>` changes what relative URLs resolve against. Browsers
+  // ignore a `data:` or `javascript:` base; any other one counts, and links
+  // it sends elsewhere are dropped by the origin check below.
+  const parsedBase = found.base ? URL.parse(found.base, pageUrl) : null
   const documentBase =
-    parsedBase?.protocol === "http:" || parsedBase?.protocol === "https:"
+    parsedBase &&
+    parsedBase.protocol !== "data:" &&
+    parsedBase.protocol !== "javascript:"
       ? parsedBase.href
       : pageUrl
   const links = new Map<string, PageLink>()
