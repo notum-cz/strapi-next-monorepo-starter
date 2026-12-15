@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/k6": "2.3.1",
-    "typescript": "6.0.3"
+    "@types/k6": "2.4.1",
+    "typescript": "7.0.2"
   },
   "engines": {
     "node": "^26.0.0"
