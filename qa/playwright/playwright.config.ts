@@ -99,6 +99,19 @@ const specializedProjects: Project[] = [
     },
   },
   {
+    // Every page in the sitemap; on demand, not part of the SEO run.
+    name: "sitemap-crawl",
+    testMatch: ["crawl/**/*.spec.ts"],
+    // Plain requests: a retry would only hide a flaky page.
+    retries: 0,
+    use: {
+      ...devices["Desktop Chrome"],
+      trace: "off",
+      screenshot: "off",
+      video: "off",
+    },
+  },
+  {
     name: "axe",
     testMatch: ["axe/**/*.spec.ts"],
     workers: 1,

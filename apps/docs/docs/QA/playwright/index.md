@@ -27,6 +27,7 @@ qa/
 │   │   └── mock/           # same flows, with the network layer stubbed (see below)
 │   ├── axe/                # accessibility checks
 │   ├── seo/                # SEO checks
+│   ├── crawl/              # full sitemap crawl (on demand)
 │   ├── visual/             # visual regression checks
 │   ├── helpers/            # page objects, fixtures, URL helpers
 │   ├── playwright.config.ts
@@ -47,7 +48,7 @@ qa/
 Every test carries a feature tag such as `@homepage` or `@auth`. `shared/test-groups.ts` lists the groups and which of them are live on each environment:
 
 ```typescript
-export const TEST_GROUPS = ["homepage", "auth"] as const
+export const TEST_GROUPS = ["homepage", "auth", "crawling"] as const
 
 export const ENV_GROUPS: Record<TestEnv, readonly TestGroup[] | "all"> = {
   dev: "all",
@@ -74,10 +75,11 @@ An unknown name in `QA_GROUPS` fails the run and lists the valid ones. A describ
 
 The environment comes from the `BASE_URL` hostname. A `dev` segment means dev and a `stg` or `staging` segment means staging, where a segment is a part of a subdomain between `-` or `.` characters. The domain never counts (the last two labels, or three after a short label before a country code such as `co.uk`), so `client.dev`, `dev.to` and `example-dev.co.uk` are production, and so is an IPv6 address other than `[::1]`. `localhost`, `127.0.0.1`, `[::1]` and `host.docker.internal` are local. Every other host counts as production, including preview domains such as `*.vercel.app`, so an unrecognised domain never runs `@no-prod` tests.
 
-| Group      | E2E specs        | `urls.json` suites            |
-| ---------- | ---------------- | ----------------------------- |
-| `homepage` | `smoke/homepage` | seo, axe, visual, perfo, load |
-| `auth`     | `mock/sign-in`   |                               |
+| Group      | E2E specs                                                             | `urls.json` suites            |
+| ---------- | --------------------------------------------------------------------- | ----------------------------- |
+| `homepage` | `smoke/homepage`                                                      | seo, axe, visual, perfo, load |
+| `auth`     | `mock/sign-in`                                                        |                               |
+| `crawling` | `seo/sitemap-robots` (robots.txt, sitemap.xml), `crawl/sitemap-crawl` |                               |
 
 The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. The k6 scripts (Core Web Vitals and load tests) are not Playwright; they pick their `urls.perfo` and `urls.load` pages by the same selection themselves (`k6/helpers/target.ts`).
 
@@ -92,10 +94,10 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|crawling)(?![\w-])"
 ```
 
-The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, so only a feature-group tag counts, not any other `@` word such as an email address in a test title.
+The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, and a tag must start a word, so only a feature-group tag counts, not any other `@` word or an email address such as `user@homepage.com` in a test title.
 
 #### Adding a group
 
@@ -201,6 +203,7 @@ pnpm tests:playwright:e2e:mock              # Playwright E2E, mock only
 pnpm tests:playwright:e2e:test:interactive  # Playwright E2E, UI mode
 pnpm tests:playwright:axe                   # Accessibility checks
 pnpm tests:playwright:seo                   # SEO checks
+pnpm tests:playwright:sitemap-crawl         # Every sitemap page answers 2xx, no broken links (on demand)
 pnpm tests:playwright:visual                # Visual regression checks
 pnpm tests:playwright:visual:update         # Update visual snapshots
 pnpm tests:playwright:visual:docker         # Visual regression checks via Docker (CI-compatible)
@@ -260,7 +263,42 @@ test.describe("Title", () => {
 - New page to cover → add it under its group in `shared/urls.json`. Every check runs against it automatically.
 - New check → a new `test.describe` block inside the suite's `for (const { group, path } of PATHS)` loop.
 - Production-only checks (robots, Heroku references) `test.skip` themselves on every environment that does not [resolve to production](#test-groups), including local runs.
+- Both robots checks read `<meta name="robots">` and the `X-Robots-Tag` header: on production neither may contain `noindex`, on dev and staging one of them must.
 - A page that does not answer with a 2xx status fails every check with its status, as in AXE and visual. Core Web Vitals is stricter: it needs status 200, and any other status fails its `status 200` check.
+
+`seo/sitemap-robots.spec.ts` (group `crawling`) checks `/robots.txt` and `/sitemap.xml` once per site. It checks their structure, not their content:
+
+| Environment | robots.txt                                                                                                                     | sitemap.xml                                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| every       | `text/plain`, known directives, rules after a `User-agent`, every `Sitemap:` on the tested origin loads (others are a warning) | XML, `<urlset>`/`<sitemapindex>`, `<loc>` on `BASE_URL` origin, no duplicate pages, size limits, first 3 pages per file load without redirect (prod: and are indexable) |
+| prod        | no `Disallow: /` for `*`, `Sitemap:` points to `<BASE_URL>/sitemap.xml`                                                        | at least one page                                                                                                                                                       |
+| dev, stg    | `Disallow: /` for `User-agent: *` and every named crawler, no `Allow`, no `Sitemap:`                                           | 404 is fine; otherwise stg: no entries, dev: structure only                                                                                                             |
+
+- A `<sitemapindex>` is followed: the sitemaps it lists (first 50) get the same checks.
+- Size limits are the sitemaps.org ones: 50,000 entries and 50 MB per file.
+- The first 3 pages of each sitemap file (each part of an index) must answer 200 without a redirect; on production they also must not be `noindex` (meta tag or `X-Robots-Tag` header). The sitemap must list final, indexable addresses.
+- Every language version those sampled pages list in their hreflang tags (x-default left out) must be in the sitemap too. Versions on another domain are skipped, and so is the check when a part of the sitemap can't be read or the sampled pages have no language versions.
+- Directives the spec doesn't know (such as Cloudflare's `Content-Signal`) are warnings in the report, not failures, because crawlers ignore them.
+
+Local runs skip the environment-specific expectations (the prod and dev, stg rows, and `noindex`), because the app's `APP_ENV` is unknown there. The rest still runs, including the sampled pages loading with 200 without a redirect.
+
+To check every page instead of a sample, run `pnpm tests:playwright:sitemap-crawl` (`crawl/sitemap-crawl.spec.ts`). It requests every same-origin page in `/sitemap.xml`, including each sitemap of an index (first 50), 5 at a time, and expects 2xx without a redirect. Pages on another origin are skipped. Child sitemap 404s and other unreadable parts are reported instead of being silently dropped. Run the SEO suite too for root/child sitemap discovery and entry validation. Each failing page is reported with its status, and a redirect with its target. It is not part of `pnpm tests:playwright:seo`, because a big sitemap takes long.
+
+The same run includes `crawl/broken-links.spec.ts`. It reads the server-rendered HTML of every page in the sitemap and collects internal links (`<a>`, `<area>`) and images (`<img>`, `<source srcset>` in `<picture>`, one candidate per image). Each unique URL is requested once and fails at HTTP 4xx or 5xx:
+
+- Only the tested origin is checked; external links are skipped. That includes Next.js image URLs (`/_next/image?url=…`), so a missing Strapi upload shows up too.
+- Redirects are followed while they stay on the origin. A redirect to another host (a login provider, say) counts as working.
+- A link to a sitemap page that loaded isn't requested again.
+- Each broken link is reported with the first pages it was found on.
+- Links rendered only on the client (after hydration) are not seen.
+
+To skip links found on the pages (logout, downloads, routes with side effects), add patterns to `IGNORED_LINKS` at the top of the spec. They match the path and query of the links only: every page in the sitemap is still requested, so a URL with side effects must not be in the sitemap.
+
+To run only the broken-link check:
+
+```bash
+pnpm -F @repo/tests-playwright exec playwright test crawl/broken-links --project=sitemap-crawl
+```
 
 ## Visual Regression
 

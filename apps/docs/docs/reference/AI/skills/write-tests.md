@@ -27,7 +27,8 @@ Playwright tests run by [feature group](../../../QA/playwright/index.md#test-gro
 - It tags every top-level `test.describe` with `tags("<group>")` from `qa/shared/test-groups.ts`, never with a hand-written `{ tag: … }`. An untagged test stops running once an environment's groups are narrowed.
 - It marks tests that must stay off production with `no-prod`, or `NO_PROD` on a nested test.
 - For the `seo`, `axe` and `visual` suites, it adds pages under their group in `shared/urls.json` and reads them with `urlsByGroup`.
-- After adding or retagging tests, it runs the untagged-test check from the [Playwright docs](../../../QA/playwright/index.md#checking-for-untagged-tests).
+- After adding or retagging tests, it runs the untagged-test check from the [Playwright docs](../../../QA/playwright/index.md#checking-for-untagged-tests). The check lists the groups from `TEST_GROUPS` (now `homepage`, `auth` and `crawling`) and matches a tag only at the start of a word, so an email in a test title doesn't count.
+- When it adds a feature group, it also adds it to `ENV_GROUPS` and to the group list of that check, in the Playwright docs and in the skill.
 
 ## Accessibility tests
 
