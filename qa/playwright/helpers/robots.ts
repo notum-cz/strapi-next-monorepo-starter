@@ -123,7 +123,7 @@ export function lintRobots(lines: RobotsLine[]) {
       problems.push(
         `${quoted} comes before any "User-agent" line, so crawlers ignore it.`
       )
-    } else if (isRule(entry) && entry.value && !entry.value.startsWith("/")) {
+    } else if (isRule(entry) && entry.value && !/^[/*]/.test(entry.value)) {
       // An empty Disallow allows everything; any other value is a path.
       problems.push(
         `${quoted} must be a path starting with "/" (for example "/admin").`
