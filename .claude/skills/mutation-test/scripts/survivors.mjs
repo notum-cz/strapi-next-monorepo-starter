@@ -2,21 +2,66 @@
 // Lists the mutants that tests did not catch, read from a StrykerJS JSON report.
 //
 // Usage (from the repo root):
-//   node .claude/skills/mutation-test/scripts/survivors.mjs <ui|strapi> [file ...]
+//   node .claude/skills/mutation-test/scripts/survivors.mjs <ui|strapi> [--statuses=<list>] [file ...]
 //
 // <file> is a path relative to the app (e.g. src/lib/dates.ts), as listed in
 // the app's stryker.config.mjs `mutate`. With no files, every mutated file is
-// summarised. Set STATUSES=Survived to hide NoCoverage mutants.
+// summarised. --statuses is a comma-separated list of mutant statuses to show
+// (default Survived,NoCoverage); pass --statuses=Survived to hide NoCoverage.
 
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { parseArgs } from "node:util"
 
-const [app, ...files] = process.argv.slice(2)
+const USAGE = "Usage: survivors.mjs <ui|strapi> [--statuses=<list>] [file ...]"
 
-if (!app || !["ui", "strapi"].includes(app)) {
-  console.error("Usage: survivors.mjs <ui|strapi> [file ...]")
+// Mutant statuses from the mutation-testing-report-schema, keyed lowercase so
+// the flag value is case-insensitive.
+const KNOWN_STATUSES = new Map(
+  [
+    "Killed",
+    "Survived",
+    "NoCoverage",
+    "Timeout",
+    "CompileError",
+    "RuntimeError",
+    "Ignored",
+    "Pending",
+  ].map((status) => [status.toLowerCase(), status])
+)
+
+const fail = (message) => {
+  console.error(`${message}\n${USAGE}`)
   process.exit(2)
 }
+
+let parsed
+try {
+  parsed = parseArgs({
+    allowPositionals: true,
+    options: { statuses: { type: "string", default: "Survived,NoCoverage" } },
+  })
+} catch (error) {
+  fail(error.message)
+}
+
+const [app, ...files] = parsed.positionals
+
+if (!app || !["ui", "strapi"].includes(app)) fail("Missing or unknown app.")
+
+const statuses = parsed.values.statuses
+  .split(",")
+  .map((status) => status.trim())
+  .filter(Boolean)
+  .map(
+    (status) =>
+      KNOWN_STATUSES.get(status.toLowerCase()) ??
+      fail(
+        `Unknown status "${status}". Known: ${[...KNOWN_STATUSES.values()].join(", ")}.`
+      )
+  )
+
+if (!statuses.length) fail("--statuses needs at least one status.")
 
 const reportPath = path.join(
   "apps",
@@ -34,7 +79,6 @@ if (!existsSync(reportPath)) {
 }
 
 const report = JSON.parse(readFileSync(reportPath, "utf8"))
-const statuses = (process.env.STATUSES ?? "Survived,NoCoverage").split(",")
 
 // Test id -> "test file > test name", for the "covered by" hint.
 const testNames = new Map()
@@ -87,7 +131,7 @@ for (const file of targets) {
     .sort((a, b) => a.location.start.line - b.location.start.line)
 
   console.log(
-    `\n${file}  score ${score(entry.mutants)}%  (${open.length} not caught of ${entry.mutants.length})`
+    `\n${file}  score ${score(entry.mutants)}%  (${open.length} ${statuses.join("/")} of ${entry.mutants.length})`
   )
 
   if (!files.length) continue

@@ -35,7 +35,7 @@ From the repo root:
 pnpm -F @repo/<app> exec stryker run --mutate <file>
 ```
 
-- Narrowing with `--mutate` keeps the run to seconds. The incremental file in `reports/mutation/` keeps results for every other file, so the report stays complete once one full `pnpm test:mutation:<app>` has run. On a fresh clone the report holds only the narrowed file.
+- Narrowing with `--mutate` keeps the run to seconds. The incremental file in `reports/mutation/` keeps results for every other file, so the report stays complete once one full `pnpm test:mutation:<app>` has run. On a fresh clone the report holds only the narrowed file. Results for files outside `--mutate` are not re-tested, so they can be stale if their code or tests changed since: run the whole app before judging app-wide scores.
 - For a large file, narrow to lines: `--mutate "<file>:40-90"`.
 - Whole app instead: `pnpm test:mutation:<app>` (also builds workspace packages first).
 - If it fails to resolve `@repo/logging` or `@repo/shared-data`, the workspace packages aren't built: run `pnpm test:mutation:<app>` once, or `pnpm build --filter=@repo/<app>^...`.
@@ -49,7 +49,7 @@ Don't read the clear-text output for survivors; it repeats every file from the i
 node .claude/skills/mutation-test/scripts/survivors.mjs <app> <file>
 ```
 
-It prints the file's score and every `Survived` / `NoCoverage` mutant: `line:column`, the mutator, original → replacement, and the tests that ran over it. Prefix with `STATUSES=Survived` to hide `NoCoverage`. With no file, it prints one score line per mutated file.
+It prints the file's score and every `Survived` / `NoCoverage` mutant: `line:column`, the mutator, original → replacement, and the tests that ran over it. Add `--statuses=Survived` to hide `NoCoverage`. With no file, it prints one score line per mutated file.
 
 ## Phase 4 — Triage each mutant
 

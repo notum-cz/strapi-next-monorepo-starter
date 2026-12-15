@@ -55,31 +55,36 @@ The CI workflow contains a commented `pnpm build:ui:static` step. Enable it only
 
 ## QA Manual Workflow
 
-`.github/workflows/qa.yml` runs E2E against an already running environment.
+`.github/workflows/qa.yml` runs the Playwright and k6 Core Web Vitals suites against an already running environment. It can also run mutation tests, which use the checked-out source instead of a deployed app.
 
 Manual inputs:
 
-| Input            | Type             | Purpose                                |
-| ---------------- | ---------------- | -------------------------------------- |
-| `base_url`       | string, required | The target UI URL, including protocol. |
-| `run_e2e`        | boolean          | Runs Playwright E2E tests.             |
-| `run_axe`        | boolean          | Runs accessibility tests.              |
-| `run_seo`        | boolean          | Runs SEO checks.                       |
-| `run_web_vitals` | boolean          | Runs k6 Core Web Vitals checks.        |
+| Input            | Type             | Purpose                                                                                                                                         |
+| ---------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base_url`       | string, optional | The target UI URL, including protocol. Falls back to the `BASE_URL` repository variable.                                                        |
+| `groups`         | string, optional | Comma-separated test groups (for example `homepage, auth`). `auto` (default) uses what `qa/shared/test-groups.ts` lists for the target env.     |
+| `run_e2e`        | boolean          | Runs Playwright E2E tests.                                                                                                                      |
+| `run_axe`        | boolean          | Runs accessibility tests.                                                                                                                       |
+| `run_seo`        | boolean          | Runs SEO checks.                                                                                                                                |
+| `run_web_vitals` | boolean          | Runs k6 Core Web Vitals checks.                                                                                                                 |
+| `run_visual`     | boolean          | Runs Playwright visual regression tests.                                                                                                        |
+| `run_mutation`   | boolean          | Runs StrykerJS mutation tests on the checked-out source. Ignores `base_url` and `groups`. See [Mutation Testing](../../QA/mutation-testing.md). |
 
 Each selected suite runs as its own job. Playwright jobs cache browser binaries, install Playwright browsers, set `BASE_URL` from the workflow input, and upload useful reports or traces when a job fails.
 
 Artifacts:
 
-| Job        | Artifact behavior                                   |
-| ---------- | --------------------------------------------------- |
-| E2E        | Uploads Playwright reports and traces on failure.   |
-| AXE        | Packs and uploads axe reports on every run.         |
-| SEO        | Packs and uploads reports on failure.               |
-| Web Vitals | Uploads the k6 Core Web Vitals report on every run. |
+| Job        | Artifact behavior                                                              |
+| ---------- | ------------------------------------------------------------------------------ |
+| E2E        | Uploads Playwright reports and traces on failure.                              |
+| AXE        | Packs and uploads axe reports on failure.                                      |
+| SEO        | Packs and uploads reports on failure.                                          |
+| Visual     | Packs and uploads the Playwright report on failure.                            |
+| Web Vitals | Uploads the k6 Core Web Vitals report on every run.                            |
+| Mutation   | Uploads a `mutation-report-<app>` artifact per app on every run not cancelled. |
 
 :::tip
-Use the QA workflow after deploying to a staging or test app. The workflow does not start the application; it tests the URL you provide.
+Use the browser suites after deploying to a staging or test app. The workflow does not start the application; those jobs test the URL you provide. The mutation job needs no deployment.
 :::
 
 ## Release
