@@ -10,6 +10,7 @@
     "lint": "eslint -c ../../eslint.config.mjs './**/*.{js,ts,jsx,tsx,cjs,mjs}'",
     "lint:fix": "pnpm lint --fix",
     "playwright-axe-test": "playwright test --project=axe --pass-with-no-tests",
+    "playwright-cms-tests": "playwright test --project=cms --pass-with-no-tests",
     "playwright-e2e-mock-tests": "playwright test e2e/mock --pass-with-no-tests",
     "playwright-e2e-smoke-tests": "playwright test e2e/smoke --pass-with-no-tests",
     "playwright-e2e-tests": "playwright test e2e --pass-with-no-tests",
