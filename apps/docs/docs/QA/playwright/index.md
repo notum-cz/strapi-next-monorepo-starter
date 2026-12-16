@@ -266,6 +266,7 @@ test.describe("Title", () => {
 - Production-only checks (robots, Heroku references) `test.skip` themselves on every environment that does not [resolve to production](#test-groups), including local runs.
 - Both robots checks read `<meta name="robots">` and the `X-Robots-Tag` header: on production neither may contain `noindex`, on dev and staging one of them must.
 - A page that does not answer with a 2xx status fails every check with its status, as in AXE and visual. Core Web Vitals is stricter: it needs status 200, and any other status fails its `status 200` check.
+- On a multilingual page, the hreflang checks also open each language version listed in its hreflang tags. Every version must link back to the page, answer without a redirect, have an `<html lang>` that matches its hreflang (the language, ignoring the region), and have a canonical pointing to itself. Pages without hreflang tags skip these checks. A missing `x-default` tag is a warning, not a failure, because some sites leave it out on purpose.
 
 `seo/sitemap-robots.spec.ts` (group `crawling`) checks `/robots.txt` and `/sitemap.xml` once per site. It checks their structure, not their content:
 
