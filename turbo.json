@@ -143,6 +143,15 @@
       "cache": false,
       "persistent": false
     },
+    "migration-scrape": {
+      "cache": false,
+      "persistent": false,
+      "passThroughEnv": ["OLD_BASE_URL"]
+    },
+    "playwright-migration-tests": {
+      "cache": false,
+      "persistent": false
+    },
     "playwright-seo-tests": {
       "cache": false,
       "persistent": false
