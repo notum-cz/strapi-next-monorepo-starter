@@ -10,7 +10,7 @@ argument-hint: "[file-or-feature-to-cover]"
 
 # Write Tests
 
-Covers Vitest (`apps/ui`, `apps/strapi`), Playwright (`qa/playwright`: e2e, visual, axe, seo) and the k6 load and Core Web Vitals tests (`qa/k6/load`, `qa/k6/perfo`).
+Covers Vitest (`apps/ui`, `apps/strapi`), Playwright (`qa/playwright`: e2e, visual, axe, seo, security) and the k6 load and Core Web Vitals tests (`qa/k6/load`, `qa/k6/perfo`).
 
 Add or extend tests using the starter's existing conventions. Do not introduce new test frameworks. Do not invent new helpers when an existing one fits.
 
@@ -30,6 +30,7 @@ Pick before writing. Wrong layer = wasted test.
 | Visual regression                                                                  | **Playwright visual**          | `qa/playwright/visual/*.spec.ts`                                                                                     |
 | Accessibility                                                                      | **Playwright axe**             | `qa/playwright/axe/*.spec.ts`                                                                                        |
 | SEO meta, head, robots                                                             | **Playwright seo**             | `qa/playwright/seo/*.spec.ts`                                                                                        |
+| HTTP security headers (CSP, HSTS, framing, …)                                      | **Playwright security**        | `qa/playwright/security/*.spec.ts`                                                                                   |
 | Throughput / latency under traffic (web pages)                                     | **k6 load**                    | `qa/k6/load/load-test.ts` — runs in k6, not Node (no npm packages, `.ts` import extensions)                          |
 | LCP / CLS / FCP / TTFB of a page (Core Web Vitals)                                 | **k6 Web Vitals**              | `qa/k6/perfo/web-vitals.ts` — k6 browser module; pages come from `perfo` in `shared/urls.json`                       |
 
@@ -48,6 +49,7 @@ Before writing, read **one existing test in the same layer** to mirror style:
 - Playwright visual ref: `qa/playwright/visual/visual.spec.ts`
 - Playwright axe ref: `qa/playwright/axe/axe.spec.ts`
 - Playwright seo ref: `qa/playwright/seo/seo.spec.ts`
+- Playwright security ref: `qa/playwright/security/headers.spec.ts`
 - k6 load ref: `qa/k6/load/load-test.ts` (extend it rather than adding files; new load shapes go in `PROFILES`)
 - k6 Web Vitals ref: `qa/k6/perfo/web-vitals.ts` (extend it rather than adding files; a new page only needs an entry under `perfo` in `urls.json`)
 
@@ -190,9 +192,9 @@ Set up the route mock **before** navigating/triggering the request it intercepts
   - Tag every top-level `test.describe` with `tags("homepage")` from `shared/test-groups.ts`, or `tags("auth", "no-prod")` for more than one tag. The first name must be a group.
   - A nested test that only has to stay off production takes `NO_PROD` from the same file; its describe already carries the group.
   - Never write `{ tag: … }` by hand. `tags()` throws on a mistyped name when the spec loads; nothing checks a hand-written tag.
-  - After adding or retagging tests, run this from the monorepo root and expect `Total: 0 tests`: `BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling)(?![\w-])"`. The localhost `BASE_URL` and empty `QA_GROUPS` (which overrides `.env`) turn off the config filter, which a CLI `--grep` does not replace. The alternation lists `TEST_GROUPS` and a tag must start a word, so other `@` words, such as an email in a title, don't count.
+  - After adding or retagging tests, run this from the monorepo root and expect `Total: 0 tests`: `BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling|security)(?![\w-])"`. The localhost `BASE_URL` and empty `QA_GROUPS` (which overrides `.env`) turn off the config filter, which a CLI `--grep` does not replace. The alternation lists `TEST_GROUPS` and a tag must start a word, so other `@` words, such as an email in a title, don't count.
   - A new feature gets a new group in `TEST_GROUPS`, in `ENV_GROUPS` where it is live, in the `groups` parameter of `.azuredevops/pipelines/qa.yml`, and in the audit alternation (here and in `apps/docs/docs/QA/playwright/index.md`).
-- **Page lists**: `seo`, `axe` and `visual` read their paths from `qa/shared/urls.json`, keyed by group. A group is one list for every environment, or `{ "dev": [...], "stg": [...], "prod": [...] }` when the content differs. Resolve them with `urlsByGroup(urls.<suite>)` from `helpers/flatten-urls.ts` and tag each generated test with its `group`; never index a key directly (`urls.axe.homepage`). `urlsByGroup` throws when `BASE_URL` is not set. To cover a new page, add it under its group in `urls.json`; no spec change is needed.
+- **Page lists**: `seo`, `axe`, `security` and `visual` read their paths from `qa/shared/urls.json`, keyed by group. A group is one list for every environment, or `{ "dev": [...], "stg": [...], "prod": [...] }` when the content differs. Resolve them with `urlsByGroup(urls.<suite>)` from `helpers/flatten-urls.ts` and tag each generated test with its `group`; never index a key directly (`urls.axe.homepage`). `urlsByGroup` throws when `BASE_URL` is not set. To cover a new page, add it under its group in `urls.json`; no spec change is needed.
 - **Production (`@no-prod`)**: a spec that cannot pass on production, or must not change data there, gets `"no-prod"` in the `tags(…)` of its `test` or `test.describe`, with a one-line comment saying why. `playwright.config.ts` leaves those tests out whenever `BASE_URL` resolves to production, locally and in the pipeline. A feature that is not deployed on production yet needs no tag; its group is simply missing from `ENV_GROUPS.prod`.
 - **Visual**: see `visual.spec.ts`. If no baseline snapshot exists yet for a page/browser combination, the spec creates one and skips comparison for that run instead of failing — inspect a newly created baseline before committing it. Update existing baselines only when the change is intentional: `pnpm tests:playwright:visual:update` (local OS) or `pnpm tests:playwright:visual:docker:update` (Linux, commit-ready — matches what CI compares against).
 - **Axe**: add per-page exceptions via `GLOBAL_WARNING_RULE_IDS` / `PATH_CONFIGS` in `axe.spec.ts` rather than skipping a page outright — a known, unfixable violation becomes a warning, not a silent gap. The target is WCAG 2.2 AA: axe's default rules plus `target-size`, enabled in the spec. Don't narrow the run with `withTags`, which would drop the best-practice rules.
@@ -225,6 +227,7 @@ Run only the relevant package, not the whole monorepo, while iterating.
 | Playwright visual (Docker, Linux-matched)      | `pnpm tests:playwright:visual:docker`                               |
 | Playwright axe                                 | `pnpm tests:playwright:axe`                                         |
 | Playwright seo                                 | `pnpm tests:playwright:seo`                                         |
+| Playwright security headers                    | `pnpm tests:playwright:security`                                    |
 | Update visual snapshots (local OS)             | `pnpm tests:playwright:visual:update`                               |
 | Update visual snapshots (Docker, commit-ready) | `pnpm tests:playwright:visual:docker:update`                        |
 | k6 Core Web Vitals                             | `pnpm tests:k6:vitals`                                              |

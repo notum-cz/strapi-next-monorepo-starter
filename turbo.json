@@ -143,6 +143,10 @@
       "cache": false,
       "persistent": false
     },
+    "playwright-security-tests": {
+      "cache": false,
+      "persistent": false
+    },
     "playwright-seo-tests": {
       "cache": false,
       "persistent": false

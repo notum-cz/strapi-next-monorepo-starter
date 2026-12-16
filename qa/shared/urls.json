@@ -27,6 +27,9 @@
       "prod": ["/"]
     }
   },
+  "security": {
+    "security": ["/"]
+  },
   "load": {
     "homepage": {
       "dev": ["/"],
