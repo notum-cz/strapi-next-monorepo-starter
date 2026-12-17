@@ -55,21 +55,24 @@ export async function internalLinks(
     }
   }, html)
 
-  // A `<base href>` changes what relative URLs resolve against. Browsers
-  // ignore a `data:` or `javascript:` base; any other one counts, and links
-  // it sends elsewhere are dropped by the origin check below.
+  // Only HTTP(S) bases are relevant to this same-origin crawl.
   const parsedBase = found.base ? URL.parse(found.base, pageUrl) : null
   const documentBase =
     parsedBase &&
-    parsedBase.protocol !== "data:" &&
-    parsedBase.protocol !== "javascript:"
+    (parsedBase.protocol === "http:" || parsedBase.protocol === "https:")
       ? parsedBase.href
       : pageUrl
   const links = new Map<string, PageLink>()
   for (const { kind, value } of found.links) {
     // `mailto:`, `tel:`, `javascript:` and `data:` don't parse to this origin.
     const url = URL.parse(value.trim(), documentBase)
-    if (!url || url.origin !== origin) continue
+    if (
+      !url ||
+      (url.protocol !== "http:" && url.protocol !== "https:") ||
+      url.origin !== origin
+    ) {
+      continue
+    }
 
     url.hash = ""
     if (!links.has(url.href)) links.set(url.href, { kind, url: url.href })
