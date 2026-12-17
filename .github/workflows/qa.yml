@@ -8,7 +8,8 @@ run-name: >-
     inputs.run_axe && 'AXE' ||
     inputs.run_seo && 'SEO' ||
     inputs.run_web_vitals && 'Vitals' ||
-    inputs.run_visual && 'Visual'
+    inputs.run_visual && 'Visual' ||
+    inputs.run_visual_update && 'Visual update'
   }}${{
     github.event_name != 'schedule' && inputs.run_e2e && inputs.run_axe && ', AXE' || ''
   }}${{
@@ -17,6 +18,8 @@ run-name: >-
     github.event_name != 'schedule' && (inputs.run_e2e || inputs.run_axe || inputs.run_seo) && inputs.run_web_vitals && ', Vitals' || ''
   }}${{
     github.event_name != 'schedule' && (inputs.run_e2e || inputs.run_axe || inputs.run_seo || inputs.run_web_vitals) && inputs.run_visual && ', Visual' || ''
+  }}${{
+    github.event_name != 'schedule' && (inputs.run_e2e || inputs.run_axe || inputs.run_seo || inputs.run_web_vitals || inputs.run_visual) && inputs.run_visual_update && ', Visual update' || ''
   }}] QA – ${{ inputs.base_url || vars.BASE_URL || 'missing-base-url' }} – ${{ inputs.groups || 'auto' }}
 
 on:
@@ -47,6 +50,10 @@ on:
         default: false
       run_visual:
         description: Visual tests
+        type: boolean
+        default: false
+      run_visual_update:
+        description: "Update Visual snapshots and open PR into dev (with Visual tests: only if they fail)"
         type: boolean
         default: false
       base_url:
@@ -285,6 +292,164 @@ jobs:
           path: visual-reports-${{ github.run_id }}.tgz
           retention-days: 7
           if-no-files-found: warn
+
+  # Regenerates snapshots that no longer match (usually because the content
+  # changed, not because the UI broke) and opens — or updates — a single rolling
+  # PR into dev. A human reviews the diff before merging.
+  #   - manual with run_visual_update: runs when Visual tests fail, or directly
+  #     when Visual tests were not selected (also creates the first baselines)
+  #   - schedule: runs when Visual tests fail
+  visual_update:
+    needs: [visual]
+    if: >-
+      ${{ !cancelled() && (
+        (github.event_name == 'schedule' && needs.visual.result == 'failure') ||
+        (inputs.run_visual_update && (needs.visual.result == 'failure' || needs.visual.result == 'skipped'))
+      ) }}
+    name: Update Visual snapshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Runs push the same branch — never let two of them overlap.
+    concurrency:
+      group: visual-snapshots-update
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      PR_BASE_BRANCH: dev
+      SNAPSHOTS_DIR: qa/playwright/visual/visual.spec.ts-snapshots
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ env.PR_BASE_BRANCH }}
+
+      - name: Setup pnpm with cache
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Resolve Playwright version
+        id: playwright_version
+        run: |
+          VERSION="$(node -p "require('./qa/playwright/node_modules/@playwright/test/package.json').version")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright Docker image
+        uses: actions/cache@v6.1.0
+        with:
+          path: /tmp/docker-playwright-cache
+          key: docker-playwright-v${{ steps.playwright_version.outputs.version }}-noble
+
+      - name: Load or pull Playwright Docker image
+        run: |
+          IMAGE="mcr.microsoft.com/playwright:v${{ steps.playwright_version.outputs.version }}-noble"
+          CACHE_FILE="/tmp/docker-playwright-cache/playwright.tar"
+          if [[ -f "$CACHE_FILE" ]]; then
+            echo "Loading Docker image from cache..."
+            docker load -i "$CACHE_FILE"
+          else
+            echo "Pulling Docker image..."
+            docker pull "$IMAGE"
+            mkdir -p /tmp/docker-playwright-cache
+            docker save "$IMAGE" -o "$CACHE_FILE"
+          fi
+
+      - name: Resolve PR branch name
+        id: pr_branch
+        run: |
+          # Rolling PR branch named by the repo's convention (<type>/<KEY>-0-<desc>).
+          # The ticket key is read from scripts/validate-branch-name.sh, so a fork
+          # with its own key keeps working. No key found -> no key in the name.
+          KEY=$(grep -oE '/[A-Z][A-Z0-9]*-\[0-9\]' scripts/validate-branch-name.sh 2>/dev/null \
+            | head -1 | sed -E 's#^/##; s#-\[0-9\]$##' || true)
+          BRANCH="feat/${KEY:+$KEY-0-}visual-snapshots-auto-update"
+          echo "PR branch: $BRANCH"
+          echo "name=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Regenerate Visual snapshots
+        env:
+          BASE_URL: ${{ env.BASE_URL }}
+        run: pnpm tests:playwright:visual:docker:update
+
+      # The Docker container writes the snapshots as root; give them back to the
+      # runner user so create-pull-request can switch branches over them.
+      - name: Fix snapshot file ownership
+        run: sudo chown -R "$(id -u):$(id -g)" qa/playwright
+
+      - name: Build PR description
+        id: pr_body
+        env:
+          VISUAL_RESULT: ${{ needs.visual.result }}
+        run: |
+          if [[ "$VISUAL_RESULT" == "failure" ]]; then
+            INTRO="Visual tests failed in [QA run]($RUN_URL). The failing snapshots were regenerated against \`$BASE_URL\`."
+            REVIEW="Check the image diffs in the *Files changed* tab, or download the \`visual-report\` artifact from the run."
+          else
+            INTRO="Snapshots were regenerated manually in [QA run]($RUN_URL) against \`$BASE_URL\` (Visual tests were not run)."
+            REVIEW="Check the image diffs in the *Files changed* tab."
+          fi
+
+          CHANGED_FILES=$(git ls-files --others --modified --exclude-standard -- "$SNAPSHOTS_DIR" | sed 's|.*/|- `|; s|$|`|')
+          BODY_FILE="$RUNNER_TEMP/visual-snapshots-pr.md"
+          cat > "$BODY_FILE" <<EOF
+          ## TL;DR
+
+          $INTRO
+
+          **Review before merging:** $REVIEW Merge only if the changes are content updates, not broken UI.
+
+          ## Updated snapshots
+
+          $CHANGED_FILES
+          EOF
+          echo "path=$BODY_FILE" >> "$GITHUB_OUTPUT"
+
+      # Commits to one fixed branch and creates or updates its PR. When the
+      # branch no longer differs from dev, delete-branch removes it, which closes
+      # the obsolete PR.
+      - name: Create or update PR
+        id: cpr
+        uses: peter-evans/create-pull-request@v8.1.3
+        env:
+          # The fixed branch name follows the convention, but CI commits should
+          # never depend on local Git hooks.
+          LEFTHOOK: "0"
+        with:
+          base: ${{ env.PR_BASE_BRANCH }}
+          branch: ${{ steps.pr_branch.outputs.name }}
+          delete-branch: true
+          add-paths: ${{ env.SNAPSHOTS_DIR }}
+          commit-message: "feat(tests-playwright): update visual snapshots"
+          title: "feat(tests-playwright): update visual snapshots"
+          labels: auto-generated
+          body-path: ${{ steps.pr_body.outputs.path }}
+
+      - name: Write job summary
+        env:
+          OPERATION: ${{ steps.cpr.outputs.pull-request-operation }}
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+        run: |
+          case "$OPERATION" in
+            created)
+              echo "### 📸 Visual snapshots PR" >> "$GITHUB_STEP_SUMMARY"
+              echo "Created PR: [#$PR_NUMBER]($PR_URL)" >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            updated)
+              echo "### 📸 Visual snapshots PR" >> "$GITHUB_STEP_SUMMARY"
+              echo "Updated PR: [#$PR_NUMBER]($PR_URL)" >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            closed)
+              echo "### ✅ Visual snapshots up to date" >> "$GITHUB_STEP_SUMMARY"
+              echo "Snapshots on \`$PR_BASE_BRANCH\` match — closed obsolete PR [#$PR_NUMBER]($PR_URL)." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              echo "### ✅ Visual snapshots up to date" >> "$GITHUB_STEP_SUMMARY"
+              echo "Snapshots on \`$PR_BASE_BRANCH\` match — no PR needed." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+          esac
 
   web_vitals:
     # By hand, or from the weekly cron above (not the weekday one).
