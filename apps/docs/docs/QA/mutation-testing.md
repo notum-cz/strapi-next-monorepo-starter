@@ -34,13 +34,13 @@ Only modules that already have tests are mutated, so untested files don't drag t
 
 ## Reading the Results
 
-| Status      | Meaning                                                                 | What to do                                                       |
-| ----------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Killed      | A test failed on the mutant.                                            | Nothing. This is the goal.                                       |
-| Survived    | Tests ran over the mutated code and still passed.                       | Add or tighten an assertion for that behavior.                   |
-| No coverage | No test executes the mutated code at all.                               | Add a test for that branch, or accept that it isn't covered yet. |
-| Timeout     | The mutant caused an infinite loop or a hang. It counts as detected.    | Usually nothing.                                                 |
-| Ignored     | Static code (module-level constants) that is skipped by `ignoreStatic`. | Nothing.                                                         |
+| Status      | Meaning                                                                                                                 | What to do                                                                                                                                                    |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Killed      | A test failed on the mutant.                                                                                            | Nothing. This is the goal.                                                                                                                                    |
+| Survived    | Tests ran over the mutated code and still passed.                                                                       | Add or tighten an assertion for that behavior.                                                                                                                |
+| No coverage | No test executes the mutated code at all.                                                                               | Add a test for that branch, or accept that it isn't covered yet.                                                                                              |
+| Timeout     | The tests ran past the time limit, usually because the mutant caused an infinite loop or a hang. It counts as detected. | Usually nothing. If the mutant has no reason to hang, the machine may have been overloaded: rerun with `--force` (see [Incremental Mode](#incremental-mode)). |
+| Ignored     | Static code (module-level constants) that is skipped by `ignoreStatic`.                                                 | Nothing.                                                                                                                                                      |
 
 The **mutation score** is detected ÷ valid mutants. The table also shows the score over covered code only, which tells you how good the assertions are where tests do run.
 
