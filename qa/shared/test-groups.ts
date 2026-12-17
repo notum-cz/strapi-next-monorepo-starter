@@ -1,5 +1,11 @@
 /** Every feature group a spec can be tagged with (`@homepage`, `@auth`, …). */
-export const TEST_GROUPS = ["homepage", "auth", "errors", "crawling"] as const
+export const TEST_GROUPS = [
+  "homepage",
+  "auth",
+  "errors",
+  "crawling",
+  "security",
+] as const
 
 export type TestGroup = (typeof TEST_GROUPS)[number]
 

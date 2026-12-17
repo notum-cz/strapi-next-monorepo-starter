@@ -112,6 +112,17 @@ const specializedProjects: Project[] = [
     },
   },
   {
+    name: "security",
+    testMatch: ["security/**/*.spec.ts"],
+    retries: 0,
+    use: {
+      ...devices["Desktop Chrome"],
+      trace: "off",
+      screenshot: "off",
+      video: "off",
+    },
+  },
+  {
     name: "axe",
     testMatch: ["axe/**/*.spec.ts"],
     workers: 1,
