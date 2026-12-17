@@ -5,6 +5,8 @@
     "APP_PUBLIC_URL",
     "STRAPI_URL",
     "STRAPI_REST_READONLY_API_KEY",
+    "STRAPI_ADMIN_EMAIL",
+    "STRAPI_ADMIN_PASSWORD",
     "NEXT_OUTPUT",
     "WEBPACK_CACHE_TYPE",
     "SENTRY_AUTH_TOKEN",
@@ -136,6 +138,10 @@
       "persistent": false
     },
     "playwright-e2e-smoke-tests": {
+      "cache": false,
+      "persistent": false
+    },
+    "playwright-cms-tests": {
       "cache": false,
       "persistent": false
     },
