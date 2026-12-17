@@ -74,7 +74,7 @@ Pure HTTP checks (status code, redirect location, JSON body via the `request` fi
 - **`e2e/smoke/`** — drives the browser against the real running app and its real backend. Small, critical-path set: does the page load, does the core flow complete.
 - **`e2e/mock/`** — drives the browser but stubs the network layer with [Playwright's route mocking](https://playwright.dev/docs/mock), via the shared fixture in `qa/playwright/helpers/fixtures.ts` (built with [Playwright's test-fixtures pattern](https://playwright.dev/docs/test-fixtures)). Use it for backend states that are hard or slow to produce for real — a specific error shape, a dropped connection, data that would need seeding — not to re-test something the real backend already exercises for free in a smoke spec. If a scenario doesn't need a specific stubbed response, it belongs in `smoke/`, not `mock/`.
 
-`qa/playwright/helpers/fixtures.ts` exports `mockTest` (a `@playwright/test` `test` extended with a `mockJson` fixture — fulfills a route with a JSON body/status, no real request made) and re-exports `expect`. Import `mockTest as test` from there instead of `@playwright/test` in a mock spec — matches `sign-in.spec.ts`, the reference. For a non-JSON case (e.g. simulating a dropped connection), call `page.route(url, (route) => route.abort())` directly — the fixture doesn't need to cover everything Playwright's routing API already does.
+`qa/playwright/helpers/fixtures.ts` exports `test`, Playwright's `test` with an automatic `consoleErrors` fixture: it fails the test on an uncaught exception or `console.error` from the tested origin and ignores third-party scripts. Every e2e spec, smoke or mock, imports `test`/`expect` from there, never from `@playwright/test`, or it skips the console check. It also exports `mockTest` (that `test` extended with a `mockJson` fixture — fulfills a route with a JSON body/status, no real request made) and re-exports `expect`. Import `mockTest as test` from there instead of `@playwright/test` in a mock spec — matches `sign-in.spec.ts`, the reference. For a non-JSON case (e.g. simulating a dropped connection), call `page.route(url, (route) => route.abort())` directly — the fixture doesn't need to cover everything Playwright's routing API already does.
 
 #### POM class template
 
@@ -119,9 +119,9 @@ Rules:
 Specs live one level deeper than before (`e2e/smoke/`, `e2e/mock/`), so the import path back to `helpers/` is `../../helpers/...`, not `../helpers/...`. Test groups and page lists come from the `@repo/tests-shared` package (`qa/shared/`): import them by package name, not by relative path.
 
 ```typescript
-import { expect, test } from "@playwright/test"
 import { tags } from "@repo/tests-shared/test-groups"
 
+import { expect, test } from "../../helpers/fixtures"
 import { ExamplePage } from "../../helpers/pages/ExamplePage"
 
 // The page's feature group from TEST_GROUPS.
