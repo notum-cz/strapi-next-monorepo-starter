@@ -108,11 +108,11 @@ The checklist also lets a tester filter its rows by tag (chips built from whatev
 - When a scenario gets automated, flip the tag to `@automated` and add a comment line above it pointing at the spec — under `e2e/smoke/` or `e2e/mock/` depending on the `@mock` tag:
 
   ```gherkin
-  # Automated by: qa/tests/playwright/e2e/smoke/homepage.spec.ts
+  # Automated by: qa/playwright/e2e/smoke/homepage.spec.ts
   @smoke @automated
   Scenario: ...
 
-  # Automated by: qa/tests/playwright/e2e/mock/sign-in.spec.ts
+  # Automated by: qa/playwright/e2e/mock/sign-in.spec.ts
   @mock @automated
   Scenario: ...
   ```
@@ -132,6 +132,6 @@ A step has to read naturally to someone who has never opened the codebase, rende
 
 ## Handoff to automated tests
 
-When a scenario is ready to become an automated check, use `write-tests` to implement it in the matching layer under `qa/tests/playwright/` (or as a Vitest test, if it turns out to be app logic rather than browser behavior — see that skill's decision table). After it lands, update the page: flip `@manual` → `@automated` and add the `# Automated by:` comment above the scenario.
+When a scenario is ready to become an automated check, use `write-tests` to implement it in the matching layer under `qa/playwright/` (or as a Vitest test, if it turns out to be app logic rather than browser behavior — see that skill's decision table). After it lands, update the page: flip `@manual` → `@automated` and add the `# Automated by:` comment above the scenario.
 
 Given/When/Then map naturally onto a Playwright spec (`Given` → setup/navigation, `When` → the action, `Then` → assertions), which makes the translation mechanical — but the mapping is for whoever writes the spec, not for any tooling.

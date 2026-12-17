@@ -46,7 +46,7 @@ Map changed files to surfaces:
 | --------------------------------------------------------- | ------------------------ |
 | `apps/strapi/src/api/**`, `apps/strapi/src/components/**` | Strapi schema / API      |
 | `apps/ui/src/components/**`, `apps/ui/src/app/**`         | UI / Next.js             |
-| `qa/tests/playwright/**`                                  | E2E tests                |
+| `qa/playwright/**`                                        | E2E tests                |
 | `apps/strapi/tests/**`, `apps/ui/src/**/*.test.ts`        | Unit / integration tests |
 | `package.json`, `pnpm-lock.yaml`                          | Deps                     |
 | `.github/**`, `scripts/**`, `turbo.json`                  | Tooling / CI             |
@@ -74,7 +74,7 @@ pnpm test:ci
 
 Never silently skip when app/package code changed. If a gate fails, capture it verbatim and **stop before Phase 4** — a broken build invalidates downstream review.
 
-If the Strapi schema changed, run `strapi-schema-check` (skill) on the diff. If `qa/tests/playwright/**` is relevant to the change, run the matching suite (`e2e` for UI/routing, `visual` for new surfaces — never update snapshots, `axe` for a11y, `seo` for meta/head). Capture failures; don't fix them.
+If the Strapi schema changed, run `strapi-schema-check` (skill) on the diff. If `qa/playwright/**` is relevant to the change, run the matching suite (`e2e` for UI/routing, `visual` for new surfaces — never update snapshots, `axe` for a11y, `seo` for meta/head). Capture failures; don't fix them.
 
 ## Phase 4 — Dispatch parallel review subagents
 

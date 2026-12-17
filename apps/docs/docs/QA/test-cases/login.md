@@ -19,7 +19,7 @@ Feature: Login
     And clicks "Sign in"
     Then the user is redirected to the page they were trying to reach before signing in
 
-  # Automated by: qa/tests/playwright/e2e/mock/sign-in.spec.ts
+  # Automated by: qa/playwright/e2e/mock/sign-in.spec.ts
   @mock @automated @priority-high @severity-major
   Scenario: Signing in with an incorrect password
     Given an account with email "qa.user@example.com" and password "Test1234!"
@@ -29,7 +29,7 @@ Feature: Login
     Then the message "You have entered incorrect login credentials." is shown
     And the user remains on the sign-in page
 
-  # Automated by: qa/tests/playwright/e2e/mock/sign-in.spec.ts
+  # Automated by: qa/playwright/e2e/mock/sign-in.spec.ts
   @mock @automated @priority-medium @severity-major
   Scenario: Seeing a generic error when the backend is unreachable
     Given the sign-in backend is unreachable

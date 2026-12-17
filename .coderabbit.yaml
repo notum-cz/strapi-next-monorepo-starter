@@ -169,7 +169,7 @@ reviews:
           For every new env var, pass only if ALL of the following hold, and otherwise list what is missing per variable:
           1. apps/ui: declared and validated in `apps/ui/src/env.mjs` (t3-oss env). Browser-exposed vars use the `NEXT_PUBLIC_` prefix and are not secrets.
           2. apps/strapi: added to `apps/strapi/.env.example` and read through `env()` in `config/**`.
-          3. qa: added to `qa/tests/playwright/.env.example`.
+          3. qa: added to `qa/.env.example`.
           4. If it affects build output, listed in `turbo.json` (`globalEnv` or the task's `env`).
           5. Documented on the matching page: `apps/docs/docs/ui/environment-variables.md` or `apps/docs/docs/strapi/environment-variables.md`.
           6. Named in CONSTANT_CASE in the PR description or a commit body, so the Auto PR workflow surfaces it.
@@ -439,14 +439,21 @@ reviews:
         - Adding a package to `allowBuilds` lets its install scripts run. Ask for the reason.
 
     # ════ QA ══════════════════════════════════════════════════════════════════
-    - path: "qa/tests/playwright/**/*.ts"
+    - path: "qa/playwright/**/*.ts"
       instructions: |
-        Playwright e2e, visual, axe, SEO, and Lighthouse tests.
+        Playwright e2e, visual, axe, and SEO tests. Test groups and page lists come from qa/shared/.
         - Page Object Model: selectors and multi-step interactions live in page objects and fixtures, not inline in specs.
         - Use semantic locators (`getByRole`, `getByLabel`, `getByText`). CSS/XPath only as a last resort, with a comment.
         - No `waitForTimeout`. Use web-first assertions (`await expect(locator).toBeVisible()`).
         - Keep smoke tests (real Strapi) and mock tests separate. Tests are isolated, order-independent, and never depend on unseeded CMS content.
         - axe tests assert zero violations. Visual snapshots have descriptive names.
+
+    - path: "qa/k6/**/*.ts"
+      instructions: |
+        k6 Core Web Vitals (perfo/) and load (load/) scripts. They run in the k6 runtime, not Node.
+        - No npm packages and no Node APIs (`fs`, `process`). Local imports need the `.ts` extension.
+        - Files are read with `open()`, which only works at module top level (init context).
+        - Pages come from qa/shared/urls.json and groups from qa/shared/test-groups.ts, picked through helpers/target.ts like in the Playwright suites.
 
     - path: "apps/docs/docs/QA/test-cases/**"
       instructions: "Gherkin test cases. One behavior per scenario, declarative Given/When/Then (describe what, not which button), no UI implementation details. Scenario names must match the Playwright tests that automate them."
@@ -547,5 +554,5 @@ code_generation:
         instructions: "Vitest (see the workspace's vitest.config.ts). apps/ui: colocate as `*.test.ts` next to the source. apps/strapi: put tests in `apps/strapi/tests/`. Mock network, time, and Strapi services at the boundary. Follow the style of the existing tests. No snapshot tests."
       - path: "packages/**/*.ts"
         instructions: "Vitest, colocated `*.test.ts`. Test the public exports only."
-      - path: "qa/tests/playwright/**"
+      - path: "qa/playwright/**"
         instructions: "Playwright with the existing page objects and fixtures, semantic locators, and web-first assertions. Put it in the right project (e2e, visual, axe, seo)."

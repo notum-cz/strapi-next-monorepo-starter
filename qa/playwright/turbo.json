@@ -1,0 +1,11 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // Typecheck also checks the qa/shared files this package imports by
+    // relative path, so a change there must invalidate the cached result.
+    "typecheck": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/qa/shared/*.{ts,json}"]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@repo/tests-k6",
+  "version": "1.0.0",
+  "private": true,
+  "description": "k6 load and Core Web Vitals tests. They run in the k6 runtime, not Node.",
+  "license": "ISC",
+  "scripts": {
+    "k6-load-test": "K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_PORT=-1 K6_WEB_DASHBOARD_EXPORT=load/report.html k6 run load/load-test.ts",
+    "k6-web-vitals": "K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_PERIOD=1s K6_WEB_DASHBOARD_PORT=-1 K6_WEB_DASHBOARD_EXPORT=perfo/report.html k6 run perfo/web-vitals.ts",
+    "lint": "eslint -c ../../eslint.config.mjs './**/*.{js,ts,jsx,tsx,cjs,mjs}'",
+    "lint:fix": "pnpm lint --fix",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/k6": "2.3.1",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": "^26.0.0"
+  }
+}

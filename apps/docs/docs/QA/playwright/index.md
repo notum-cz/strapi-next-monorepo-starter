@@ -4,45 +4,51 @@ sidebar_position: 1
 
 # Playwright Testing
 
-The Playwright QA suite validates the deployed or local UI through a browser. It covers end-to-end behavior, accessibility, SEO, visual output, and performance. The same workspace also hosts the k6 load tests, which run outside a browser.
+The Playwright QA suite validates the deployed or local UI through a browser. It covers end-to-end behavior, accessibility, SEO, and visual output. Core Web Vitals and load tests run in k6 and live in their own package, see [k6 Testing](../k6/web-vitals.md).
 
-| Area          | Tooling                | Location                        |
-| ------------- | ---------------------- | ------------------------------- |
-| E2E — smoke   | Playwright             | `qa/tests/playwright/e2e/smoke` |
-| E2E — mock    | Playwright             | `qa/tests/playwright/e2e/mock`  |
-| Accessibility | Playwright + axe-core  | `qa/tests/playwright/axe`       |
-| SEO           | Playwright             | `qa/tests/playwright/seo`       |
-| Visual        | Playwright screenshots | `qa/tests/playwright/visual`    |
-| Performance   | Lighthouse CI          | `qa/tests/playwright/perfo`     |
-| Load          | k6 (TypeScript)        | `qa/tests/playwright/load`      |
+| Area          | Tooling                | Location                  |
+| ------------- | ---------------------- | ------------------------- |
+| E2E — smoke   | Playwright             | `qa/playwright/e2e/smoke` |
+| E2E — mock    | Playwright             | `qa/playwright/e2e/mock`  |
+| Accessibility | Playwright + axe-core  | `qa/playwright/axe`       |
+| SEO           | Playwright             | `qa/playwright/seo`       |
+| Visual        | Playwright screenshots | `qa/playwright/visual`    |
 
 ## Workspace
 
-The QA workspace is a dedicated pnpm package at `qa/tests/playwright`.
+QA lives in three pnpm packages under `qa/`:
 
 ```text
-qa/tests/playwright/
-├── e2e/
-│   ├── smoke/              # critical-path flows against the real app/backend
-│   └── mock/                # same flows, with the network layer stubbed (see below)
-├── axe/                    # accessibility checks
-├── seo/                    # SEO checks
-├── visual/                 # visual regression checks
-├── perfo/                  # Lighthouse CI performance checks
-├── load/                   # k6 load tests (see Load Testing)
-├── helpers/                # shared test utilities (page objects, fixtures)
-├── .env.example            # example environment variables
-├── package.json            # QA package scripts and dependencies
-├── playwright.config.ts    # Playwright configuration
-└── tsconfig.json           # TypeScript configuration
+qa/
+├── .env.example            # BASE_URL, QA_GROUPS: one .env for Playwright and k6
+├── playwright/             # @repo/tests-playwright
+│   ├── e2e/
+│   │   ├── smoke/          # critical-path flows against the real app/backend
+│   │   └── mock/           # same flows, with the network layer stubbed (see below)
+│   ├── axe/                # accessibility checks
+│   ├── seo/                # SEO checks
+│   ├── crawl/              # full sitemap crawl (on demand)
+│   ├── visual/             # visual regression checks
+│   ├── helpers/            # page objects, fixtures, URL helpers
+│   ├── playwright.config.ts
+│   └── tsconfig.json
+├── k6/                     # @repo/tests-k6: runs in k6, not Node (see k6 Testing)
+│   ├── perfo/              # Core Web Vitals
+│   ├── load/               # load tests
+│   └── helpers/            # .env and page selection for k6
+└── shared/                 # @repo/tests-shared: used by both
+    ├── test-groups.ts      # feature groups and environments
+    └── urls.json           # pages per suite and group
 ```
+
+`shared/` is imported by relative path (`../../shared/test-groups`), not as a package, because k6 can't resolve npm packages.
 
 ### Test groups
 
-Every test carries a feature tag such as `@homepage` or `@auth`. `helpers/test-groups.ts` lists the groups and which of them are live on each environment:
+Every test carries a feature tag such as `@homepage` or `@auth`. `shared/test-groups.ts` lists the groups and which of them are live on each environment:
 
 ```typescript
-export const TEST_GROUPS = ["homepage", "auth"] as const
+export const TEST_GROUPS = ["homepage", "auth", "errors", "crawling"] as const
 
 export const ENV_GROUPS: Record<TestEnv, readonly TestGroup[] | "all"> = {
   dev: "all",
@@ -69,16 +75,18 @@ An unknown name in `QA_GROUPS` fails the run and lists the valid ones. A describ
 
 The environment comes from the `BASE_URL` hostname. A `dev` segment means dev and a `stg` or `staging` segment means staging, where a segment is a part of a subdomain between `-` or `.` characters. The domain never counts (the last two labels, or three after a short label before a country code such as `co.uk`), so `client.dev`, `dev.to` and `example-dev.co.uk` are production, and so is an IPv6 address other than `[::1]`. `localhost`, `127.0.0.1`, `[::1]` and `host.docker.internal` are local. Every other host counts as production, including preview domains such as `*.vercel.app`, so an unrecognised domain never runs `@no-prod` tests.
 
-| Group      | E2E specs        | `urls.json` suites            |
-| ---------- | ---------------- | ----------------------------- |
-| `homepage` | `smoke/homepage` | seo, axe, visual, perfo, load |
-| `auth`     | `mock/sign-in`   |                               |
+| Group      | E2E specs                                                             | `urls.json` suites            |
+| ---------- | --------------------------------------------------------------------- | ----------------------------- |
+| `homepage` | `smoke/homepage`                                                      | seo, axe, visual, perfo, load |
+| `auth`     | `mock/sign-in`                                                        |                               |
+| `errors`   | `smoke/error-pages`                                                   |                               |
+| `crawling` | `seo/sitemap-robots` (robots.txt, sitemap.xml), `crawl/sitemap-crawl` |                               |
 
-The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. LHCI is not Playwright; it filters `urls.perfo` by the same selection itself.
+The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. The k6 scripts (Core Web Vitals and load tests) are not Playwright; they pick their `urls.perfo` and `urls.load` pages by the same selection themselves (`k6/helpers/target.ts`).
 
 #### Tagging a spec
 
-- Tag every top-level `test.describe` with `tags("homepage")` from `helpers/test-groups.ts`. For more than one tag, list them: `tags("auth", "no-prod")`. The first name must be a group.
+- Tag every top-level `test.describe` with `tags("homepage")` from `shared/test-groups.ts`. For more than one tag, list them: `tags("auth", "no-prod")`. The first name must be a group.
 - A nested test that only has to stay off production takes `NO_PROD` from the same file, because its describe already carries the group. Never put `NO_PROD` on a top-level describe: its tests would have no group.
 - Don't write `{ tag: … }` by hand. `tags()` throws on an unknown name while the spec file loads, so a typo fails every run. A hand-written tag has no such check, and a typo there silently drops the test from staging, production and `QA_GROUPS` runs.
 
@@ -87,10 +95,10 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "@(homepage|auth)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling)(?![\w-])"
 ```
 
-The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, so only a feature-group tag counts, not any other `@` word such as an email address in a test title.
+The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, and a tag must start a word, so only a feature-group tag counts, not any other `@` word or an email address such as `user@homepage.com` in a test title.
 
 #### Adding a group
 
@@ -105,13 +113,13 @@ The GitHub Actions `groups` input is free text and needs no change.
 
 ### Against production
 
-A spec that cannot pass on production, or must not change data there, gets `"no-prod"` in its `tags(…)`, with a one-line comment saying why. Whenever the environment resolves to `prod`, `playwright.config.ts` sets `grepInvert: /@no-prod/`. Because the filter lives in the config, it also applies to local runs and the VS Code extension, not only to the pipeline. LHCI never sees Playwright tags, so `@no-prod` does not affect it.
+A spec that cannot pass on production, or must not change data there, gets `"no-prod"` in its `tags(…)`, with a one-line comment saying why. Whenever the environment resolves to `prod`, `playwright.config.ts` sets `grepInvert: /@no-prod/`. Because the filter lives in the config, it also applies to local runs and the VS Code extension, not only to the pipeline. The k6 scripts (Core Web Vitals, load test) never see Playwright tags, so `@no-prod` does not affect them.
 
 A feature that is not deployed on production yet needs no tag; leave its group out of `ENV_GROUPS.prod` instead.
 
 ### Page lists
 
-`helpers/urls.json` holds the pages that the `seo`, `axe`, `visual`, `perfo` and `load` suites check, keyed by group. A group has one list for every environment, or one list per environment when the content differs:
+`shared/urls.json` holds the pages that the `seo`, `axe`, `visual`, `perfo` and `load` suites check, keyed by group. A group has one list for every environment, or one list per environment when the content differs:
 
 ```json
 {
@@ -129,9 +137,10 @@ A feature that is not deployed on production yet needs no tag; leave its group o
 `urlsByGroup` from `helpers/flatten-urls.ts` returns each path with its group, so every generated test is tagged:
 
 ```typescript
+import { tags } from "@repo/tests-shared/test-groups"
+import urls from "@repo/tests-shared/urls.json"
+
 import { urlsByGroup } from "../helpers/flatten-urls"
-import { tags } from "../helpers/test-groups"
-import urls from "../helpers/urls.json"
 
 const PATHS = urlsByGroup(urls.seo)
 
@@ -158,10 +167,10 @@ Run them separately with `pnpm tests:playwright:e2e:smoke` / `pnpm tests:playwri
 
 ## Environment
 
-Create a local Playwright env file before running browser tests:
+Create the local QA env file before running browser tests. Playwright and the k6 scripts share it:
 
 ```bash
-cp qa/tests/playwright/.env.example qa/tests/playwright/.env
+cp qa/.env.example qa/.env
 ```
 
 Set `BASE_URL` to the app under test. This is the starting point for all Playwright suites and can point to local development, staging, or production-like deployments.
@@ -195,22 +204,37 @@ pnpm tests:playwright:e2e:mock              # Playwright E2E, mock only
 pnpm tests:playwright:e2e:test:interactive  # Playwright E2E, UI mode
 pnpm tests:playwright:axe                   # Accessibility checks
 pnpm tests:playwright:seo                   # SEO checks
+pnpm tests:playwright:sitemap-crawl         # Every sitemap page answers 2xx, no broken links (on demand)
 pnpm tests:playwright:visual                # Visual regression checks
 pnpm tests:playwright:visual:update         # Update visual snapshots
 pnpm tests:playwright:visual:docker         # Visual regression checks via Docker (CI-compatible)
 pnpm tests:playwright:visual:docker:update  # Update Linux snapshots via Docker
-pnpm tests:lhci:perfo                       # Lighthouse CI performance checks
+pnpm tests:k6:vitals                        # k6 Core Web Vitals (LCP, CLS, FCP, TTFB)
 pnpm tests:k6:load:smoke                    # k6 load test, 1 visit/s for 1 minute
 pnpm tests:k6:load:average                  # k6 load test, normal traffic
 pnpm tests:k6:load:spike                    # k6 load test, campaign launch (5× surge)
 pnpm tests:k6:load:breakpoint               # k6 load test, find the limit and check recovery
 ```
 
-Load testing has its own page: [Load Testing (k6)](./load-testing.md).
+The k6 scripts have their own pages: [Core Web Vitals (k6)](../k6/web-vitals.md) and [Load Testing (k6)](../k6/load-testing.md).
 
 ## Accessibility Testing
 
-`axe/axe.spec.ts` runs [axe-core](https://github.com/dequelabs/axe-core) via `@axe-core/playwright`, one test per page from `helpers/urls.json`.
+`axe/axe.spec.ts` runs [axe-core](https://github.com/dequelabs/axe-core) via `@axe-core/playwright`, one test per page from `shared/urls.json`.
+
+The target is **[WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA**. axe runs its default rules, which cover WCAG 2.0 and 2.1 A/AA plus best practices, and the spec also switches on `target-size`, axe's only WCAG 2.2 A/AA rule, which is off by default. That rule checks success criterion 2.5.8: clickable targets must be at least 24 × 24 CSS px, or have enough space around them. A smaller target can still pass under one of the [exceptions](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html): a link inside a sentence, a target with an equivalent control of the right size elsewhere on the page, a browser's own control, or a size that is essential or legally required.
+
+axe can't check the other criteria WCAG 2.2 added at A/AA. Test them by hand:
+
+| Criterion                       | Check                                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.4.11 Focus Not Obscured       | A focused element is never hidden behind a sticky header, cookie banner or other overlay                                                               |
+| 2.5.7 Dragging Movements        | Everything done by dragging can also be done with single clicks                                                                                        |
+| 3.2.6 Consistent Help           | Help repeated across pages (contact details, contact form, chatbot, FAQ or other self-help) appears in the same order relative to the rest of the page |
+| 3.3.7 Redundant Entry           | A process doesn't ask again for what the user entered or was shown earlier in it (such as a reference code); it fills it in or offers it to select     |
+| 3.3.8 Accessible Authentication | Sign-in needs no puzzle or memory test, and pasting the password works                                                                                 |
+
+WCAG 2.2 also removed 4.1.1 Parsing; axe no longer reports it as a WCAG failure.
 
 The suite distinguishes a hard failure from a known, accepted warning:
 
@@ -226,7 +250,7 @@ const PATH_CONFIGS: Record<string, { warningRuleIds?: string[] }> = {
 
 ## SEO Testing
 
-`seo/seo.spec.ts` checks title, meta description, robots, canonical URL, heading hierarchy, structured data (JSON-LD), Open Graph tags, and hreflang — one `test.describe` block per page from `helpers/urls.json`:
+`seo/seo.spec.ts` checks title, meta description, robots, canonical URL, heading hierarchy, structured data (JSON-LD), Open Graph tags, and hreflang — one `test.describe` block per page from `shared/urls.json`:
 
 ```typescript
 test.describe("Title", () => {
@@ -237,10 +261,45 @@ test.describe("Title", () => {
 })
 ```
 
-- New page to cover → add it under its group in `helpers/urls.json`. Every check runs against it automatically.
+- New page to cover → add it under its group in `shared/urls.json`. Every check runs against it automatically.
 - New check → a new `test.describe` block inside the suite's `for (const { group, path } of PATHS)` loop.
 - Production-only checks (robots, Heroku references) `test.skip` themselves on every environment that does not [resolve to production](#test-groups), including local runs.
-- A page that does not answer with a 2xx status fails every check with its status, as in AXE, visual and LHCI.
+- Both robots checks read `<meta name="robots">` and the `X-Robots-Tag` header: on production neither may contain `noindex`, on dev and staging one of them must.
+- A page that does not answer with a 2xx status fails every check with its status, as in AXE and visual. Core Web Vitals is stricter: it needs status 200, and any other status fails its `status 200` check.
+
+`seo/sitemap-robots.spec.ts` (group `crawling`) checks `/robots.txt` and `/sitemap.xml` once per site. It checks their structure, not their content:
+
+| Environment | robots.txt                                                                                                                     | sitemap.xml                                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| every       | `text/plain`, known directives, rules after a `User-agent`, every `Sitemap:` on the tested origin loads (others are a warning) | XML, `<urlset>`/`<sitemapindex>`, `<loc>` on `BASE_URL` origin, no duplicate pages, size limits, first 3 pages per file load without redirect (prod: and are indexable) |
+| prod        | no `Disallow: /` for `*`, `Sitemap:` points to `<BASE_URL>/sitemap.xml`                                                        | at least one page                                                                                                                                                       |
+| dev, stg    | `Disallow: /` for `User-agent: *` and every named crawler, no `Allow`, no `Sitemap:`                                           | 404 is fine; otherwise stg: no entries, dev: structure only                                                                                                             |
+
+- A `<sitemapindex>` is followed: the sitemaps it lists (first 50) get the same checks.
+- Size limits are the sitemaps.org ones: 50,000 entries and 50 MB per file.
+- The first 3 pages of each sitemap file (each part of an index) must answer 200 without a redirect; on production they also must not be `noindex` (meta tag or `X-Robots-Tag` header). The sitemap must list final, indexable addresses.
+- Every language version those sampled pages list in their hreflang tags (x-default left out) must be in the sitemap too. Versions on another domain are skipped, and so is the check when a part of the sitemap can't be read or the sampled pages have no language versions.
+- Directives the spec doesn't know (such as Cloudflare's `Content-Signal`) are warnings in the report, not failures, because crawlers ignore them.
+
+Local runs skip the environment-specific expectations (the prod and dev, stg rows, and `noindex`), because the app's `APP_ENV` is unknown there. The rest still runs, including the sampled pages loading with 200 without a redirect.
+
+To check every page instead of a sample, run `pnpm tests:playwright:sitemap-crawl` (`crawl/sitemap-crawl.spec.ts`). It requests every same-origin page in `/sitemap.xml`, including each sitemap of an index (first 50), 5 at a time, and expects 2xx without a redirect. Pages on another origin are skipped. Child sitemap 404s and other unreadable parts are reported instead of being silently dropped. Run the SEO suite too for root/child sitemap discovery and entry validation. Each failing page is reported with its status, and a redirect with its target. It is not part of `pnpm tests:playwright:seo`, because a big sitemap takes long.
+
+The same run includes `crawl/broken-links.spec.ts`. It reads the server-rendered HTML of every page in the sitemap and collects internal links (`<a>`, `<area>`) and images (`<img>`, `<source srcset>` in `<picture>`, one candidate per image). Each unique URL is requested once and fails at HTTP 4xx or 5xx:
+
+- Only the tested origin is checked; external links are skipped. That includes Next.js image URLs (`/_next/image?url=…`), so a missing Strapi upload shows up too.
+- Redirects are followed while they stay on the origin. A redirect to another host (a login provider, say) counts as working.
+- A link to a sitemap page that loaded isn't requested again.
+- Each broken link is reported with the first pages it was found on.
+- Links rendered only on the client (after hydration) are not seen.
+
+To skip links found on the pages (logout, downloads, routes with side effects), add patterns to `IGNORED_LINKS` at the top of the spec. They match the path and query of the links only: every page in the sitemap is still requested, so a URL with side effects must not be in the sitemap.
+
+To run only the broken-link check:
+
+```bash
+pnpm -F @repo/tests-playwright exec playwright test crawl/broken-links --project=sitemap-crawl
+```
 
 ## Visual Regression
 
@@ -288,7 +347,7 @@ Each snapshot filename encodes the environment, page, browser, and platform:
 pnpm tests:playwright:visual:docker:update
 ```
 
-This generates `*-linux-*.png` snapshots in `qa/tests/playwright/visual/visual.spec.ts-snapshots/`. Review them, then commit and push.
+This generates `*-linux-*.png` snapshots in `qa/playwright/visual/visual.spec.ts-snapshots/`. Review them, then commit and push.
 
 **Verify comparison locally before pushing (optional):**
 
@@ -302,10 +361,6 @@ The `visual` job in `qa.yml` runs on a Linux runner and compares against committ
 
 Commit baseline updates only with the related UI change.
 
-## Lighthouse Performance
+## Core Web Vitals
 
-`pnpm tests:lhci:perfo` runs Lighthouse CI (`lhci collect`) against the `urls.perfo` pages in `helpers/urls.json` for the selected [test groups](#test-groups) and writes raw reports to `qa/tests/playwright/perfo/.lighthouseci/` (gitignored, one Lighthouse run per URL). When no page matches the selection it says so and exits successfully.
-
-Each run also records its results in `qa/tests/playwright/perfo/lighthouse-history.md` — a committed Markdown file with one `## <url>` section per page, each holding its own table of category scores (performance, accessibility, best practices, SEO) over time. A new run's row lands under that page's existing section instead of at the end of the file, so a page's trend always stays together. Being plain Markdown, it renders as readable tables directly on GitHub and diffs cleanly in PRs (new rows only).
-
-In CI, the `lhci_perfo` job in `qa.yml` runs `tests:lhci:perfo` and, on success, opens (or updates) a pull request containing the updated `lighthouse-history.md` via `peter-evans/create-pull-request`, targeting the branch that triggered the run. This avoids pushing directly to a protected branch — someone still reviews and merges the trend update like any other change. Trigger it manually via the QA workflow with the **LHCI Performance tests** checkbox and a `base_url` value.
+Page speed is measured with k6, not Lighthouse. See [Core Web Vitals (k6)](../k6/web-vitals.md).

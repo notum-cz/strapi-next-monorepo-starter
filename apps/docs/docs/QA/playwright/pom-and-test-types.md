@@ -9,7 +9,7 @@ sidebar_position: 3
 - Without one, every test repeats the same locators/navigation.
 - A label/text change = fix in every test that copy-pasted it.
 - POM = "how to interact with this page," written once.
-- One file per page: `qa/tests/playwright/helpers/pages/<Page>Page.ts`.
+- One file per page: `qa/playwright/helpers/pages/<Page>Page.ts`.
 - Tests read like a sentence (`registerPage.register(email, password, confirmation)`), not CSS/role soup.
 - Shared by both the smoke **and** mock test of the same page.
 
@@ -131,7 +131,7 @@ The email value doesn't matter — the response is fully faked either way.
 
 ### Where `mockJson` comes from
 
-Defined once in `qa/tests/playwright/helpers/fixtures.ts`:
+Defined once in `qa/playwright/helpers/fixtures.ts`:
 
 ```typescript
 type MockFixtures = {
