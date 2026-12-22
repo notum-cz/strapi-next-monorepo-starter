@@ -259,7 +259,7 @@ const PATH_CONFIGS: Record<string, { warningRuleIds?: string[] }> = {
 `seo/redirects.spec.ts` checks redirects without a browser:
 
 - For every page in `urls.seo`, the `http://`, other `www` and trailing-slash forms must redirect permanently (301/308) to the canonical URL in one hop.
-- **Redirect rules** (group `redirects`): every redirect in `helpers/redirects.json` (`[{ "from": "/old", "to": "/new" }]`, for redirects outside the CMS such as Cloudflare, a CDN or the app's code) and every published redirect in Strapi must lead straight to its target, and the target must answer 200. The status code is not checked. The Strapi part needs `STRAPI_URL` and `STRAPI_REST_READONLY_API_KEY` and is skipped without them; entries with an empty `from` (the template's placeholder) are ignored, and the test is skipped when none are left.
+- **Redirect rules** (group `redirects`): every redirect in `helpers/redirects.json` (`[{ "from": "/old", "to": "/new" }]`, for redirects outside the CMS such as Cloudflare, a CDN or the app's code) and every published redirect in Strapi must lead straight to its target, and the target must answer 200. Any 3xx status counts as a redirect; which one is not checked. The Strapi part needs `STRAPI_URL` and `STRAPI_REST_READONLY_API_KEY` and is skipped without them; entries with an empty `from` (the template's placeholder) are ignored, and the test is skipped when none are left.
 
 `seo/seo.spec.ts` checks title, meta description, robots, canonical URL, heading hierarchy, structured data (JSON-LD), Open Graph tags, and hreflang — one `test.describe` block per page from `shared/urls.json`:
 

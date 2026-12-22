@@ -241,7 +241,7 @@ function display(url: URL): string {
 
 /**
  * Each `from` must redirect straight to `to`, and `to` must answer 200, so a
- * chain or a broken target fails too. The status code is not checked.
+ * chain or a broken target fails too. Any 3xx counts; which one is not checked.
  */
 async function expectRedirects(
   request: APIRequestContext,
@@ -254,12 +254,15 @@ async function expectRedirects(
         const target = new URL(to, BASE_URL)
 
         const response = await request.get(source.href, { maxRedirects: 0 })
-        const location = response.headers()["location"]
+        const status = response.status()
+        // Browsers follow `Location` on a 3xx only, so on a 200 it is no redirect.
+        const location =
+          status >= 300 && status < 400 ? response.headers()["location"] : ""
         await response.dispose()
 
         const landed = location
           ? display(new URL(location, source))
-          : `no redirect (HTTP ${response.status()})`
+          : `no redirect (HTTP ${status})`
         redirectExpect.soft(landed, `${from} → ${to}`).toLeadTo(display(target))
         if (landed !== display(target)) return
 
