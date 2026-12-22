@@ -33,16 +33,21 @@ export function parseCookiebotCookie(raw: string): ConsentState {
 export type CookiebotSelectors = {
   dialog: string
   customizeButton: string
+  /** The site's link that reopens the banner. Not part of the banner itself. */
+  settingsLink: string
 }
 
 const DEFAULT_SELECTORS: CookiebotSelectors = {
   dialog: "#CybotCookiebotDialog",
   customizeButton: "#CybotCookiebotDialogBodyLevelButtonCustomize",
+  // Cookiebot's documented renew link calls `Cookiebot.renew()`.
+  settingsLink: "[data-testid='consent-settings'], a[href*='Cookiebot.renew']",
 }
 
 /** Consent adapter for Cookiebot, loaded directly or through GTM. */
 export class CookiebotAdapter implements ConsentAdapter {
   private readonly page: Page
+  private eventsRecorded = false
 
   readonly dialog: Locator
   readonly acceptButton: Locator
@@ -50,9 +55,13 @@ export class CookiebotAdapter implements ConsentAdapter {
   readonly customizeButton: Locator
   readonly necessaryCheckbox: Locator
   readonly optionalCheckboxes: Record<string, Locator>
+  readonly settingsLink: Locator
 
   constructor(page: Page, selectors: Partial<CookiebotSelectors> = {}) {
-    const { dialog, customizeButton } = { ...DEFAULT_SELECTORS, ...selectors }
+    const { dialog, customizeButton, settingsLink } = {
+      ...DEFAULT_SELECTORS,
+      ...selectors,
+    }
 
     this.page = page
     this.dialog = page.locator(dialog)
@@ -71,24 +80,29 @@ export class CookiebotAdapter implements ConsentAdapter {
       ),
       Marketing: page.locator("#CybotCookiebotDialogBodyLevelButtonMarketing"),
     }
+    this.settingsLink = page.locator(settingsLink).first()
   }
 
   /** Loads `path` and waits for Cookiebot's per-visitor config. */
   async open(path: string, options: { country?: string } = {}) {
-    // Timestamps read by `waitForStoredChoice`. Installed before navigation so
-    // the first events are not missed.
-    await this.page.addInitScript(() => {
-      window.addEventListener("CookiebotOnDialogDisplay", () => {
-        document.documentElement.dataset.consentDialogDisplayedAt = String(
-          performance.now()
-        )
+    // Timestamps read by `waitForStoredChoice`. Installed before the first
+    // navigation so the first events are not missed. An init script runs on
+    // every later navigation too, so it is added once per adapter.
+    if (!this.eventsRecorded) {
+      this.eventsRecorded = true
+      await this.page.addInitScript(() => {
+        window.addEventListener("CookiebotOnDialogDisplay", () => {
+          document.documentElement.dataset.consentDialogDisplayedAt = String(
+            performance.now()
+          )
+        })
+        window.addEventListener("CookiebotOnLoad", () => {
+          document.documentElement.dataset.consentLoadedAt = String(
+            performance.now()
+          )
+        })
       })
-      window.addEventListener("CookiebotOnLoad", () => {
-        document.documentElement.dataset.consentLoadedAt = String(
-          performance.now()
-        )
-      })
-    })
+    }
 
     // `uc_cmp_country` overrides the country Cookiebot resolves from the
     // request IP, so every regime is testable from anywhere, CI included.

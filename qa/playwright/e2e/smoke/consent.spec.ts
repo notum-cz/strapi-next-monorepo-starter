@@ -15,7 +15,8 @@ import type {
  * To turn the suite on:
  * - `cmp`: an adapter from `helpers/consent/`, for example
  *   `(page) => new CookiebotAdapter(page)`. A custom Cookiebot banner template
- *   with renamed elements passes its selectors as the second argument. For
+ *   with renamed elements, or a site whose consent settings link has another
+ *   selector, passes its selectors as the second argument. For
  *   another CMP, add an adapter next to `cookiebot.ts` that implements
  *   `ConsentAdapter`.
  * - `preConsentCookies`: every cookie the site sets before a choice that is
@@ -33,7 +34,6 @@ const config: ConsentConfig = {
   // the starter's i18n routing.
   preConsentCookies: ["CookieConsent", "NEXT_LOCALE"],
   pages: ["/"],
-  settingsLink: "[data-testid='consent-settings']",
   regions: null,
 }
 
@@ -274,11 +274,11 @@ test.describe("Consent — persistence", CONSENT_TAGS, () => {
     await expectConsent(cmp, DENIED)
   })
 
-  test("a refusal survives navigating to another page", async ({ page }) => {
+  test("a refusal survives navigating to another page", async () => {
     const other = config.pages[1]
     test.skip(!other, "pages lists fewer than two paths")
 
-    await page.goto(other)
+    await cmp.open(other, OPT_IN)
     await cmp.waitForStoredChoice()
 
     await expect(cmp.dialog).toBeHidden()
@@ -290,14 +290,14 @@ test.describe("Consent — settings link", CONSENT_TAGS, () => {
   test.skip(!config.cmp, NO_CMP)
 
   // The link lives in shared layout, so a few distinct templates stand in for
-  // every page. One test per path, because `open` stacks an init script on
-  // every call.
+  // every page. One test per path, so a failure names the page.
   for (const path of config.pages) {
     test(`is on ${path}`, async ({ page }) => {
-      await adapterFor(page).open(path, OPT_IN)
+      const cmp = adapterFor(page)
+      await cmp.open(path, OPT_IN)
 
       await expect(
-        page.locator(config.settingsLink).first(),
+        cmp.settingsLink,
         `no consent settings link on ${path}`
       ).toBeVisible()
     })
@@ -315,7 +315,7 @@ test.describe("Consent — settings link", CONSENT_TAGS, () => {
     await cmp.waitForStoredChoice()
     await expect(cmp.dialog).toBeHidden()
 
-    await page.locator(config.settingsLink).first().click()
+    await cmp.settingsLink.click()
     await expect(cmp.dialog).toBeVisible({ timeout: 20_000 })
     await cmp.rejectButton.click()
 
@@ -359,7 +359,7 @@ test.describe("Consent — regions", CONSENT_TAGS, () => {
     await cmp.open("/", { country: config.regions!.optOut })
     await expectConsent(cmp, { statistics: true, marketing: true })
 
-    await page.locator(config.settingsLink).first().click()
+    await cmp.settingsLink.click()
     await expect(cmp.dialog).toBeVisible({ timeout: 20_000 })
     await cmp.rejectButton.click()
     await cmp.waitForStoredChoice()

@@ -20,12 +20,15 @@ export interface ConsentAdapter {
   readonly necessaryCheckbox: Locator
   /** Checkboxes of the optional categories in the customize panel, keyed by a readable name. */
   readonly optionalCheckboxes: Record<string, Locator>
+  /** The persistent link that reopens the consent settings, usually in the footer. */
+  readonly settingsLink: Locator
 
   /**
    * Loads `path` and waits until the CMP is ready, without expecting a banner,
    * because the opt-out regime never shows one. `country` forces the region the
    * CMP would otherwise resolve from the request IP. Only passed when
-   * `regions` is set in the consent config.
+   * `regions` is set in the consent config. Can be called again on the same
+   * page to navigate elsewhere.
    */
   open: (path: string, options?: { country?: string }) => Promise<void>
 
@@ -65,9 +68,6 @@ export type ConsentConfig = {
    * two pages.
    */
   pages: string[]
-
-  /** Selector of the persistent link that reopens the consent settings. */
-  settingsLink: string
 
   /**
    * Countries for the regional tests, or `null` to skip them. `optOut` must
