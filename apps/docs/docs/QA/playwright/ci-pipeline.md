@@ -18,6 +18,7 @@ on:
       run_web_vitals: { type: boolean, default: false }
       run_visual: { type: boolean, default: false }
       run_visual_update: { type: boolean, default: false }
+      run_mutation: { type: boolean, default: false }
       base_url: { type: string, required: false, default: "" }
       groups: { type: string, required: false, default: auto }
 ```
@@ -30,11 +31,11 @@ on:
 
 ## Job structure
 
-- 6 jobs: `e2e`, `axe`, `seo`, `visual`, `visual_update`, `web_vitals`.
-- Each gated by `if: ${{ inputs.run_X }}`, no `needs:` between them → they run in parallel.
-- Exception: `visual_update` has `needs: [visual]` — it reacts to the visual result (see [below](#automatic-visual-snapshots-pr)).
+- 7 jobs: `e2e`, `axe`, `seo`, `visual`, `visual_update`, `web_vitals`, `mutation`.
+- Each gated by `if: ${{ inputs.run_X }}` and runs in parallel, except `visual_update`, which has `needs: [visual]` and reacts to the visual result (see [below](#automatic-visual-snapshots-pr)).
 - Unchecked = _skipped_, not failed.
 - Shared steps: checkout → setup-pnpm → cache/install Playwright → the same `pnpm tests:playwright:...` command as locally → upload report on failure.
+- `mutation` is the exception: it runs StrykerJS over the `ui` and `strapi` Vitest suites as a two-entry matrix, on the checked-out source rather than `BASE_URL`, so `base_url` and `groups` don't apply. See [Mutation Testing](../mutation-testing.md).
 
 ## Concurrency
 
@@ -49,13 +50,14 @@ concurrency:
 
 ## Artifacts on failure
 
-| Job          | Uploads                                  | Note                                                  |
-| ------------ | ---------------------------------------- | ----------------------------------------------------- |
-| `e2e`        | `playwright-report`, `playwright-traces` | trace = `trace.zip`, open via `playwright show-trace` |
-| `axe`        | `axe-report`                             | tarball                                               |
-| `seo`        | `seo-report`                             | tarball                                               |
-| `visual`     | `visual-report`                          | only if a comparison actually ran                     |
-| `web_vitals` | `web-vitals-report`                      | `if: always()` — even on a green run                  |
+| Job          | Uploads                                        | Note                                                                                          |
+| ------------ | ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `e2e`        | `playwright-report`, `playwright-traces`       | trace = `trace.zip`, open via `playwright show-trace`                                         |
+| `axe`        | `axe-report`                                   | tarball                                                                                       |
+| `seo`        | `seo-report`                                   | tarball                                                                                       |
+| `visual`     | `visual-report`                                | only if a comparison actually ran                                                             |
+| `web_vitals` | `web-vitals-report`                            | `if: always()` — even on a green run                                                          |
+| `mutation`   | `mutation-report-ui`, `mutation-report-strapi` | HTML + JSON report, uploaded unless the run was cancelled or Stryker failed before writing it |
 
 - `retention-days: 7`, `if-no-files-found: warn` — nothing to upload ≠ failure.
 
