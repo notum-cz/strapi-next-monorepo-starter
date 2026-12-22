@@ -446,8 +446,13 @@ jobs:
               echo "Snapshots on \`$PR_BASE_BRANCH\` match — closed obsolete PR." >> "$GITHUB_STEP_SUMMARY"
               ;;
             *)
-              echo "### ✅ Visual snapshots up to date" >> "$GITHUB_STEP_SUMMARY"
-              echo "Snapshots on \`$PR_BASE_BRANCH\` match — no PR needed." >> "$GITHUB_STEP_SUMMARY"
+              if [ -n "$PR_NUMBER" ]; then
+                echo "### 📸 Visual snapshots PR" >> "$GITHUB_STEP_SUMMARY"
+                echo "Existing PR unchanged: [#$PR_NUMBER]($PR_URL)" >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "### ✅ Visual snapshots up to date" >> "$GITHUB_STEP_SUMMARY"
+                echo "Snapshots on \`$PR_BASE_BRANCH\` match — no PR needed." >> "$GITHUB_STEP_SUMMARY"
+              fi
               ;;
           esac
 
