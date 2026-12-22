@@ -390,6 +390,8 @@ jobs:
   #   - Force push on the PR branch, if the push or branch delete is rejected
   # Keep a reviewer-required branch policy on dev and main, so the Build Service
   # can only push its own branch and a human decides about the merge.
+  # Unlike GitHub's concurrency group, nothing here serializes runs: don't start
+  # a second run with run_visual_update while one is still in this job.
   - job: visual_update
     displayName: "Update Visual snapshots"
     dependsOn: visual
@@ -474,8 +476,34 @@ jobs:
           fi
         displayName: Load or pull Playwright Docker image
 
+      # QA_GROUPS can select no Visual test (only `auth`, say). The update then
+      # passes with nothing run and nothing changed, which the PR step would take
+      # for "dev matches" and abandon the open PR. Skip the rest instead.
+      - bash: |
+          set -euo pipefail
+          COUNT=$(pnpm -F @repo/tests-playwright exec playwright test visual/visual.spec.ts \
+            --list --pass-with-no-tests --project=visual-chromium \
+            | sed -nE 's/^Total: ([0-9]+) tests?.*/\1/p')
+          if [[ -z "$COUNT" ]]; then
+            echo "Couldn't read the number of selected Visual tests." >&2
+            exit 1
+          fi
+          echo "Selected Visual tests: $COUNT"
+          echo "##vso[task.setvariable variable=VISUAL_TESTS]$COUNT"
+          if [[ "$COUNT" -eq 0 ]]; then
+            SUMMARY_FILE="$AGENT_TEMPDIRECTORY/visual-snapshots-summary.md"
+            printf '%s\n' "### ⏭️ Visual snapshots not updated" \
+              "The selected groups (\`$QA_GROUPS\`) contain no Visual test, so the snapshot PR was left as it is." \
+              > "$SUMMARY_FILE"
+            echo "##vso[task.uploadsummary]$SUMMARY_FILE"
+          fi
+        displayName: Count selected Visual tests
+        env:
+          BASE_URL: $(BASE_URL)
+
       - script: pnpm tests:playwright:visual:docker:update
         displayName: Regenerate Visual snapshots
+        condition: and(succeeded(), ne(variables['VISUAL_TESTS'], '0'))
         env:
           BASE_URL: $(BASE_URL)
           CI: "true"
@@ -484,6 +512,7 @@ jobs:
       # agent user so git can commit them and switch branches over them.
       - bash: sudo chown -R "$(id -u):$(id -g)" qa/playwright
         displayName: Fix snapshot file ownership
+        condition: and(succeeded(), ne(variables['VISUAL_TESTS'], '0'))
 
       # Commits to one fixed branch (always dev + one commit) and creates or
       # updates its PR through the Azure Repos REST API. When dev already
@@ -524,8 +553,15 @@ jobs:
               api PATCH "$API/pullrequests/$PR_ID?$API_VERSION" '{"status":"abandoned"}' > /dev/null
               echo "Abandoned obsolete PR !$PR_ID."
             fi
-            if git_auth ls-remote --exit-code --heads origin "refs/heads/$PR_BRANCH" > /dev/null; then
+            # Exit code 2 = the branch is already gone. Any other failure is a
+            # lookup that didn't work and must not pass as a finished cleanup.
+            status=0
+            git_auth ls-remote --exit-code --heads origin "refs/heads/$PR_BRANCH" > /dev/null || status=$?
+            if [[ "$status" -eq 0 ]]; then
               git_auth push origin --delete "$PR_BRANCH"
+            elif [[ "$status" -ne 2 ]]; then
+              echo "Couldn't look up $PR_BRANCH (git ls-remote exited $status)." >&2
+              exit 1
             fi
             if [[ -n "$PR_ID" ]]; then
               summary "### ✅ Visual snapshots up to date" "Snapshots on \`$PR_BASE_BRANCH\` match — abandoned obsolete PR !$PR_ID."
@@ -591,6 +627,7 @@ jobs:
           echo "$OPERATION PR !$PR_ID: $PR_URL"
           summary "### 📸 Visual snapshots PR" "$OPERATION PR: [!$PR_ID]($PR_URL)"
         displayName: Create or update PR
+        condition: and(succeeded(), ne(variables['VISUAL_TESTS'], '0'))
         env:
           SYSTEM_ACCESSTOKEN: $(System.AccessToken)
           BASE_URL: $(BASE_URL)

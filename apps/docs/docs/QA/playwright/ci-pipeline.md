@@ -90,6 +90,7 @@ Visual tests often fail only because the **content** changed, not because the UI
 
 - The branch is always `dev` + one commit — intermediate runs aren't kept in history.
 - If the regeneration itself fails (page doesn't load, timeout), no PR is created — that's a real problem, not a content change.
+- If `groups` selects no visual test (e.g. only `auth`), the job stops before regenerating and leaves the PR as it is, instead of taking the empty run for "nothing changed" and closing it.
 - Job-level `concurrency` keeps two runs from pushing the same branch at once.
 - PRs opened with `GITHUB_TOKEN` don't trigger other workflows. If `dev` requires status checks, use a PAT or GitHub App token.
 - Settings → Actions → General → **Allow GitHub Actions to create and approve pull requests** must be on.

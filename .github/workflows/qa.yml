@@ -375,7 +375,30 @@ jobs:
           echo "PR branch: $BRANCH"
           echo "name=$BRANCH" >> "$GITHUB_OUTPUT"
 
+      # QA_GROUPS can select no Visual test (only `auth`, say). The update then
+      # passes with nothing run and nothing changed, which create-pull-request
+      # would take for "dev matches" and close the open PR. Skip the rest instead.
+      - name: Count selected Visual tests
+        id: visual_count
+        env:
+          BASE_URL: ${{ env.BASE_URL }}
+        run: |
+          COUNT=$(pnpm -F @repo/tests-playwright exec playwright test visual/visual.spec.ts \
+            --list --pass-with-no-tests --project=visual-chromium \
+            | sed -nE 's/^Total: ([0-9]+) tests?.*/\1/p')
+          if [[ -z "$COUNT" ]]; then
+            echo "Couldn't read the number of selected Visual tests." >&2
+            exit 1
+          fi
+          echo "Selected Visual tests: $COUNT"
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          if [[ "$COUNT" -eq 0 ]]; then
+            echo "### ⏭️ Visual snapshots not updated" >> "$GITHUB_STEP_SUMMARY"
+            echo "The selected groups (\`$QA_GROUPS\`) contain no Visual test, so the snapshot PR was left as it is." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Regenerate Visual snapshots
+        if: steps.visual_count.outputs.count != '0'
         env:
           BASE_URL: ${{ env.BASE_URL }}
         run: pnpm tests:playwright:visual:docker:update
@@ -383,10 +406,12 @@ jobs:
       # The Docker container writes the snapshots as root; give them back to the
       # runner user so create-pull-request can switch branches over them.
       - name: Fix snapshot file ownership
+        if: steps.visual_count.outputs.count != '0'
         run: sudo chown -R "$(id -u):$(id -g)" qa/playwright
 
       - name: Build PR description
         id: pr_body
+        if: steps.visual_count.outputs.count != '0'
         env:
           VISUAL_RESULT: ${{ needs.visual.result }}
         run: |
@@ -418,6 +443,7 @@ jobs:
       # the obsolete PR.
       - name: Create or update PR
         id: cpr
+        if: steps.visual_count.outputs.count != '0'
         uses: peter-evans/create-pull-request@v8.1.3
         env:
           # The fixed branch name follows the convention, but CI commits should
@@ -434,6 +460,7 @@ jobs:
           body-path: ${{ steps.pr_body.outputs.path }}
 
       - name: Write job summary
+        if: steps.visual_count.outputs.count != '0'
         env:
           OPERATION: ${{ steps.cpr.outputs.pull-request-operation }}
           PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
