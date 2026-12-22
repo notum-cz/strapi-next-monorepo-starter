@@ -28,10 +28,13 @@ export function parseCookiebotCookie(raw: string): ConsentState {
 
 /**
  * Selectors a custom Cookiebot banner template may rename. The defaults match
- * Cookiebot's stock template.
+ * Cookiebot's stock templates; check them against the live banner when turning
+ * the suite on.
  */
 export type CookiebotSelectors = {
   dialog: string
+  acceptButton: string
+  rejectButton: string
   customizeButton: string
   /** The site's link that reopens the banner. Not part of the banner itself. */
   settingsLink: string
@@ -39,6 +42,11 @@ export type CookiebotSelectors = {
 
 const DEFAULT_SELECTORS: CookiebotSelectors = {
   dialog: "#CybotCookiebotDialog",
+  // "Allow all" in the current stock banner, "Accept" in older and custom
+  // templates. Only the visible one is used.
+  acceptButton:
+    "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll, #CybotCookiebotDialogBodyButtonAccept",
+  rejectButton: "#CybotCookiebotDialogBodyButtonDecline",
   customizeButton: "#CybotCookiebotDialogBodyLevelButtonCustomize",
   // Cookiebot's documented renew link calls `Cookiebot.renew()`.
   settingsLink: "[data-testid='consent-settings'], a[href*='Cookiebot.renew']",
@@ -58,15 +66,24 @@ export class CookiebotAdapter implements ConsentAdapter {
   readonly settingsLink: Locator
 
   constructor(page: Page, selectors: Partial<CookiebotSelectors> = {}) {
-    const { dialog, customizeButton, settingsLink } = {
+    const {
+      dialog,
+      acceptButton,
+      rejectButton,
+      customizeButton,
+      settingsLink,
+    } = {
       ...DEFAULT_SELECTORS,
       ...selectors,
     }
 
     this.page = page
     this.dialog = page.locator(dialog)
-    this.acceptButton = page.locator("#CybotCookiebotDialogBodyButtonAccept")
-    this.rejectButton = page.locator("#CybotCookiebotDialogBodyButtonDecline")
+    this.acceptButton = page
+      .locator(acceptButton)
+      .filter({ visible: true })
+      .first()
+    this.rejectButton = page.locator(rejectButton)
     this.customizeButton = page.locator(customizeButton)
     this.necessaryCheckbox = page.locator(
       "#CybotCookiebotDialogBodyLevelButtonNecessary"
@@ -121,6 +138,10 @@ export class CookiebotAdapter implements ConsentAdapter {
         "window.Cookiebot never appeared. Is the Cookiebot script (or its GTM tag) on the page, and is the host registered in the Cookiebot domain group?"
       )
     }
+
+    // A returning visitor's regime is settled by the stored choice, and
+    // `waitForStoredChoice` covers the rest.
+    if (await this.readConsent()) return
 
     // `window.Cookiebot` exists as soon as uc.js runs, but the regional
     // behaviour arrives in a second request. `CookieConsentDialog` is created by
