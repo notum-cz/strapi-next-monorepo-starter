@@ -6,6 +6,7 @@ export const TEST_GROUPS = [
   "crawling",
   "consent",
   "redirects",
+  "migration",
 ] as const
 
 export type TestGroup = (typeof TEST_GROUPS)[number]

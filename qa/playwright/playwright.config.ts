@@ -112,6 +112,18 @@ const specializedProjects: Project[] = [
     },
   },
   {
+    // Content of the old site (migration/baseline.json) against the new one.
+    name: "migration",
+    testMatch: ["migration/**/*.spec.ts"],
+    retries: 0,
+    use: {
+      ...devices["Desktop Chrome"],
+      trace: "off",
+      screenshot: "off",
+      video: "off",
+    },
+  },
+  {
     name: "axe",
     testMatch: ["axe/**/*.spec.ts"],
     workers: 1,
@@ -126,8 +138,12 @@ const specializedProjects: Project[] = [
 ]
 
 const projects: Project[] = [
-  ...baseProjects,
-  ...mobileProjects,
+  // The migration check is on demand and reads live content, so the browser
+  // and mobile projects leave it to the `migration` project.
+  ...[...baseProjects, ...mobileProjects].map((project) => ({
+    ...project,
+    testIgnore: "migration/**/*.spec.ts",
+  })),
   ...specializedProjects,
 ]
 
