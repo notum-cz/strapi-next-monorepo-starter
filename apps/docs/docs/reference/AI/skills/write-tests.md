@@ -20,6 +20,10 @@ Add or extend tests for a feature or a bug, following the project's existing tes
 
 It uses the test tools already in the project.
 
+## Mutation testing
+
+When the skill adds a Vitest test for a module that had no tests before, it also makes sure that module is in the app's `stryker.config.mjs` `mutate` list (automatic in UI, added by hand in Strapi), so [mutation testing](../../../QA/mutation-testing.md) covers it. As its last check it runs [mutation-test](./mutation-test.md) on that module and strengthens the new tests until the mutants in the tested behaviour are killed.
+
 ## Playwright feature groups
 
 Playwright tests run by [feature group](../../../QA/playwright/index.md#test-groups), so the skill follows these rules for Playwright specs:
@@ -28,7 +32,7 @@ Playwright tests run by [feature group](../../../QA/playwright/index.md#test-gro
 - It tags every top-level `test.describe` with `tags("<group>")` from `qa/shared/test-groups.ts`, never with a hand-written `{ tag: … }`. An untagged test stops running once an environment's groups are narrowed.
 - It marks tests that must stay off production with `no-prod`, or `NO_PROD` on a nested test.
 - For the `seo`, `axe` and `visual` suites, it adds pages under their group in `shared/urls.json` and reads them with `urlsByGroup`.
-- After adding or retagging tests, it runs the untagged-test check from the [Playwright docs](../../../QA/playwright/index.md#checking-for-untagged-tests). The check lists the groups from `TEST_GROUPS` (now `homepage`, `auth` and `crawling`) and matches a tag only at the start of a word, so an email in a test title doesn't count.
+- After adding or retagging tests, it runs the untagged-test check from the [Playwright docs](../../../QA/playwright/index.md#checking-for-untagged-tests). The check lists the groups from `TEST_GROUPS` (now `homepage`, `auth`, `errors`, `crawling`, `consent` and `redirects`) and matches a tag only at the start of a word, so an email in a test title doesn't count.
 - When it adds a feature group, it also adds it to `ENV_GROUPS` and to the group list of that check, in the Playwright docs and in the skill.
 
 ## Accessibility tests
