@@ -48,6 +48,18 @@ async function readRobotsDirectives(page: Page) {
   }
 }
 
+/**
+ * Identity of a language version: origin, path without a trailing slash, and
+ * query. Unlike normalizePath(), `en.example/` and `cs.example/` or `?lang=cs`
+ * versions stay apart. A relative `href` resolves against `base`.
+ */
+function versionKey(href: string, base?: string): string {
+  const url = URL.parse(href, base)
+  if (!url) return href
+
+  return `${url.origin}${url.pathname.replace(/\/$/, "") || "/"}${url.search}`
+}
+
 /** "cs" from "cs", "cs-CZ" or "CS_cz": the language without its region. */
 function language(tag: string | null): string {
   return (tag ?? "").split(/[-_]/, 1)[0].toLowerCase()
@@ -302,15 +314,10 @@ for (const { group, path } of PATHS) {
         ).toBeTruthy()
       })
 
+      // Multilingual pages too: every language version is its own canonical
+      // ("every language version should be served in its own language"), and
+      // a page listed only as x-default is checked nowhere else.
       test("should self-reference the current page", async ({ page }) => {
-        const hasHreflang =
-          (await page.locator("link[rel='alternate'][hreflang]").count()) > 0
-
-        test.skip(
-          hasHreflang,
-          "Canonical self-reference skipped on multilingual pages — canonical may point to a language variant"
-        )
-
         const href =
           (await page
             .locator("link[rel='canonical']")
@@ -617,12 +624,12 @@ for (const { group, path } of PATHS) {
         page,
       }) => {
         const currentUrl = page.url()
-        const currentPath = normalizePath(currentUrl)
+        const currentKey = versionKey(currentUrl)
         const currentLanguage = language(
           await page.locator("html").getAttribute("lang")
         )
         const others = (await languageVersions(page)).filter(
-          ({ href }) => normalizePath(href) !== currentPath
+          ({ href }) => versionKey(href) !== currentKey
         )
         test.skip(others.length === 0, "No other language versions")
 
@@ -630,7 +637,7 @@ for (const { group, path } of PATHS) {
           await openLanguageVersion(page, href)
           const backLinks = await languageVersions(page)
           const backLink = backLinks.find(
-            ({ href }) => normalizePath(href) === currentPath
+            ({ href }) => versionKey(href) === currentKey
           )
 
           expect
@@ -670,13 +677,13 @@ for (const { group, path } of PATHS) {
         page,
       }) => {
         const currentUrl = page.url()
-        const currentPath = normalizePath(currentUrl)
+        const currentKey = versionKey(currentUrl)
         const versions = await languageVersions(page)
         // Single-language only when nothing but this page is listed. The page
         // itself may be listed only as x-default, which languageVersions()
         // leaves out.
         test.skip(
-          versions.every(({ href }) => normalizePath(href) === currentPath),
+          versions.every(({ href }) => versionKey(href) === currentKey),
           "Single-language page"
         )
 
@@ -750,9 +757,11 @@ for (const { group, path } of PATHS) {
             .evaluateAll((links) =>
               links.map((link) => link.getAttribute("href") ?? "")
             )
+          // A relative canonical resolves against the version; an empty one
+          // still fails.
           expect
             .soft(
-              normalizePath(canonical),
+              canonical && versionKey(canonical, page.url()),
               [
                 "Canonical of the language version doesn't point to itself",
                 `URL: ${currentUrl}`,
@@ -760,7 +769,7 @@ for (const { group, path } of PATHS) {
                 `Canonical: "${canonical}"`,
               ].join("\n")
             )
-            .toBe(normalizePath(href))
+            .toBe(versionKey(href))
         }
       })
     })
