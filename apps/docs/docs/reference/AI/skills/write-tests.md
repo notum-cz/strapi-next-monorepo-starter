@@ -24,6 +24,7 @@ It uses the test tools already in the project.
 
 Playwright tests run by [feature group](../../../QA/playwright/index.md#test-groups), so the skill follows these rules for Playwright specs:
 
+- Every e2e spec, smoke or mock, imports `test` and `expect` from `qa/playwright/helpers/fixtures.ts` (a mock spec imports `mockTest as test`), never from `@playwright/test`. Otherwise the automatic `consoleErrors` check, which fails a test on a JavaScript error from the app, doesn't run.
 - It tags every top-level `test.describe` with `tags("<group>")` from `qa/shared/test-groups.ts`, never with a hand-written `{ tag: … }`. An untagged test stops running once an environment's groups are narrowed.
 - It marks tests that must stay off production with `no-prod`, or `NO_PROD` on a nested test.
 - For the `seo`, `axe` and `visual` suites, it adds pages under their group in `shared/urls.json` and reads them with `urlsByGroup`.

@@ -18,6 +18,16 @@ type MockFixtures = {
 }
 
 /**
+ * What the browser logs on its own for a failed request (Chromium, WebKit),
+ * as opposed to an app's own `console.error("Failed to load resource …")`.
+ */
+const FAILED_REQUEST =
+  /^Failed to load resource: (the server responded with a status of \d+|net::ERR_[A-Z_]+)/
+
+/** URLs in a stack trace (`at fn (https://host/x.js:1:2)`). */
+const STACK_URL = /\bhttps?:\/\/[^\s)]+/g
+
+/**
  * Playwright's `test` with a console check: an uncaught exception or a
  * console error from our origin fails the test. Errors from third-party
  * scripts (analytics, chat widgets, …) are ignored, and so are failed
@@ -27,12 +37,18 @@ type MockFixtures = {
 export const test = base.extend<ConsoleFixtures>({
   consoleErrors: [
     async ({ page, baseURL }, use) => {
-      const origin = new URL(baseURL!).origin
+      if (!baseURL) {
+        throw new Error("consoleErrors needs `baseURL` (BASE_URL in qa/.env)")
+      }
+      const origin = new URL(baseURL).origin
+      // Whole origins, so `localhost:30001` doesn't pass for `localhost:3000`.
+      const isOurs = (url: string) => URL.parse(url)?.origin === origin
       const errors: string[] = []
 
       // Uncaught exceptions: ours when the stack includes one of our scripts.
       page.on("pageerror", (error) => {
-        if (error.stack?.includes(origin)) errors.push(error.message)
+        const urls = error.stack?.match(STACK_URL) ?? []
+        if (urls.some(isOurs)) errors.push(error.message)
       })
       // console.error() from our scripts. The browser logs a failed request
       // ("Failed to load resource: … 404") as a console error too; skipped.
@@ -40,8 +56,8 @@ export const test = base.extend<ConsoleFixtures>({
         const { url } = msg.location()
         if (
           msg.type() === "error" &&
-          url.startsWith(origin) &&
-          !msg.text().startsWith("Failed to load resource")
+          isOurs(url) &&
+          !FAILED_REQUEST.test(msg.text())
         ) {
           errors.push(`${msg.text()}\n  at ${url}`)
         }
