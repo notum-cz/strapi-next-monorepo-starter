@@ -138,8 +138,12 @@ const specializedProjects: Project[] = [
 ]
 
 const projects: Project[] = [
-  ...baseProjects,
-  ...mobileProjects,
+  // The migration check is on demand and reads live content, so the browser
+  // and mobile projects leave it to the `migration` project.
+  ...[...baseProjects, ...mobileProjects].map((project) => ({
+    ...project,
+    testIgnore: "migration/**/*.spec.ts",
+  })),
   ...specializedProjects,
 ]
 
