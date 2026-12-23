@@ -4,6 +4,7 @@ export const TEST_GROUPS = [
   "auth",
   "errors",
   "crawling",
+  "consent",
   "redirects",
 ] as const
 

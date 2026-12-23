@@ -53,6 +53,7 @@ export const TEST_GROUPS = [
   "auth",
   "errors",
   "crawling",
+  "consent",
   "redirects",
 ] as const
 
@@ -87,6 +88,7 @@ The environment comes from the `BASE_URL` hostname. A `dev` segment means dev an
 | `auth`      | `mock/sign-in`                                                        |                               |
 | `errors`    | `smoke/error-pages`                                                   |                               |
 | `crawling`  | `seo/sitemap-robots` (robots.txt, sitemap.xml), `crawl/sitemap-crawl` |                               |
+| `consent`   | `smoke/consent`                                                       |                               |
 | `redirects` | `seo/redirects` (redirect rules)                                      |                               |
 
 The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. The k6 scripts (Core Web Vitals and load tests) are not Playwright; they pick their `urls.perfo` and `urls.load` pages by the same selection themselves (`k6/helpers/target.ts`).
@@ -102,7 +104,7 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling|redirects)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling|consent|redirects)(?![\w-])"
 ```
 
 The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, and a tag must start a word, so only a feature-group tag counts, not any other `@` word or an email address such as `user@homepage.com` in a test title.
