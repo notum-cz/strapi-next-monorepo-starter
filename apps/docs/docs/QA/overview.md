@@ -7,20 +7,22 @@ slug: /QA
 
 Testing is split between fast app-level Vitest suites and browser-based QA checks.
 
-| Area          | Tooling                | Location               |
-| ------------- | ---------------------- | ---------------------- |
-| Strapi        | Vitest                 | `apps/strapi/tests`    |
-| UI            | Vitest                 | `apps/ui/**/*.test.ts` |
-| E2E           | Playwright             | `qa/playwright/e2e`    |
-| Accessibility | Playwright + axe-core  | `qa/playwright/axe`    |
-| SEO           | Playwright             | `qa/playwright/seo`    |
-| Visual        | Playwright screenshots | `qa/playwright/visual` |
-| Web Vitals    | k6 browser             | `qa/k6/perfo`          |
-| Load          | k6 (TypeScript)        | `qa/k6/load`           |
+| Area          | Tooling                | Location                    |
+| ------------- | ---------------------- | --------------------------- |
+| Strapi        | Vitest                 | `apps/strapi/tests`         |
+| UI            | Vitest                 | `apps/ui/**/*.test.ts`      |
+| Mutation      | StrykerJS + Vitest     | `apps/*/stryker.config.mjs` |
+| E2E           | Playwright             | `qa/playwright/e2e`         |
+| Accessibility | Playwright + axe-core  | `qa/playwright/axe`         |
+| SEO           | Playwright             | `qa/playwright/seo`         |
+| Visual        | Playwright screenshots | `qa/playwright/visual`      |
+| Web Vitals    | k6 browser             | `qa/k6/perfo`               |
+| Load          | k6 (TypeScript)        | `qa/k6/load`                |
 
 ## References
 
 - [Unit Testing](./unit-testing.md) — Vitest tests for Strapi and UI code.
+- [Mutation Testing](./mutation-testing.md) — StrykerJS checks whether the Vitest suites actually catch bugs.
 - [Playwright Testing](./playwright/index.md) — E2E, accessibility, SEO, and visual regression.
 - [Core Web Vitals (k6)](./k6/web-vitals.md) — LCP, CLS, FCP and TTFB per page, on an emulated phone and on desktop.
 - [Load Testing (k6)](./k6/load-testing.md) — simulated visitor traffic: does the site hold, where does it break, does it recover.
@@ -32,6 +34,7 @@ Testing is split between fast app-level Vitest suites and browser-based QA check
 ## What To Test Where
 
 - Use Vitest for fast logic and API utility coverage.
+- Use StrykerJS mutation testing to find weak assertions in those Vitest suites.
 - Use Playwright E2E for user flows and route-level behavior.
 - Use axe tests for accessibility regressions.
 - Use SEO tests for metadata, robots, sitemap, and page structure.

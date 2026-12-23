@@ -54,6 +54,8 @@ export const TEST_GROUPS = [
   "auth",
   "errors",
   "crawling",
+  "consent",
+  "redirects",
   "migration",
 ] as const
 
@@ -88,6 +90,8 @@ The environment comes from the `BASE_URL` hostname. A `dev` segment means dev an
 | `auth`      | `mock/sign-in`                                                        |                               |
 | `errors`    | `smoke/error-pages`                                                   |                               |
 | `crawling`  | `seo/sitemap-robots` (robots.txt, sitemap.xml), `crawl/sitemap-crawl` |                               |
+| `consent`   | `smoke/consent`                                                       |                               |
+| `redirects` | `seo/redirects` (redirect rules)                                      |                               |
 | `migration` | `migration/migration` (on demand)                                     |                               |
 
 The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. The k6 scripts (Core Web Vitals and load tests) are not Playwright; they pick their `urls.perfo` and `urls.load` pages by the same selection themselves (`k6/helpers/target.ts`).
@@ -103,7 +107,7 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling|migration)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling|consent|redirects|migration)(?![\w-])"
 ```
 
 The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, and a tag must start a word, so only a feature-group tag counts, not any other `@` word or an email address such as `user@homepage.com` in a test title.
@@ -114,10 +118,9 @@ Add the new group to:
 
 1. `TEST_GROUPS`
 2. `ENV_GROUPS`, for each environment where it is live
-3. the `groups` parameter values in `.azuredevops/pipelines/qa.yml`
-4. the alternation in the audit command above, here and in the `write-tests` skill
+3. the alternation in the audit command above, here and in the `write-tests` skill
 
-The GitHub Actions `groups` input is free text and needs no change.
+The `groups` input of the Azure pipeline and of the GitHub Actions workflow is free text and needs no change.
 
 ### Against production
 
@@ -259,6 +262,11 @@ const PATH_CONFIGS: Record<string, { warningRuleIds?: string[] }> = {
 - A violation that applies everywhere → the file-level `GLOBAL_WARNING_RULE_IDS` / `GLOBAL_EXCLUDE_SELECTORS`.
 
 ## SEO Testing
+
+`seo/redirects.spec.ts` checks redirects without a browser:
+
+- For every page in `urls.seo`, the canonical URL must answer without a redirect, and the `http://`, other `www` and trailing-slash forms must redirect permanently (301/308) to the canonical URL in one hop. The `www` form is checked on production only and is off by default (`checkWww` at the top of the spec): turn it on once DNS or the CDN redirects it.
+- **Redirect rules** (group `redirects`): every redirect in `helpers/redirects.json` (`[{ "from": "/old", "to": "/new" }]`, for redirects outside the CMS such as Cloudflare, a CDN or the app's code) and every published redirect in Strapi must lead straight to its target, and the target must answer 200. Any 3xx status counts as a redirect; which one is not checked. The Strapi part needs `STRAPI_URL` and `STRAPI_REST_READONLY_API_KEY` and is skipped without them; the template's placeholder (empty `from` and `to`) is ignored, an entry with only one of them fails the test, and the test is skipped when no entries are left.
 
 `seo/seo.spec.ts` checks title, meta description, robots, canonical URL, heading hierarchy, structured data (JSON-LD), Open Graph tags, and hreflang — one `test.describe` block per page from `shared/urls.json`:
 

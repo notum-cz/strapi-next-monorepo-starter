@@ -61,6 +61,7 @@ Match imports, helper usage, describe/it nesting, naming.
 - `globals: true` already set — but **still import explicitly** (matches existing code).
 - File pattern: `*.test.ts`. UI include: `src/**/*.test.ts`. Strapi include: `tests/**/*.test.ts`.
 - Path alias `@` resolves to `apps/ui/src` (UI tests only).
+- **Mutation testing list.** `apps/ui` derives its `mutate` list from colocated `*.test.ts` files, so nothing to do there. In `apps/strapi`, a new test file for a module not tested before means adding that module to `stryker.config.mjs` `mutate`. Otherwise StrykerJS never measures it.
 - **Strapi tests do not boot Strapi.** Import the unit under test directly and either keep it pure, read `schema.json` from disk (`app.test.ts`), or mock the `strapi` global with `vi.stubGlobal("strapi", …)` (`revalidate.test.ts`). There is no `setupStrapi` helper — do not add a DB or a real instance.
 
 ### Playwright — e2e (Page Object Model)
@@ -190,8 +191,8 @@ Set up the route mock **before** navigating/triggering the request it intercepts
   - Tag every top-level `test.describe` with `tags("homepage")` from `shared/test-groups.ts`, or `tags("auth", "no-prod")` for more than one tag. The first name must be a group.
   - A nested test that only has to stay off production takes `NO_PROD` from the same file; its describe already carries the group.
   - Never write `{ tag: … }` by hand. `tags()` throws on a mistyped name when the spec loads; nothing checks a hand-written tag.
-  - After adding or retagging tests, run this from the monorepo root and expect `Total: 0 tests`: `BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling|migration)(?![\w-])"`. The localhost `BASE_URL` and empty `QA_GROUPS` (which overrides `.env`) turn off the config filter, which a CLI `--grep` does not replace. The alternation lists `TEST_GROUPS` and a tag must start a word, so other `@` words, such as an email in a title, don't count.
-  - A new feature gets a new group in `TEST_GROUPS`, in `ENV_GROUPS` where it is live, in the `groups` parameter of `.azuredevops/pipelines/qa.yml`, and in the audit alternation (here and in `apps/docs/docs/QA/playwright/index.md`).
+  - After adding or retagging tests, run this from the monorepo root and expect `Total: 0 tests`: `BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling|consent|redirects|migration)(?![\w-])"`. The localhost `BASE_URL` and empty `QA_GROUPS` (which overrides `.env`) turn off the config filter, which a CLI `--grep` does not replace. The alternation lists `TEST_GROUPS` and a tag must start a word, so other `@` words, such as an email in a title, don't count.
+  - A new feature gets a new group in `TEST_GROUPS`, in `ENV_GROUPS` where it is live, and in the audit alternation (here and in `apps/docs/docs/QA/playwright/index.md`).
 - **Page lists**: `seo`, `axe` and `visual` read their paths from `qa/shared/urls.json`, keyed by group. A group is one list for every environment, or `{ "dev": [...], "stg": [...], "prod": [...] }` when the content differs. Resolve them with `urlsByGroup(urls.<suite>)` from `helpers/flatten-urls.ts` and tag each generated test with its `group`; never index a key directly (`urls.axe.homepage`). `urlsByGroup` throws when `BASE_URL` is not set. To cover a new page, add it under its group in `urls.json`; no spec change is needed.
 - **Production (`@no-prod`)**: a spec that cannot pass on production, or must not change data there, gets `"no-prod"` in the `tags(…)` of its `test` or `test.describe`, with a one-line comment saying why. `playwright.config.ts` leaves those tests out whenever `BASE_URL` resolves to production, locally and in the pipeline. A feature that is not deployed on production yet needs no tag; its group is simply missing from `ENV_GROUPS.prod`.
 - **Visual**: see `visual.spec.ts`. If no baseline snapshot exists yet for a page/browser combination, the spec creates one and skips comparison for that run instead of failing — inspect a newly created baseline before committing it. Update existing baselines only when the change is intentional: `pnpm tests:playwright:visual:update` (local OS) or `pnpm tests:playwright:visual:docker:update` (Linux, commit-ready — matches what CI compares against).
@@ -230,6 +231,7 @@ Run only the relevant package, not the whole monorepo, while iterating.
 | k6 Core Web Vitals                             | `pnpm tests:k6:vitals`                                              |
 | k6 load                                        | `pnpm tests:k6:load:smoke` / `:average` / `:spike` / `:breakpoint`  |
 | All workspace tests                            | `pnpm test`                                                         |
+| Mutation testing (test quality)                | `pnpm test:mutation:ui` / `pnpm test:mutation:strapi`               |
 
 Playwright requires a running app (`pnpm dev` or built+started). If e2e fails with connection refused, start the app first.
 
@@ -239,6 +241,7 @@ Playwright requires a running app (`pnpm dev` or built+started). If e2e fails wi
 2. Run the file's full suite — no regressions.
 3. If reproducing a bug: first confirm the test **fails** without the fix, then apply the fix, then confirm it **passes**. Do not skip the failing step.
 4. Snapshot updates: never update without inspecting the diff visually.
+5. **Vitest only — mutation check.** Run the `mutation-test` skill on the module under test (one file, takes seconds). Kill survivors that sit in the behaviour you just tested; list the rest in the report. Skip for Playwright and k6.
 
 ## Report
 
@@ -249,6 +252,7 @@ Tests added: <n>
 Files: <paths>
 Layer: vitest-ui | vitest-strapi | playwright-e2e-smoke | playwright-e2e-mock | playwright-visual | playwright-axe | playwright-seo | k6-load | k6-web-vitals
 Result: pass
+Mutation score: <file> <before>% -> <after>%   (Vitest only)
 Command: <exact command to re-run>
 ```
 

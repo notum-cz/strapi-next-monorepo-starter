@@ -12,9 +12,10 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLAYWRIGHT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-# The specs and config import ../shared and read ../.env, so the container
-# gets the whole qa/ directory, not only playwright/.
 QA_DIR="$(cd "$PLAYWRIGHT_DIR/.." && pwd)"
+# The workspace packages (`workspace:*`) need pnpm and the whole repo; npm
+# can't install them.
+REPO_DIR="$(cd "$QA_DIR/.." && pwd)"
 # Match the Docker image to the actually installed @playwright/test version
 PLAYWRIGHT_VERSION="$(node -e "console.log(require('$PLAYWRIGHT_DIR/node_modules/@playwright/test/package.json').version)")"
 if [[ -z "$PLAYWRIGHT_VERSION" ]]; then
@@ -56,14 +57,16 @@ echo ""
 
 docker run --rm \
   --ipc=host \
-  -v "$QA_DIR:/qa" \
-  -v "playwright_node_modules:/qa/playwright/node_modules" \
-  -w /qa/playwright \
+  -v "$REPO_DIR:/workspace" \
+  -v "playwright_docker_root_node_modules:/workspace/node_modules" \
+  -v "playwright_docker_node_modules:/workspace/qa/playwright/node_modules" \
+  -v "playwright_docker_shared_node_modules:/workspace/qa/shared/node_modules" \
+  -w /workspace/qa/playwright \
   -e BASE_URL="$BASE_URL" \
   -e QA_GROUPS="${QA_GROUPS:-}" \
   -e CI=true \
   "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble" \
-  bash -c "npm install --silent --no-package-lock && npx playwright test visual/visual.spec.ts --pass-with-no-tests ${PROJECT_FLAGS[*]}"
+  bash -c 'npm install --global "$(node -p "require(\"/workspace/package.json\").packageManager")" && pnpm install --frozen-lockfile --ignore-scripts --filter @repo/tests-playwright... && pnpm exec playwright test visual/visual.spec.ts --pass-with-no-tests "$@"' -- "${PROJECT_FLAGS[@]}"
 EXIT_CODE=$?
 
 if [[ $EXIT_CODE -ne 0 ]] && [[ -z "${CI:-}" ]]; then
