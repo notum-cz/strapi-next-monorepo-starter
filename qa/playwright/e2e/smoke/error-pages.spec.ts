@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test"
 import { tags } from "@repo/tests-shared/test-groups"
 
+import { expect, test } from "../../helpers/fixtures"
 import { NotFoundPage } from "../../helpers/pages/NotFoundPage"
 
 test.describe("Not-found page", tags("errors"), () => {
