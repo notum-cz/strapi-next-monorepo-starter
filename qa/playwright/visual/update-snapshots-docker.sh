@@ -58,9 +58,9 @@ echo ""
 docker run --rm \
   --ipc=host \
   -v "$REPO_DIR:/workspace" \
-  -v "playwright_update_root_node_modules:/workspace/node_modules" \
-  -v "playwright_update_node_modules:/workspace/qa/playwright/node_modules" \
-  -v "playwright_update_shared_node_modules:/workspace/qa/shared/node_modules" \
+  -v "playwright_docker_root_node_modules:/workspace/node_modules" \
+  -v "playwright_docker_node_modules:/workspace/qa/playwright/node_modules" \
+  -v "playwright_docker_shared_node_modules:/workspace/qa/shared/node_modules" \
   -w /workspace/qa/playwright \
   -e BASE_URL="$BASE_URL" \
   -e QA_GROUPS="${QA_GROUPS:-}" \

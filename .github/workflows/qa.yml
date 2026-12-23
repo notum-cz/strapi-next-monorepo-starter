@@ -329,10 +329,14 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
     steps:
+      # No persisted credentials: the update script mounts the repo, .git
+      # included, into the Playwright container, where package code runs.
+      # create-pull-request sets up its own auth from its token.
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         with:
           ref: ${{ env.PR_BASE_BRANCH }}
+          persist-credentials: false
 
       - name: Setup pnpm with cache
         uses: ./.github/actions/setup-pnpm
