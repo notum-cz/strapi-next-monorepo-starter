@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto"
 import { expect } from "@playwright/test"
 import { tags } from "@repo/tests-shared/test-groups"
 
-import type { StrapiHierarchyPage } from "../../../helpers/pages/Strapi/StrapiHierarchyPage"
-import { strapiCmsTest as test } from "../../../helpers/strapi-fixtures"
+import type { StrapiHierarchyPage } from "../helpers/pages/Strapi/StrapiHierarchyPage"
+import { strapiCmsTest as test } from "../helpers/strapi-fixtures"
 
 /** Applies every pending change through Update hierarchy. */
 async function updateHierarchy(hierarchyPage: StrapiHierarchyPage) {

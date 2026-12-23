@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto"
 import { expect } from "@playwright/test"
 import { tags } from "@repo/tests-shared/test-groups"
 
-import { FOOTER_FIELDS } from "../../../helpers/pages/Strapi/StrapiFooterPage"
-import { strapiCmsTest as test } from "../../../helpers/strapi-fixtures"
+import { FOOTER_FIELDS } from "../helpers/pages/Strapi/StrapiFooterPage"
+import { strapiCmsTest as test } from "../helpers/strapi-fixtures"
 
 // Changes content: strapiCmsTest runs it only against a local Strapi and
 // resets its DB to the seed before every test. The tests read the seed's

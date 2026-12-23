@@ -26,7 +26,7 @@ type StrapiCmsFixtures = {
 }
 
 /**
- * `test` for Strapi admin specs that change content (e2e/smoke/strapi, run
+ * `test` for Strapi admin specs that change content (cms, run
  * with pnpm tests:playwright:cms):
  *
  * - Skips the test unless STRAPI_URL, STRAPI_ADMIN_EMAIL and

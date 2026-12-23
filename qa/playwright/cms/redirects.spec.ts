@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto"
 import { expect } from "@playwright/test"
 import { tags } from "@repo/tests-shared/test-groups"
 
-import type { StrapiRedirectsPage } from "../../../helpers/pages/Strapi/StrapiRedirectsPage"
-import { strapiCmsTest as test } from "../../../helpers/strapi-fixtures"
+import type { StrapiRedirectsPage } from "../helpers/pages/Strapi/StrapiRedirectsPage"
+import { strapiCmsTest as test } from "../helpers/strapi-fixtures"
 
 /** Paths unique to the test, so its redirect is told apart from any other. */
 function uniquePaths() {

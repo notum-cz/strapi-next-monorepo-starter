@@ -117,7 +117,7 @@ const specializedProjects: Project[] = [
     // One worker, because specs that reset the DB wipe it under any spec
     // running in parallel.
     name: "cms",
-    testMatch: "e2e/smoke/strapi/**/*.spec.ts",
+    testMatch: "cms/**/*.spec.ts",
     workers: 1,
     fullyParallel: false,
     use: { ...devices["Desktop Chrome"] },
@@ -140,7 +140,7 @@ const projects: Project[] = [
   // Browser and mobile projects leave the Strapi admin specs to `cms`.
   ...[...baseProjects, ...mobileProjects].map((project) => ({
     ...project,
-    testIgnore: "e2e/smoke/strapi/**/*.spec.ts",
+    testIgnore: "cms/**/*.spec.ts",
   })),
   ...specializedProjects,
 ]

@@ -6,8 +6,8 @@ import { tags } from "@repo/tests-shared/test-groups"
 import type {
   StrapiMediaLibraryPage,
   UploadFile,
-} from "../../../helpers/pages/Strapi/StrapiMediaLibraryPage"
-import { strapiCmsTest as test } from "../../../helpers/strapi-fixtures"
+} from "../helpers/pages/Strapi/StrapiMediaLibraryPage"
+import { strapiCmsTest as test } from "../helpers/strapi-fixtures"
 
 /** A 1×1 PNG, so the tests need no image files in the repo. */
 const PNG_PIXEL = Buffer.from(

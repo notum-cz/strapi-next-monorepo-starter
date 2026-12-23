@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto"
 import { expect, test } from "@playwright/test"
 import { tags } from "@repo/tests-shared/test-groups"
 
-import { StrapiDashboardPage } from "../../../helpers/pages/Strapi/StrapiDashboardPage"
-import { StrapiLoginPage } from "../../../helpers/pages/Strapi/StrapiLoginPage"
-import { ensureStrapiAdmin } from "../../../helpers/strapi-db"
+import { StrapiDashboardPage } from "../helpers/pages/Strapi/StrapiDashboardPage"
+import { StrapiLoginPage } from "../helpers/pages/Strapi/StrapiLoginPage"
+import { ensureStrapiAdmin } from "../helpers/strapi-db"
 
 const STRAPI_URL = process.env.STRAPI_URL
 const ADMIN_EMAIL = process.env.STRAPI_ADMIN_EMAIL

@@ -6,8 +6,8 @@ import { tags } from "@repo/tests-shared/test-groups"
 import {
   componentLabel,
   type StrapiPagesPage,
-} from "../../../helpers/pages/Strapi/StrapiPagesPage"
-import { strapiCmsTest as test } from "../../../helpers/strapi-fixtures"
+} from "../helpers/pages/Strapi/StrapiPagesPage"
+import { strapiCmsTest as test } from "../helpers/strapi-fixtures"
 
 /**
  * Page-builder components the test adds to the `content` dynamic zone, in

@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto"
 import { expect } from "@playwright/test"
 import { tags } from "@repo/tests-shared/test-groups"
 
-import { StrapiAdminRegisterPage } from "../../../helpers/pages/Strapi/StrapiAdminRegisterPage"
-import { StrapiAdminUsersPage } from "../../../helpers/pages/Strapi/StrapiAdminUsersPage"
-import { StrapiDashboardPage } from "../../../helpers/pages/Strapi/StrapiDashboardPage"
-import { strapiCmsTest as test } from "../../../helpers/strapi-fixtures"
+import { StrapiAdminRegisterPage } from "../helpers/pages/Strapi/StrapiAdminRegisterPage"
+import { StrapiAdminUsersPage } from "../helpers/pages/Strapi/StrapiAdminUsersPage"
+import { StrapiDashboardPage } from "../helpers/pages/Strapi/StrapiDashboardPage"
+import { strapiCmsTest as test } from "../helpers/strapi-fixtures"
 
 /** Strapi's built-in roles below Super Admin. */
 const RESTRICTED_ROLES = ["Editor", "Author"] as const

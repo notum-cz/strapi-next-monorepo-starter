@@ -8,7 +8,7 @@ import { test } from "@playwright/test"
 import { testEnvForHost } from "@repo/tests-shared/test-groups"
 import dotenv from "dotenv"
 
-const STRAPI_DIR = path.resolve(__dirname, "../../../../apps/strapi")
+const STRAPI_DIR = path.resolve(__dirname, "../../../apps/strapi")
 const SEED_IMPORT_SCRIPT = path.join(STRAPI_DIR, "scripts/seed-import.sh")
 const SEED_EXPORTS_DIR = path.join(STRAPI_DIR, "seed/exports")
 const STRAPI_BIN = path.join(STRAPI_DIR, "node_modules/.bin/strapi")
@@ -456,7 +456,7 @@ async function cleanUploads(): Promise<void> {
  * imported every time instead.
  *
  * strapiCmsTest (helpers/strapi-fixtures.ts) runs it before every test of a
- * spec under e2e/smoke/strapi, which the `cms` Playwright project runs with
+ * spec under cms, which the `cms` Playwright project runs with
  * one worker: a reset wipes the DB under any test running in parallel. Every
  * test starts from the snapshot, so the tests don't depend on each other and
  * need no serial mode: one that fails doesn't skip the rest.

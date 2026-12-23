@@ -28,6 +28,7 @@ qa/
 │   ├── axe/                # accessibility checks
 │   ├── seo/                # SEO checks
 │   ├── crawl/              # full sitemap crawl (on demand)
+│   ├── cms/                # Strapi admin (own `cms` project, local Strapi only)
 │   ├── visual/             # visual regression checks
 │   ├── helpers/            # page objects, fixtures, URL helpers
 │   ├── playwright.config.ts
@@ -87,7 +88,7 @@ The environment comes from the `BASE_URL` hostname. A `dev` segment means dev an
 | `auth`     | `mock/sign-in`                                                        |                               |
 | `errors`   | `smoke/error-pages`                                                   |                               |
 | `crawling` | `seo/sitemap-robots` (robots.txt, sitemap.xml), `crawl/sitemap-crawl` |                               |
-| `cms`      | `smoke/strapi/*`                                                      |                               |
+| `cms`      | `cms/*` (own project)                                                 |                               |
 
 The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. The k6 scripts (Core Web Vitals and load tests) are not Playwright; they pick their `urls.perfo` and `urls.load` pages by the same selection themselves (`k6/helpers/target.ts`).
 
@@ -174,7 +175,7 @@ Run them separately with `pnpm tests:playwright:e2e:smoke` / `pnpm tests:playwri
 
 ### CMS tests and the Strapi DB
 
-Strapi admin specs live in `e2e/smoke/strapi/` and run in their own `cms` project, like `seo` and `axe`: desktop Chromium only, because the admin behaves the same in every browser and one browser keeps a run within Strapi's sign-in rate limit, and one worker, because a DB reset wipes the DB under any test running in parallel. The browser and mobile projects ignore that folder. Tag the specs `@cms`.
+Strapi admin specs live in `cms/` and run in their own `cms` project, like `seo` and `axe`: desktop Chromium only, because the admin behaves the same in every browser and one browser keeps a run within Strapi's sign-in rate limit, and one worker, because a DB reset wipes the DB under any test running in parallel. The browser and mobile projects ignore that folder. Tag the specs `@cms`.
 
 `helpers/strapi-db.ts` prepares the local Strapi for `@cms` specs:
 
@@ -196,14 +197,14 @@ Strapi admin specs live in `e2e/smoke/strapi/` and run in their own `cms` projec
 - **`strapiCmsTest`** from `helpers/strapi-fixtures.ts` is the `test` for specs that change content. Before every test, an automatic fixture skips the test unless `STRAPI_URL`, `STRAPI_ADMIN_EMAIL` and `STRAPI_ADMIN_PASSWORD` are set and Strapi and its database are local, then runs `resetStrapiDb`. The pages open the admin signed in (`strapiAdminTest`, below). It also provides the page objects as fixtures (`pagesPage`, `redirectsPage`, `navbarPage`, `footerPage`, `hierarchyPage`, `mediaLibrary`, `adminUsersPage`) and `strapiUrl`, for page objects a test builds itself, such as for a second browser context. A spec needs no skip, reset or `STRAPI_URL` of its own:
 
 ```typescript
-import { strapiCmsTest as test } from "../../../helpers/strapi-fixtures"
+import { strapiCmsTest as test } from "../helpers/strapi-fixtures"
 
 test.describe("Strapi …", tags("cms"), () => {
   test("…", async ({ pagesPage }) => {
     await pagesPage.openListedEntry()
 ```
 
-- **`strapiAdminTest`** from `helpers/strapi-auth.ts` is a `test` whose pages open the admin already signed in; `strapiCmsTest` builds on it. It signs in through the API, not the form, once per worker, and keeps the session in `qa/playwright/.auth/strapi-admin.json` (git-ignored). Later runs reuse it: the saved refresh cookie buys a new access token from `POST /admin/access-token`, which has no rate limit. Only without a usable session, such as on the first run or after it expires, does it call `POST /admin/login`, which Strapi limits to 5 sign-ins per email in 5 minutes, successful ones included. Delete the file to force a fresh sign-in. `e2e/smoke/strapi/pages.spec.ts` is the reference spec.
+- **`strapiAdminTest`** from `helpers/strapi-auth.ts` is a `test` whose pages open the admin already signed in; `strapiCmsTest` builds on it. It signs in through the API, not the form, once per worker, and keeps the session in `qa/playwright/.auth/strapi-admin.json` (git-ignored). Later runs reuse it: the saved refresh cookie buys a new access token from `POST /admin/access-token`, which has no rate limit. Only without a usable session, such as on the first run or after it expires, does it call `POST /admin/login`, which Strapi limits to 5 sign-ins per email in 5 minutes, successful ones included. Delete the file to force a fresh sign-in. `cms/pages.spec.ts` is the reference spec.
 - Every Strapi page object extends **`StrapiAdminPage`** (`helpers/pages/Strapi/StrapiAdminPage.ts`), which holds the page, the Strapi origin, `open(path)` and `toast(text)`.
 - Content Manager page objects build on **`StrapiEditorPage`** (`helpers/pages/Strapi/StrapiEditorPage.ts`): save, toasts, validation errors and repeatable components (`componentField`, `addComponentEntry`, `deleteComponentEntry`, `moveComponentEntryDown`).
   - Collection types extend `StrapiCollectionPage`, which adds the entry list, publish, unpublish, discard and delete; see `StrapiPagesPage` and `StrapiRedirectsPage`. `entryRow(text)` matches a list cell exactly. To open an entry again later, keep `entryUrl()` and pass it to `openEntryUrl()`: titles and slugs need not be unique.
