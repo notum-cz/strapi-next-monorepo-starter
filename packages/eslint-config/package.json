@@ -18,7 +18,7 @@
     "@eslint/compat": "2.1.1",
     "@eslint/core": "1.2.1",
     "@eslint/js": "10.0.1",
-    "@next/eslint-plugin-next": "16.4.6",
+    "@next/eslint-plugin-next": "16.5.3",
     "@stylistic/eslint-plugin": "6.0.0",
     "@vitest/eslint-plugin": "1.6.28",
     "eslint-config-prettier": "10.1.8",
