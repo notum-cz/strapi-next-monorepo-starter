@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 import { tags } from "@repo/tests-shared/test-groups"
 
 import type {
@@ -6,6 +6,7 @@ import type {
   ConsentConfig,
   ConsentState,
 } from "../../helpers/consent/types"
+import { expect, test } from "../../helpers/fixtures"
 
 /**
  * Per-project setup: the only part of this spec a project edits. The starter
@@ -383,6 +384,7 @@ test.describe("Consent — regions", CONSENT_TAGS, () => {
     await cmp.open("/", { country: config.regions!.optOut })
     await cmp.waitForStoredChoice()
 
+    await expect(cmp.dialog).toBeHidden()
     await expectConsent(cmp, { statistics: false, marketing: false })
   })
 })

@@ -47,7 +47,10 @@ export const test = base.extend<ConsoleFixtures>({
 
       // Uncaught exceptions: ours when the stack includes one of our scripts.
       page.on("pageerror", (error) => {
-        const urls = error.stack?.match(STACK_URL) ?? []
+        // Only the frames count: Chromium's stack starts with the message,
+        // which may name our URL in a third-party error.
+        const frames = error.stack?.replace(error.message, "") ?? ""
+        const urls = frames.match(STACK_URL) ?? []
         if (urls.some(isOurs)) errors.push(error.message)
       })
       // console.error() from our scripts. The browser logs a failed request
