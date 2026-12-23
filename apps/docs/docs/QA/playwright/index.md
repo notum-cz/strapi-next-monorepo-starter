@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Playwright Testing
 
-The Playwright QA suite validates the deployed or local UI through a browser. It covers end-to-end behavior, accessibility, SEO, and visual output. Core Web Vitals and load tests run in k6 and live in their own package, see [k6 Testing](../k6/web-vitals.md).
+The Playwright QA suite validates the deployed or local UI through a browser. It covers end-to-end behavior, accessibility, SEO, security headers, and visual output. Core Web Vitals and load tests run in k6 and live in their own package, see [k6 Testing](../k6/web-vitals.md).
 
 | Area          | Tooling                | Location                  |
 | ------------- | ---------------------- | ------------------------- |
@@ -12,6 +12,7 @@ The Playwright QA suite validates the deployed or local UI through a browser. It
 | E2E — mock    | Playwright             | `qa/playwright/e2e/mock`  |
 | Accessibility | Playwright + axe-core  | `qa/playwright/axe`       |
 | SEO           | Playwright             | `qa/playwright/seo`       |
+| Security      | Playwright             | `qa/playwright/security`  |
 | Visual        | Playwright screenshots | `qa/playwright/visual`    |
 
 ## Workspace
@@ -48,7 +49,13 @@ qa/
 Every test carries a feature tag such as `@homepage` or `@auth`. `shared/test-groups.ts` lists the groups and which of them are live on each environment:
 
 ```typescript
-export const TEST_GROUPS = ["homepage", "auth", "errors", "crawling"] as const
+export const TEST_GROUPS = [
+  "homepage",
+  "auth",
+  "errors",
+  "crawling",
+  "security",
+] as const
 
 export const ENV_GROUPS: Record<TestEnv, readonly TestGroup[] | "all"> = {
   dev: "all",
@@ -81,6 +88,7 @@ The environment comes from the `BASE_URL` hostname. A `dev` segment means dev an
 | `auth`     | `mock/sign-in`                                                        |                               |
 | `errors`   | `smoke/error-pages`                                                   |                               |
 | `crawling` | `seo/sitemap-robots` (robots.txt, sitemap.xml), `crawl/sitemap-crawl` |                               |
+| `security` |                                                                       | security                      |
 
 The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the selection (AXE with only `auth`, say) still passes. The k6 scripts (Core Web Vitals and load tests) are not Playwright; they pick their `urls.perfo` and `urls.load` pages by the same selection themselves (`k6/helpers/target.ts`).
 
@@ -95,7 +103,7 @@ The package scripts pass `--pass-with-no-tests`, so a suite with nothing in the 
 While a group selection is active, an untagged test never runs. To find one, run this from the monorepo root; it must print `Total: 0 tests`:
 
 ```bash
-BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling)(?![\w-])"
+BASE_URL=http://localhost:3000 QA_GROUPS= pnpm -F @repo/tests-playwright exec playwright test --list --pass-with-no-tests --grep-invert "(?<!\S)@(homepage|auth|errors|crawling|security)(?![\w-])"
 ```
 
 The localhost `BASE_URL` and the empty `QA_GROUPS`, which also overrides a value in `.env`, turn off the group filter in `playwright.config.ts`. That matters because a `--grep` on the command line does not replace the config filter, which would hide an untagged test from the check. The alternation lists `TEST_GROUPS`, and a tag must start a word, so only a feature-group tag counts, not any other `@` word or an email address such as `user@homepage.com` in a test title.
@@ -119,7 +127,7 @@ A feature that is not deployed on production yet needs no tag; leave its group o
 
 ### Page lists
 
-`shared/urls.json` holds the pages that the `seo`, `axe`, `visual`, `perfo` and `load` suites check, keyed by group. A group has one list for every environment, or one list per environment when the content differs:
+`shared/urls.json` holds the pages that the `seo`, `axe`, `security`, `visual`, `perfo` and `load` suites check, keyed by group. A group has one list for every environment, or one list per environment when the content differs:
 
 ```json
 {
@@ -205,6 +213,7 @@ pnpm tests:playwright:e2e:test:interactive  # Playwright E2E, UI mode
 pnpm tests:playwright:axe                   # Accessibility checks
 pnpm tests:playwright:seo                   # SEO checks
 pnpm tests:playwright:sitemap-crawl         # Every sitemap page answers 2xx, no broken links (on demand)
+pnpm tests:playwright:security              # Security headers
 pnpm tests:playwright:visual                # Visual regression checks
 pnpm tests:playwright:visual:update         # Update visual snapshots
 pnpm tests:playwright:visual:docker         # Visual regression checks via Docker (CI-compatible)
@@ -300,6 +309,19 @@ To run only the broken-link check:
 ```bash
 pnpm -F @repo/tests-playwright exec playwright test crawl/broken-links --project=sitemap-crawl
 ```
+
+## Security Testing
+
+`security/headers.spec.ts` checks the HTTP security headers of every page under `security` in `shared/urls.json`, and of the 404 page (`/security-headers-check-404`, which must return 404), without a browser:
+
+- `Content-Security-Policy` is set and has `object-src 'none'` and a `base-uri`. A `script-src` that allows `'unsafe-eval'` is reported as a warning, not a failure: Google Tag Manager needs it for Custom HTML tags and Custom JavaScript variables. Not checked on a local run, where the dev server needs it.
+- The page can't be framed by other sites: CSP `frame-ancestors`, or `X-Frame-Options` `DENY` or `SAMEORIGIN`.
+- `Strict-Transport-Security` has a `max-age` of at least one year. Skipped for a local run and for HTTP.
+- `X-Content-Type-Options` is `nosniff`, `Referrer-Policy` does not send full URLs to other sites, and `Permissions-Policy` is set.
+- Every cookie the response sets is `Secure` (HTTPS only) and has a `SameSite`, and one whose name looks like a session (`session`, `auth`, `token`, `jwt`, `sid`) is `HttpOnly`. Skipped when the page sets no cookies. Cookies set by scripts and after a login are not covered.
+- `Server` has no version number. `X-Powered-By` is not checked: the framework shows anyway, in `/_next/` paths and `X-Nextjs-*` headers.
+
+The starter sets the static headers in `apps/ui/next.config.mjs` and the CSP and `X-Frame-Options` in `apps/ui/src/lib/proxies/securityHeaders.ts`. Dependencies, secrets and infrastructure are not covered.
 
 ## Visual Regression
 

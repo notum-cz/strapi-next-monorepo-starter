@@ -60,6 +60,7 @@
     "tests:playwright:e2e:smoke": "turbo run playwright-e2e-smoke-tests --filter=@repo/tests-playwright",
     "tests:playwright:e2e:test": "turbo run playwright-e2e-tests --filter=@repo/tests-playwright",
     "tests:playwright:e2e:test:interactive": "turbo run playwright-interactive-mode --filter=@repo/tests-playwright",
+    "tests:playwright:security": "turbo run playwright-security-tests --filter=@repo/tests-playwright",
     "tests:playwright:seo": "turbo run playwright-seo-tests --filter=@repo/tests-playwright",
     "tests:playwright:sitemap-crawl": "turbo run playwright-sitemap-crawl-tests --filter=@repo/tests-playwright",
     "tests:playwright:visual": "turbo run playwright-visual-tests --filter=@repo/tests-playwright",
