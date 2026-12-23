@@ -64,7 +64,8 @@ async function languageVersions(page: Page) {
     .evaluateAll((elements) =>
       elements.map((link) => ({
         hreflang: link.getAttribute("hreflang") ?? "",
-        href: (link as HTMLLinkElement).href,
+        // `href` resolves a relative URL; only a <link> has it.
+        href: link instanceof HTMLLinkElement ? link.href : "",
       }))
     )
   const byUrl = new Map<string, string[]>()
@@ -73,6 +74,13 @@ async function languageVersions(page: Page) {
   }
 
   return [...byUrl].map(([href, hreflangs]) => ({ href, hreflangs }))
+}
+
+/** `content` of every og:locale tag; empty when the page has none. */
+async function ogLocales(page: Page): Promise<string[]> {
+  return page
+    .locator("meta[property='og:locale']")
+    .evaluateAll((tags) => tags.map((tag) => tag.getAttribute("content") ?? ""))
 }
 
 /** Opens a language version; fails the test if it doesn't answer with 2xx. */
@@ -522,12 +530,15 @@ for (const { group, path } of PATHS) {
 
       // Social previews of a translation shouldn't come out in the main language.
       test("og:locale should match the page language", async ({ page }) => {
-        const [ogLocale] = await page
-          .locator("meta[property='og:locale']")
-          .evaluateAll((tags) => tags.map((tag) => tag.getAttribute("content")))
-        test.skip(!ogLocale, "No og:locale tag")
+        // Skipped only without the tag; an empty `content` is checked and fails.
+        const [ogLocale] = await ogLocales(page)
+        test.skip(ogLocale === undefined, "No og:locale tag")
 
         const lang = await page.locator("html").getAttribute("lang")
+        expect(
+          language(lang),
+          ["<html lang> is missing", `URL: ${page.url()}`].join("\n")
+        ).not.toBe("")
         expect(
           language(ogLocale),
           [
@@ -607,6 +618,9 @@ for (const { group, path } of PATHS) {
       }) => {
         const currentUrl = page.url()
         const currentPath = normalizePath(currentUrl)
+        const currentLanguage = language(
+          await page.locator("html").getAttribute("lang")
+        )
         const others = (await languageVersions(page)).filter(
           ({ href }) => normalizePath(href) !== currentPath
         )
@@ -615,10 +629,13 @@ for (const { group, path } of PATHS) {
         for (const { hreflangs, href } of others) {
           await openLanguageVersion(page, href)
           const backLinks = await languageVersions(page)
+          const backLink = backLinks.find(
+            ({ href }) => normalizePath(href) === currentPath
+          )
 
           expect
             .soft(
-              backLinks.some(({ href }) => normalizePath(href) === currentPath),
+              backLink !== undefined,
               [
                 "Language version doesn't link back to this page",
                 `URL: ${currentUrl}`,
@@ -630,6 +647,22 @@ for (const { group, path } of PATHS) {
               ].join("\n")
             )
             .toBe(true)
+
+          // The link back must also name this page's language: `fr` pointing
+          // at the Czech page pairs the wrong versions.
+          if (backLink) {
+            expect
+              .soft(
+                backLink.hreflangs.map(language),
+                [
+                  "Language version links back with another language",
+                  `URL: ${currentUrl} (<html lang> "${currentLanguage}")`,
+                  `Version (${hreflangs.join(", ")}): ${href}`,
+                  `Its hreflang for this page: ${backLink.hreflangs.join(", ")}`,
+                ].join("\n")
+              )
+              .toContain(currentLanguage)
+          }
         }
       })
 
@@ -637,8 +670,15 @@ for (const { group, path } of PATHS) {
         page,
       }) => {
         const currentUrl = page.url()
+        const currentPath = normalizePath(currentUrl)
         const versions = await languageVersions(page)
-        test.skip(versions.length < 2, "Single-language page")
+        // Single-language only when nothing but this page is listed. The page
+        // itself may be listed only as x-default, which languageVersions()
+        // leaves out.
+        test.skip(
+          versions.every(({ href }) => normalizePath(href) === currentPath),
+          "Single-language page"
+        )
 
         for (const { hreflangs, href } of versions) {
           const hreflang = hreflangs.join(", ")
@@ -661,6 +701,17 @@ for (const { group, path } of PATHS) {
           // Every hreflang of this URL must name the page's language; regions
           // may differ (`en-at` and `en-us` both match `<html lang="en-GB">`).
           const lang = await page.locator("html").getAttribute("lang")
+          // Two missing values would otherwise match ("" === "").
+          expect
+            .soft(
+              language(lang),
+              [
+                "<html lang> is missing",
+                `URL: ${currentUrl}`,
+                `Version (${hreflang}): ${href}`,
+              ].join("\n")
+            )
+            .not.toBe("")
           expect
             .soft(
               [...new Set(hreflangs.map(language))],
@@ -672,6 +723,24 @@ for (const { group, path } of PATHS) {
               ].join("\n")
             )
             .toEqual([language(lang)])
+
+          // Same check as "og:locale should match the page language", which
+          // runs only on the pages listed in urls.json.
+          const [ogLocale] = await ogLocales(page)
+          if (ogLocale !== undefined) {
+            expect
+              .soft(
+                language(ogLocale),
+                [
+                  "og:locale doesn't match <html lang>",
+                  `URL: ${currentUrl}`,
+                  `Version (${hreflang}): ${href}`,
+                  `og:locale: "${ogLocale}"`,
+                  `<html lang>: "${lang ?? ""}"`,
+                ].join("\n")
+              )
+              .toBe(language(lang))
+          }
 
           // A translation whose canonical points at another language drops out
           // of the index.
