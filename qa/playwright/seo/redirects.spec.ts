@@ -140,9 +140,24 @@ function withoutCredentials(url: URL): string {
 for (const { group, path } of PATHS) {
   const canonical = canonicalUrl(path)
 
-  // That the canonical URL itself answers without a redirect is checked in
-  // seo.spec.ts ("Canonical tag").
   test.describe(`Redirects on ${path}`, tags(group), () => {
+    // Otherwise a wrong form that lands on the canonical URL passes while the
+    // canonical URL redirects on (`/` → `/home`). seo.spec.ts checks the
+    // canonical tag only after following redirects.
+    test("the canonical URL answers without a redirect", async ({
+      request,
+    }) => {
+      const response = await request.get(canonical.href, { maxRedirects: 0 })
+      const location = response.headers()["location"]
+
+      expect(
+        response.ok(),
+        `${withoutCredentials(canonical)} answered ${response.status()}${
+          location ? ` → ${location}` : ""
+        }`
+      ).toBe(true)
+    })
+
     for (const { name, url } of wrongFormsOf(canonical)) {
       test(`${name} redirects permanently to the canonical URL in one hop`, async ({
         request,
@@ -174,12 +189,12 @@ function withoutDefaultLocale(path: string): string {
 
 /**
  * A Strapi `source` as visitors reach it. Editors type it by hand, so the same
- * slips the app tolerates (whitespace, missing leading slash, trailing slash)
- * are normalized here too.
+ * slips the app tolerates (whitespace, missing leading slash, repeated or
+ * trailing slashes; see `normalizePageFullPath`) are normalized here too.
+ * Without collapsing, `//old` would resolve to the host `old`.
  */
 function strapiSourcePath(value: string): string {
-  let path = value.trim()
-  if (!path.startsWith("/")) path = `/${path}`
+  let path = `/${value.trim()}`.replaceAll(/\/+/g, "/")
   while (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1)
 
   return withoutDefaultLocale(path)
@@ -284,8 +299,15 @@ test.describe("Redirect rules", tags("redirects"), () => {
 
   // Redirects outside the CMS: hard-coded in the app, Cloudflare, a CDN, …
   test("redirects listed in helpers/redirects.json", async ({ request }) => {
-    // An entry with an empty `from` is the template's placeholder.
-    const redirects: Redirect[] = redirectsJson.filter(({ from }) => from)
+    // An entry with neither `from` nor `to` is the template's placeholder.
+    const redirects: Redirect[] = redirectsJson.filter(
+      ({ from, to }) => from || to
+    )
+    // A half-filled entry has no target to check; `to` would resolve to `/`.
+    expect(
+      redirects.filter(({ from, to }) => !from.trim() || !to.trim()),
+      "entries in helpers/redirects.json need both `from` and `to`"
+    ).toEqual([])
     test.skip(
       redirects.length === 0,
       "helpers/redirects.json lists no redirects"
