@@ -17,9 +17,11 @@ const config = {
   /**
    * Check that the other host form (`www.` added or removed) redirects to the
    * `BASE_URL` host. Runs on production only, since dev and staging subdomains
-   * rarely have a `www` record.
+   * rarely have a `www` record. Off by default: the starter has no www
+   * redirect, and a platform host (`*.herokuapp.com`, `*.vercel.app`) has no
+   * `www` form. Turn it on once DNS or the CDN redirects the other form.
    */
-  checkWww: true,
+  checkWww: false,
 
   /**
    * The app serves this locale without a URL prefix (next-intl
