@@ -101,6 +101,10 @@ pnpm exec semantic-release --extends @repo/semantic-release-config
 The workflow uses `GITHUB_TOKEN` and has write permissions for contents, issues, and pull requests so semantic-release can create GitHub releases and comment on related issues or PRs.
 :::
 
+- The checkout does not keep the token (`persist-credentials: false`), so dependency install scripts cannot use it. semantic-release passes `GITHUB_TOKEN` to `git push` itself.
+- Runs never overlap (`concurrency: release`). A running release is never cancelled, because it may already have pushed its tag.
+- Which commits produce which version is described in [`@repo/semantic-release-config`](../packages/semantic-release-config.md#rules).
+
 ## Auto PR
 
 `.github/workflows/auto-pr.yml` keeps a production-sync PR open from `dev` to `main`.
