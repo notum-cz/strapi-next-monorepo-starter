@@ -35,6 +35,10 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) for commit mess
 feat(ui): add dark mode toggle
 ```
 
+commitlint (`commitlint.config.js`) allows the [conventional types](https://github.com/conventional-changelog/commitlint/tree/master/%40commitlint/config-conventional#type-enum) plus `security`. The scope is optional; when given, it must be a workspace package name (`ui`, `strapi`, `design-system`, …) or `deps`. Mark a breaking change with `!` after the type or scope (`feat(ui)!: …`) or with a `BREAKING CHANGE:` footer.
+
+The hook checks only local commits, not pull request titles. When a pull request is squash-merged, its title becomes the commit message on the target branch, so give the title the same format.
+
 For the interactive Commitizen prompt, run:
 
 ```bash
@@ -63,4 +67,11 @@ New environment variables:
 
 ## Release Notes
 
-Release automation is driven by [semantic-release](https://semantic-release.gitbook.io/) and the shared [`@repo/semantic-release-config`](./packages/semantic-release-config.md) package.
+Release automation is driven by [semantic-release](https://semantic-release.gitbook.io/) and the shared [`@repo/semantic-release-config`](./packages/semantic-release-config.md) package. Every push to `main` works out the next version from the commits since the last release, tags it, and publishes a GitHub release with the notes. There is no `CHANGELOG.md`, and `version` in `package.json` is not updated.
+
+| Commit                                                                                   | Release |
+| ---------------------------------------------------------------------------------------- | ------- |
+| `!` after the type or scope, or a `BREAKING CHANGE:` footer                              | major   |
+| `feat: …`                                                                                | minor   |
+| `fix: …`, `perf: …`, `security: …`, `chore(deps): …`, `revert: …`, a `git revert` commit | patch   |
+| anything else (`chore: …`, `ci: …`, `docs: …`, `refactor: …`, …)                         | none    |

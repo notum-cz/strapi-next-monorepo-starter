@@ -156,7 +156,7 @@ reviews:
       mode: "off" # TS + ESLint cover this, and a coverage % is noise
     title:
       mode: "warning"
-      requirements: "Conventional Commits, as enforced by commitlint (`@commitlint/config-conventional` + pnpm scopes): `type(scope): subject`. type is one of feat, fix, perf, refactor, docs, test, build, ci, chore, revert, style. The optional scope is a workspace package name (for example `ui`, `strapi`, `design-system`). Imperative, lowercase subject, no trailing period, at most 72 chars. Append `!` for breaking changes. semantic-release turns the squash title into the changelog."
+      requirements: "Conventional Commits, as enforced by commitlint (`@commitlint/config-conventional` + pnpm scopes): `type(scope): subject`. type is one of feat, fix, perf, refactor, docs, test, build, ci, chore, revert, style, security. The optional scope is a workspace package name (for example `ui`, `strapi`, `design-system`) or `deps`. Imperative, lowercase subject, no trailing period, at most 72 chars. Append `!` for breaking changes. semantic-release turns the squash title into the changelog."
     description:
       mode: "warning"
     issue_assessment:
@@ -427,7 +427,7 @@ reviews:
       instructions: |
         Release pipeline. semantic-release runs on every push to `main` and publishes GitHub releases, so a mistake here ships a wrong version or skips a release. Treat every change as high impact.
         - `branches`: changing it changes which branch releases, and can produce prerelease or duplicate tags.
-        - `releaseRules` / commit-analyzer: check the version bump for each commit type. Every `type` used in a rule must be allowed by commitlint (`@commitlint/config-conventional`), or no commit can ever trigger that rule. Flag rules that turn a breaking change into less than a major bump, or that make `chore`/`docs` release unintentionally.
+        - `releaseRules` / commit-analyzer: check the version bump for each commit type. Every `type` and `scope` used in a rule must be allowed by commitlint (`commitlint.config.js`), or no commit can ever trigger that rule. Every type that triggers a release needs a section in the preset's `types`, or its release notes come out empty. Flag rules that turn a breaking change into less than a major bump, or that make `chore`/`docs` release unintentionally.
         - Plugins: order matters (analyzer → notes → publish). Adding `@semantic-release/npm` or `git` changes what gets published or committed back. The workflow's `permissions` and tokens must match.
         - Workflow: needs `fetch-depth: 0`, needs `contents: write` scoped to the release job only, and must not run on `pull_request`.
         - Require a dry-run note in the PR (`pnpm exec semantic-release --dry-run --extends @repo/semantic-release-config`) that shows the expected next version.
