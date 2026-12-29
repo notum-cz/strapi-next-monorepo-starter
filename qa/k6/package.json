@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/k6": "2.3.1",
+    "@types/k6": "2.4.1",
     "typescript": "6.0.3"
   },
   "engines": {

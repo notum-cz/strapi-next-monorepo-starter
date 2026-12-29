@@ -22,7 +22,7 @@ overrides:
   "@types/react-dom": 19.3.0
   # CodeMirror breaks when two copies of state/view load (Strapi admin editors).
   "@codemirror/state": 6.7.6
-  "@codemirror/view": 6.43.15
+  "@codemirror/view": 6.44.5
   # The OpenTelemetry JS SDK 2.x line (pulled in by @sentry/*, @azure/monitor-*
   # and @repo/logging) peers `@opentelemetry/api <1.10.0`, but `^1.9` ranges float
   # to 1.10. Keep one 1.9.x copy until those parents move to SDK 3.x.

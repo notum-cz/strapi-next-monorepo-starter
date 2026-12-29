@@ -27,7 +27,7 @@ FROM base AS prepare
 ARG WORKSPACE
 
 # Install turbo globally to prune below. Keep in sync with `turbo` in the root package.json.
-RUN pnpm add -g turbo@2.11.11
+RUN pnpm add -g turbo@2.11.17
 
 COPY . .
 
@@ -46,7 +46,7 @@ RUN turbo prune ${WORKSPACE} --docker
 FROM base AS builder
 
 # Install turbo globally to use during build below. Keep in sync with `turbo` in the root package.json.
-RUN pnpm add -g turbo@2.11.11
+RUN pnpm add -g turbo@2.11.17
 
 # First install dependencies (as they change less often)
 COPY .gitignore .gitignore
