@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "pino-pretty": "^13.2.0",
     "typescript": "6.0.3"
   },
