@@ -138,8 +138,8 @@ These usually run automatically through pnpm or Git hooks, but can be invoked fr
 ```bash
 pnpm preinstall             # Enforce pnpm as the package manager
 pnpm postinstall            # Run setup:apps after install
-pnpm prepare                # Install Lefthook Git hooks
 pnpm setup:apps             # Copy *.example files to matching local files if absent
+pnpm exec lefthook install  # Reinstall the Git hooks (pnpm install does it on its own)
 ```
 
 ## Commit

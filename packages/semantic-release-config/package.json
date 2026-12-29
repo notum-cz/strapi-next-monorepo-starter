@@ -2,6 +2,7 @@
   "name": "@repo/semantic-release-config",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "exports": {
     ".": "./index.js"
   },
@@ -9,6 +10,9 @@
   "scripts": {
     "lint": "eslint -c ../../eslint.config.mjs './**/*.{js,ts,jsx,tsx,cjs,mjs}'",
     "lint:fix": "pnpm lint --fix"
+  },
+  "dependencies": {
+    "conventional-changelog-conventionalcommits": "9.3.1"
   },
   "engines": {
     "node": "^26.0.0"

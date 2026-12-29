@@ -49,10 +49,10 @@ pnpm install
 
 Node.js 25 and later no longer bundle Corepack. Install pnpm once for each Node.js version you switch to with `nvm`. Without it, `pnpm` is missing or resolves to a copy installed under another Node.js version. Use the version in the root `package.json` `packageManager` field.
 
-`pnpm install` triggers `postinstall` which:
+`pnpm install` also:
 
-- runs `setup:apps` — copies every `*.example` file to its non-`.example` sibling (creates `.env`, `.env.local` from templates)
-- runs `prepare` — installs Lefthook git hooks
+- runs `setup:apps` (root `postinstall`) — copies every `*.example` file to its non-`.example` sibling (creates `.env`, `.env.local` from templates)
+- installs the Lefthook git hooks, through the `lefthook` package's own install script. It skips this in CI. If the hooks are missing, run `pnpm exec lefthook install`.
 
 ## Environment files
 
