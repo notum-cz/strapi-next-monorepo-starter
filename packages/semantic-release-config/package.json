@@ -12,7 +12,7 @@
     "lint:fix": "pnpm lint --fix"
   },
   "dependencies": {
-    "conventional-changelog-conventionalcommits": "9.3.1"
+    "conventional-changelog-conventionalcommits": "10.4.3"
   },
   "engines": {
     "node": "^26.0.0"
