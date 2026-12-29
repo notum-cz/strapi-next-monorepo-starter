@@ -1,0 +1,16 @@
+{
+  // Node-side check. k6 type-checks test-groups.ts again under its own
+  // tsconfig (qa/k6), since it imports the file too.
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext"],
+    "types": ["node"],
+    "strict": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["*.ts", "*.json"]
+}

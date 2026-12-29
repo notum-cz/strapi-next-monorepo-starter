@@ -14,7 +14,7 @@ Each page is one Markdown file with a single fenced ` ```gherkin ` block — see
   - `@smoke` / `@regression` — how central the flow is (critical path vs broader coverage)
   - `@mock` — this scenario needs a stubbed backend to trigger (an error state, a dropped connection)
   - `@manual` / `@automated` — whether a spec covers it yet
-- Once a `@manual` scenario gets automated, flip its tag to `@automated` and add a comment above it pointing at the spec: `# Automated by: qa/tests/playwright/e2e/mock/sign-in.spec.ts`.
+- Once a `@manual` scenario gets automated, flip its tag to `@automated` and add a comment above it pointing at the spec: `# Automated by: qa/playwright/e2e/mock/sign-in.spec.ts`.
 
 There's no Cucumber (or any other Gherkin) runner wired into this repo — these pages are read by humans and agents, nothing executes the `.feature`-style blocks directly.
 

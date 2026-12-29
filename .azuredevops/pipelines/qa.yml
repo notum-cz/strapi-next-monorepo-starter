@@ -3,10 +3,18 @@ pr: none
 name: QA-Tests-$(Date:yyyyMMdd)
 appendCommitMessageToRunName: false
 
-# Uncomment the schedule trigger to run tests automatically on weekdays.
+# Uncomment the schedule trigger to run tests automatically.
 # schedules:
+# Core Web Vitals once a week: Mondays at 03:00 UTC (05:00 CEST). The
+# web_vitals job and the run name match this displayName, so keep them in sync.
+# - cron: "0 3 * * 1"
+#   displayName: Weekly Core Web Vitals
+#   # Run even when nothing was committed since the last run: the site changes
+#   # through Strapi content, not only through code.
+#   always: true
 # Runs at 00:00 UTC on weekdays (02:00 CEST).
 # - cron: "0 0 * * 1-5"
+#   displayName: Weekday QA
 
 parameters:
   - name: run_e2e
@@ -24,13 +32,23 @@ parameters:
     type: boolean
     default: false
 
-  - name: run_lhci_perfo
-    displayName: "LHCI Performance tests"
+  - name: run_web_vitals
+    displayName: "Core Web Vitals (k6)"
     type: boolean
     default: false
 
   - name: run_visual
     displayName: "Visual tests"
+    type: boolean
+    default: false
+
+  - name: run_visual_update
+    displayName: "Update Visual snapshots and open PR into dev (with Visual tests: only if they fail)"
+    type: boolean
+    default: false
+
+  - name: run_mutation
+    displayName: "Mutation tests (StrykerJS over the Vitest suites, ignores base URL and groups)"
     type: boolean
     default: false
 
@@ -40,14 +58,9 @@ parameters:
     default: ""
 
   - name: groups
-    displayName: "Test groups (auto = what helpers/test-groups.ts lists for the target env)"
-    type: stringList
-    default:
-      - auto
-    values:
-      - auto
-      - homepage
-      - auth
+    displayName: "Test groups, comma-separated (see TEST_GROUPS in shared/test-groups.ts). auto = what that file lists for the target env."
+    type: string
+    default: auto
 
 variables:
   - group: qa-pipeline-vars # must define a BASE_URL variable
@@ -56,9 +69,9 @@ variables:
   - name: NPM_CONFIG_IGNORE_SCRIPTS
     value: "true"
   # Non-secret pipeline variables reach every script as env vars, so Playwright
-  # and LHCI read QA_GROUPS directly. "auto" means the env default.
+  # and the k6 scripts read QA_GROUPS directly. "auto" means the env default.
   - name: QA_GROUPS
-    value: ${{ join(',', parameters.groups) }}
+    value: ${{ parameters.groups }}
 
 pool:
   vmImage: "ubuntu-latest"
@@ -69,15 +82,19 @@ jobs:
     steps:
       - bash: |
           set -e
-          if [ "$(Build.Reason)" = "Schedule" ]; then
+          if [ "$CRON_SCHEDULE" = "Weekly Core Web Vitals" ]; then
+            LABEL="SCHEDULED Vitals"
+          elif [ "$(Build.Reason)" = "Schedule" ]; then
             LABEL="SCHEDULED"
           else
             LABELS=()
             [ "${{ parameters.run_e2e }}" = "True" ] && LABELS+=("E2E")
             [ "${{ parameters.run_axe }}" = "True" ] && LABELS+=("AXE")
             [ "${{ parameters.run_seo }}" = "True" ] && LABELS+=("SEO")
-            [ "${{ parameters.run_lhci_perfo }}" = "True" ] && LABELS+=("Perfo")
+            [ "${{ parameters.run_web_vitals }}" = "True" ] && LABELS+=("Vitals")
             [ "${{ parameters.run_visual }}" = "True" ] && LABELS+=("Visual")
+            [ "${{ parameters.run_visual_update }}" = "True" ] && LABELS+=("Visual update")
+            [ "${{ parameters.run_mutation }}" = "True" ] && LABELS+=("Mutation")
             LABEL=$(IFS=', '; echo "${LABELS[*]}")
           fi
           BASE_URL_INPUT="$PARAM_BASE_URL"
@@ -85,10 +102,12 @@ jobs:
             BASE_URL_INPUT="default-baseurl"
           fi
           SAFE_BASE_URL=$(echo "$BASE_URL_INPUT" | sed -E 's#^[a-zA-Z]+://##; s#[/:\\"'"'"'<>|?@*]+#-#g')
-          echo "##vso[build.updatebuildnumber][$LABEL] QA - $SAFE_BASE_URL - $(QA_GROUPS)"
+          echo "##vso[build.updatebuildnumber][$LABEL] QA - $SAFE_BASE_URL - $QA_GROUPS"
         displayName: Compute run name
         env:
           PARAM_BASE_URL: ${{ parameters.base_url }}
+          # Set only on a scheduled run; a manual run leaves the literal macro.
+          CRON_SCHEDULE: $(Build.CronSchedule.DisplayName)
 
   - job: e2e
     displayName: "Playwright E2E tests"
@@ -136,14 +155,14 @@ jobs:
         displayName: "Publish Playwright report"
         condition: failed()
         inputs:
-          pathToPublish: "qa/tests/playwright/playwright-report"
+          pathToPublish: "qa/playwright/playwright-report"
           artifactName: "playwright-report"
           publishLocation: "Container"
 
       - bash: |
           set -e
           mkdir -p "$(Build.ArtifactStagingDirectory)/traces"
-          cd qa/tests/playwright
+          cd qa/playwright
           find test-results -name 'trace.zip' | tar -cf - -T - | tar -xf - -C "$(Build.ArtifactStagingDirectory)/traces"
         displayName: Collect Playwright traces
         condition: failed()
@@ -199,7 +218,7 @@ jobs:
 
       - bash: |
           tar -czf axe-reports-$(Build.BuildId).tgz \
-            -C qa/tests/playwright \
+            -C qa/playwright \
             playwright-report
         displayName: "Pack Axe reports"
         condition: failed()
@@ -256,7 +275,7 @@ jobs:
 
       - bash: |
           tar -czf seo-reports-$(Build.BuildId).tgz \
-            -C qa/tests/playwright \
+            -C qa/playwright \
             playwright-report
         displayName: "Pack SEO reports"
         condition: failed()
@@ -280,17 +299,17 @@ jobs:
       - template: ../templates/steps/setup-pnpm.yaml
 
       - bash: |
-          VERSION="$(node -p "require('./qa/tests/playwright/node_modules/@playwright/test/package.json').version")"
+          VERSION="$(node -p "require('./qa/playwright/node_modules/@playwright/test/package.json').version")"
           echo "##vso[task.setvariable variable=PLAYWRIGHT_VERSION]$VERSION"
         displayName: Resolve Playwright version
 
       - bash: |
           set -e
-          if find qa/tests/playwright/visual/visual.spec.ts-snapshots -type f -name '*.png' 2>/dev/null | grep -q .; then
+          if find qa/playwright/visual/visual.spec.ts-snapshots -type f -name '*.png' 2>/dev/null | grep -q .; then
             echo "Baseline snapshots found."
             echo "##vso[task.setvariable variable=HAS_BASELINES]true"
           else
-            echo "No baseline snapshots found under qa/tests/playwright/visual/visual.spec.ts-snapshots - skipping visual regression run."
+            echo "No baseline snapshots found under qa/playwright/visual/visual.spec.ts-snapshots - skipping visual regression run."
             echo "##vso[task.setvariable variable=HAS_BASELINES]false"
           fi
         displayName: Check for baseline snapshots
@@ -340,7 +359,7 @@ jobs:
 
       - bash: |
           tar -czf visual-reports-$(Build.BuildId).tgz \
-            -C qa/tests/playwright \
+            -C qa/playwright \
             playwright-report
         displayName: "Pack Visual reports"
         condition: failed()
@@ -353,20 +372,64 @@ jobs:
           artifactName: "visual-report"
           publishLocation: "Container"
 
-  - job: lhci_perfo
-    displayName: "LHCI Performance tests"
-    # LHCI never runs on scheduled (cron) builds, regardless of parameter defaults.
-    # This job only publishes the raw .lighthouseci report as a build artifact
-    # for this run — it does NOT commit qa/tests/playwright/perfo/lighthouse-history.md
-    # back to the repo, so the trend file this run produces is discarded with the
-    # ephemeral agent workspace. Trend tracking (the auto-PR that updates that
-    # file) only runs via the GitHub Actions qa.yml workflow's "Open PR with
-    # Lighthouse trend history" step — there's no Azure DevOps equivalent wired up.
-    condition: and(succeeded(), eq(${{ parameters.run_lhci_perfo }}, true), ne(variables['Build.Reason'], 'Schedule'))
-    timeoutInMinutes: 15
+  # Regenerates snapshots that no longer match (usually because the content
+  # changed, not because the UI broke) and opens — or updates — a single rolling
+  # PR into dev. A human reviews the diff before merging.
+  #   - manual with run_visual_update: runs when Visual tests fail, or directly
+  #     when Visual tests were not selected (also creates the first baselines)
+  #   - schedule: runs when Visual tests fail
+  # Assumes the repository is hosted in Azure Repos.
+  # One-time setup (Project Settings → Repositories → this repo → Security →
+  # "<Project> Build Service (<Org>)"), on this repository only:
+  #   - allow Contribute, Create branch and Contribute to pull requests
+  #   - Force push on the PR branch, if the push or branch delete is rejected
+  # Keep a reviewer-required branch policy on dev and main, so the Build Service
+  # can only push its own branch and a human decides about the merge.
+  # Unlike GitHub's concurrency group, nothing here serializes runs: don't start
+  # a second run with run_visual_update while one is still in this job.
+  - job: visual_update
+    displayName: "Update Visual snapshots"
+    dependsOn: visual
+    condition: >-
+      and(
+        not(canceled()),
+        or(
+          and(eq(variables['Build.Reason'], 'Schedule'), eq(dependencies.visual.result, 'Failed')),
+          and(eq(${{ parameters.run_visual_update }}, true), in(dependencies.visual.result, 'Failed', 'Skipped'))
+        )
+      )
+    timeoutInMinutes: 20
+    variables:
+      VISUAL_RESULT: $[ dependencies.visual.result ]
+      PR_BASE_BRANCH: dev
+      SNAPSHOTS_DIR: qa/playwright/visual/visual.spec.ts-snapshots
     steps:
+      # No persistCredentials: the token never lands in .git/config, so the test
+      # container and npm packages can't read it. Only the steps that talk to the
+      # repository get it, as an extra header.
       - checkout: self
         fetchDepth: 1
+
+      - bash: |
+          set -euo pipefail
+          git -c http.extraheader="AUTHORIZATION: bearer $SYSTEM_ACCESSTOKEN" \
+            fetch --depth=1 --no-tags origin "refs/heads/$PR_BASE_BRANCH"
+          git checkout --force -B "$PR_BASE_BRANCH" FETCH_HEAD
+        displayName: Check out dev
+        env:
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+      - bash: |
+          set -euo pipefail
+          # Rolling PR branch named by the repo's convention (<type>/<KEY>-0-<desc>).
+          # The ticket key is read from scripts/validate-branch-name.sh, so a fork
+          # with its own key keeps working. No key found -> no key in the name.
+          KEY=$(grep -oE '/[A-Z][A-Z0-9]*-\[0-9\]' scripts/validate-branch-name.sh 2>/dev/null \
+            | head -1 | sed -E 's#^/##; s#-\[0-9\]$##' || true)
+          BRANCH="feat/${KEY:+$KEY-0-}visual-snapshots-auto-update"
+          echo "PR branch: $BRANCH"
+          echo "##vso[task.setvariable variable=PR_BRANCH]$BRANCH"
+        displayName: Resolve PR branch name
 
       - template: ../templates/steps/setup-pnpm.yaml
 
@@ -383,22 +446,376 @@ jobs:
           FALLBACK_BASE_URL: $(BASE_URL)
 
       - bash: |
-          pnpm tests:lhci:perfo
-        displayName: "Run LHCI Performance tests"
+          VERSION="$(node -p "require('./qa/playwright/node_modules/@playwright/test/package.json').version")"
+          echo "##vso[task.setvariable variable=PLAYWRIGHT_VERSION]$VERSION"
+        displayName: Resolve Playwright version
+
+      - task: Cache@2
+        inputs:
+          key: '"docker-playwright-v$(PLAYWRIGHT_VERSION)-noble"'
+          path: /tmp/docker-playwright-cache
+        displayName: Cache Playwright Docker image
+
+      - bash: |
+          set -e
+          IMAGE="mcr.microsoft.com/playwright:v$(PLAYWRIGHT_VERSION)-noble"
+          CACHE_FILE="/tmp/docker-playwright-cache/playwright.tar"
+          if [ -f "$CACHE_FILE" ]; then
+            echo "Loading Docker image from cache..."
+            docker load -i "$CACHE_FILE"
+          else
+            echo "Pulling Docker image..."
+            docker pull "$IMAGE"
+            mkdir -p /tmp/docker-playwright-cache
+            docker save "$IMAGE" -o "$CACHE_FILE"
+          fi
+        displayName: Load or pull Playwright Docker image
+
+      # QA_GROUPS can select no Visual test (only `auth`, say). The update then
+      # passes with nothing run and nothing changed, which the PR step would take
+      # for "dev matches" and abandon the open PR. Skip the rest instead.
+      - bash: |
+          set -euo pipefail
+          COUNT=$(pnpm -F @repo/tests-playwright exec playwright test visual/visual.spec.ts \
+            --list --pass-with-no-tests --project=visual-chromium \
+            | sed -nE 's/^Total: ([0-9]+) tests?.*/\1/p')
+          if [[ -z "$COUNT" ]]; then
+            echo "Couldn't read the number of selected Visual tests." >&2
+            exit 1
+          fi
+          echo "Selected Visual tests: $COUNT"
+          echo "##vso[task.setvariable variable=VISUAL_TESTS]$COUNT"
+          if [[ "$COUNT" -eq 0 ]]; then
+            SUMMARY_FILE="$AGENT_TEMPDIRECTORY/visual-snapshots-summary.md"
+            printf '%s\n' "### ⏭️ Visual snapshots not updated" \
+              "The selected groups (\`$QA_GROUPS\`) contain no Visual test, so the snapshot PR was left as it is." \
+              > "$SUMMARY_FILE"
+            echo "##vso[task.uploadsummary]$SUMMARY_FILE"
+          fi
+        displayName: Count selected Visual tests
+        env:
+          BASE_URL: $(BASE_URL)
+
+      - script: pnpm tests:playwright:visual:docker:update
+        displayName: Regenerate Visual snapshots
+        condition: and(succeeded(), ne(variables['VISUAL_TESTS'], '0'))
         env:
           BASE_URL: $(BASE_URL)
           CI: "true"
 
+      # The Docker container writes the snapshots as root; give them back to the
+      # agent user so git can commit them and switch branches over them.
+      - bash: sudo chown -R "$(id -u):$(id -g)" qa/playwright
+        displayName: Fix snapshot file ownership
+        condition: and(succeeded(), ne(variables['VISUAL_TESTS'], '0'))
+
+      # Commits to one fixed branch (always dev + one commit) and creates or
+      # updates its PR through the Azure Repos REST API. When dev already
+      # matches, the obsolete PR is abandoned and the branch deleted.
       - bash: |
-          tar -czf lhci-perfo-reports-$(Build.BuildId).tgz \
-            -C qa/tests/playwright/perfo/.lighthouseci .
-        displayName: "Pack LHCI reports"
+          set -euo pipefail
+
+          AUTH_HEADER="AUTHORIZATION: bearer $SYSTEM_ACCESSTOKEN"
+          PROJECT_URL="${SYSTEM_COLLECTIONURI}${SYSTEM_TEAMPROJECTID}"
+          API="$PROJECT_URL/_apis/git/repositories/$BUILD_REPOSITORY_ID"
+          API_VERSION="api-version=7.1"
+          RUN_URL="$PROJECT_URL/_build/results?buildId=$BUILD_BUILDID"
+          TITLE="feat(tests-playwright): update visual snapshots"
+          SUMMARY_FILE="$AGENT_TEMPDIRECTORY/visual-snapshots-summary.md"
+
+          git_auth() { git -c http.extraheader="$AUTH_HEADER" "$@"; }
+
+          api() { # method, url, [JSON body]
+            local args=(--fail-with-body --silent --show-error -X "$1"
+              -H "$AUTH_HEADER" -H "Content-Type: application/json")
+            if [[ $# -ge 3 ]]; then args+=(--data "$3"); fi
+            curl "${args[@]}" "$2"
+          }
+
+          summary() {
+            printf '%s\n' "$@" > "$SUMMARY_FILE"
+            echo "##vso[task.uploadsummary]$SUMMARY_FILE"
+          }
+
+          PR_ID=$(api GET "$API/pullrequests?searchCriteria.sourceRefName=refs/heads/$PR_BRANCH&searchCriteria.targetRefName=refs/heads/$PR_BASE_BRANCH&searchCriteria.status=active&$API_VERSION" \
+            | jq -r '.value[0].pullRequestId // empty')
+
+          git add -- "$SNAPSHOTS_DIR"
+
+          if git diff --cached --quiet; then
+            echo "Snapshots on $PR_BASE_BRANCH match — nothing to update."
+            if [[ -n "$PR_ID" ]]; then
+              api PATCH "$API/pullrequests/$PR_ID?$API_VERSION" '{"status":"abandoned"}' > /dev/null
+              echo "Abandoned obsolete PR !$PR_ID."
+            fi
+            # Exit code 2 = the branch is already gone. Any other failure is a
+            # lookup that didn't work and must not pass as a finished cleanup.
+            status=0
+            git_auth ls-remote --exit-code --heads origin "refs/heads/$PR_BRANCH" > /dev/null || status=$?
+            if [[ "$status" -eq 0 ]]; then
+              git_auth push origin --delete "$PR_BRANCH"
+            elif [[ "$status" -ne 2 ]]; then
+              echo "Couldn't look up $PR_BRANCH (git ls-remote exited $status)." >&2
+              exit 1
+            fi
+            if [[ -n "$PR_ID" ]]; then
+              summary "### ✅ Visual snapshots up to date" "Snapshots on \`$PR_BASE_BRANCH\` match — abandoned obsolete PR !$PR_ID."
+            else
+              summary "### ✅ Visual snapshots up to date" "Snapshots on \`$PR_BASE_BRANCH\` match — no PR needed."
+            fi
+            exit 0
+          fi
+
+          CHANGED_FILES=$(git diff --cached --name-only -- "$SNAPSHOTS_DIR" | sed 's|.*/|- `|; s|$|`|')
+
+          # The fixed branch name follows the convention, but CI commits should
+          # never depend on local Git hooks.
+          LEFTHOOK=0 git -c user.name="Azure Pipelines" -c user.email="azure-pipelines@noreply" \
+            commit --quiet -m "$TITLE"
+
+          # Skip the push when the branch already holds exactly these snapshots.
+          if git_auth fetch --depth=1 --no-tags origin "refs/heads/$PR_BRANCH" 2> /dev/null \
+            && [[ "$(git rev-parse 'FETCH_HEAD^{tree}')" == "$(git rev-parse 'HEAD^{tree}')" ]]; then
+            echo "Branch $PR_BRANCH already holds these snapshots — skipping push."
+          else
+            git_auth push --force origin "HEAD:refs/heads/$PR_BRANCH"
+          fi
+
+          if [[ "$VISUAL_RESULT" == "Failed" ]]; then
+            INTRO="Visual tests failed in [QA run]($RUN_URL). The failing snapshots were regenerated against \`$BASE_URL\`."
+            REVIEW="Check the image diffs in the *Files* tab, or download the \`visual-report\` artifact from the run."
+          else
+            INTRO="Snapshots were regenerated manually in [QA run]($RUN_URL) against \`$BASE_URL\` (Visual tests were not run)."
+            REVIEW="Check the image diffs in the *Files* tab."
+          fi
+
+          BODY=$(cat <<EOF
+          ## TL;DR
+
+          $INTRO
+
+          **Review before merging:** $REVIEW Merge only if the changes are content updates, not broken UI.
+
+          ## Updated snapshots
+
+          $CHANGED_FILES
+          EOF
+          )
+          # Azure DevOps caps PR descriptions at 4000 characters.
+          BODY="${BODY:0:4000}"
+
+          if [[ -z "$PR_ID" ]]; then
+            PAYLOAD=$(jq -n \
+              --arg src "refs/heads/$PR_BRANCH" --arg tgt "refs/heads/$PR_BASE_BRANCH" \
+              --arg title "$TITLE" --arg body "$BODY" \
+              '{sourceRefName: $src, targetRefName: $tgt, title: $title, description: $body, labels: [{name: "auto-generated"}]}')
+            PR_JSON=$(api POST "$API/pullrequests?$API_VERSION" "$PAYLOAD")
+            OPERATION="Created"
+          else
+            PAYLOAD=$(jq -n --arg body "$BODY" '{description: $body}')
+            PR_JSON=$(api PATCH "$API/pullrequests/$PR_ID?$API_VERSION" "$PAYLOAD")
+            OPERATION="Updated"
+          fi
+
+          PR_ID=$(jq -r '.pullRequestId' <<< "$PR_JSON")
+          PR_URL="$(jq -r '.repository.webUrl' <<< "$PR_JSON")/pullrequest/$PR_ID"
+          echo "$OPERATION PR !$PR_ID: $PR_URL"
+          summary "### 📸 Visual snapshots PR" "$OPERATION PR: [!$PR_ID]($PR_URL)"
+        displayName: Create or update PR
+        condition: and(succeeded(), ne(variables['VISUAL_TESTS'], '0'))
+        env:
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+          BASE_URL: $(BASE_URL)
+
+  - job: web_vitals
+    displayName: "Core Web Vitals (k6)"
+    # By hand, or from the weekly schedule above (not the weekday one).
+    condition: |
+      and(succeeded(), or(
+        and(eq(${{ parameters.run_web_vitals }}, true), ne(variables['Build.Reason'], 'Schedule')),
+        eq(variables['Build.CronSchedule.DisplayName'], 'Weekly Core Web Vitals')
+      ))
+    # Above the k6 run's own limit (45 s per visit, perfo/web-vitals.ts) plus
+    # set-up: enough for about 70 visits (7 pages × 2 devices × 5 visits).
+    timeoutInMinutes: 60
+    variables:
+      K6_VERSION: "2.3.0"
+      HISTORY_BRANCH: qa/web-vitals-history
+      HISTORY_FILE: qa/k6/perfo/web-vitals-history.md
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        # Lets the job push the trend row. The build service needs Contribute
+        # and Create branch on this repository.
+        persistCredentials: true
+
+      - template: ../templates/steps/setup-pnpm.yaml
+
+      - script: |
+          set -e
+          RESOLVED_BASE_URL="$PARAM_BASE_URL"
+          if [ -z "$RESOLVED_BASE_URL" ]; then
+            RESOLVED_BASE_URL="$FALLBACK_BASE_URL"
+          fi
+          echo "##vso[task.setvariable variable=BASE_URL]$RESOLVED_BASE_URL"
+        displayName: Resolve BASE_URL
+        env:
+          PARAM_BASE_URL: ${{ parameters.base_url }}
+          FALLBACK_BASE_URL: $(BASE_URL)
+
+      # The hosted ubuntu image ships Google Chrome, which the k6 browser module uses.
+      - bash: |
+          set -e
+          K6_DIR="$(Agent.ToolsDirectory)/k6-$(K6_VERSION)"
+          mkdir -p "$K6_DIR"
+          curl -fsSL "https://github.com/grafana/k6/releases/download/v$(K6_VERSION)/k6-v$(K6_VERSION)-linux-amd64.tar.gz" \
+            | tar -xz --strip-components=1 -C "$K6_DIR" "k6-v$(K6_VERSION)-linux-amd64/k6"
+          "$K6_DIR/k6" version
+          echo "##vso[task.prependpath]$K6_DIR"
+        displayName: "Install k6"
+
+      # The trend lives on its own branch, never in dev. Bring in what's there
+      # so the run appends to it; the first run starts the file. HISTORY_BASE
+      # remembers which commit the run builds on, for the Save step.
+      - bash: |
+          set -e
+          # Exit code 2 = the branch doesn't exist yet. Any other failure must
+          # stop the job: taken for "no history", it would push a history
+          # holding only this run's rows.
+          status=0
+          git ls-remote --exit-code --heads origin "$(HISTORY_BRANCH)" > /dev/null || status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "No $(HISTORY_BRANCH) branch yet, this run starts the history."
+            echo "##vso[task.setvariable variable=HISTORY_BASE]none"
+            exit 0
+          elif [ "$status" -ne 0 ]; then
+            echo "Couldn't read $(HISTORY_BRANCH) (git ls-remote exited $status)." >&2
+            exit 1
+          fi
+          git fetch --depth=1 origin "$(HISTORY_BRANCH)"
+          echo "##vso[task.setvariable variable=HISTORY_BASE]$(git rev-parse FETCH_HEAD)"
+          git show "FETCH_HEAD:$(HISTORY_FILE)" > "$(HISTORY_FILE)" || rm -f "$(HISTORY_FILE)"
+        displayName: "Fetch Core Web Vitals history"
+
+      - bash: |
+          pnpm tests:k6:vitals
+        displayName: "Run Core Web Vitals"
+        env:
+          BASE_URL: $(BASE_URL)
+          CI: "true"
+          # Ubuntu 24.04 agents block the user namespaces Chrome's sandbox
+          # needs, so Chrome aborts at launch without this.
+          K6_BROWSER_ARGS: no-sandbox
+
+      # PublishBuildArtifacts fails on a missing file, and k6 writes no report
+      # when it stops at start-up (bad BASE_URL, no browser).
+      - bash: |
+          if [ -f qa/k6/perfo/report.html ]; then
+            echo "##vso[task.setvariable variable=HAS_VITALS_REPORT]true"
+          else
+            echo "No report.html, nothing to publish."
+          fi
+        displayName: "Check for Core Web Vitals report"
         condition: always()
 
       - task: PublishBuildArtifacts@1
-        displayName: "Publish LHCI report"
-        condition: always()
+        displayName: "Publish Core Web Vitals report"
+        condition: and(always(), eq(variables['HAS_VITALS_REPORT'], 'true'))
         inputs:
-          pathToPublish: "lhci-perfo-reports-$(Build.BuildId).tgz"
-          artifactName: "perfo-report"
+          pathToPublish: "qa/k6/perfo/report.html"
+          artifactName: "web-vitals-report"
+          publishLocation: "Container"
+
+      # A failing run is part of the trend too. Azure doesn't queue runs: if
+      # another run recorded in the meantime, this one stops instead of
+      # overwriting its rows, and can be re-run.
+      - bash: |
+          set -e
+          if [ ! -f "$(HISTORY_FILE)" ]; then
+            echo "The test wrote no history, nothing to record."
+            exit 0
+          fi
+          INVESTIGATIONS="$(dirname "$(HISTORY_FILE)")/investigations"
+          # A separate worktree, so the checkout under test stays as it is.
+          WORKTREE="$(Agent.TempDirectory)/web-vitals-history"
+          git config user.name "Azure Pipelines"
+          git config user.email "azure-pipelines@noreply.local"
+          # The history file holds the rows up to HISTORY_BASE plus this run's.
+          # If another run recorded in the meantime, writing it would drop that
+          # run's rows, so stop instead: a re-run picks them up.
+          if [ "$HISTORY_BASE" = none ]; then
+            # First run: a branch holding nothing but the history and investigations.
+            # If the branch appeared meanwhile, the push below is rejected.
+            git worktree add --orphan -b "$(HISTORY_BRANCH)" "$WORKTREE"
+          else
+            git fetch --depth=1 origin "$(HISTORY_BRANCH)"
+            if [ "$(git rev-parse FETCH_HEAD)" != "$HISTORY_BASE" ]; then
+              echo "$(HISTORY_BRANCH) moved during this run; re-run the job to record on top of it." >&2
+              exit 1
+            fi
+            git worktree add -B "$(HISTORY_BRANCH)" "$WORKTREE" FETCH_HEAD
+          fi
+          mkdir -p "$WORKTREE/$INVESTIGATIONS"
+          cp "$(HISTORY_FILE)" "$WORKTREE/$(HISTORY_FILE)"
+          cp "$INVESTIGATIONS"/*.md "$WORKTREE/$INVESTIGATIONS/" 2>/dev/null || true
+          cd "$WORKTREE"
+          # -f: these files are gitignored on code branches, tracked only here.
+          git add -f "$(HISTORY_FILE)" "$INVESTIGATIONS"
+          # Host and path only: credentials or a token in BASE_URL stay out of Git.
+          TARGET=$(printf '%s' "$BASE_URL" | sed -E 's#^([a-zA-Z][a-zA-Z0-9+.-]*://)([^/?#]*@)?#\1#; s#[?#].*$##')
+          if git diff --cached --quiet; then
+            echo "No new rows to record."
+            exit 0
+          fi
+          git commit -m "chore(qa): record Core Web Vitals for $TARGET" \
+            -m "Run: $(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)"
+          git push origin "$(HISTORY_BRANCH)"
+        displayName: "Save Core Web Vitals history"
+        condition: succeededOrFailed()
+        env:
+          BASE_URL: $(BASE_URL)
+          LEFTHOOK: "0"
+
+  # StrykerJS over the ui and strapi Vitest suites. Runs on the checked-out
+  # source, not against BASE_URL, and only reports (thresholds.break is null).
+  # See apps/docs/docs/QA/mutation-testing.md.
+  - job: mutation
+    displayName: "Mutation tests"
+    condition: and(succeeded(), eq(${{ parameters.run_mutation }}, true))
+    timeoutInMinutes: 60
+    strategy:
+      matrix:
+        ui:
+          APP: ui
+        strapi:
+          APP: strapi
+    steps:
+      - checkout: self
+        fetchDepth: 1
+
+      - template: ../templates/steps/setup-pnpm.yaml
+
+      - bash: |
+          set -e
+          cp apps/strapi/.env.example apps/strapi/.env
+          cp apps/ui/.env.local.example apps/ui/.env.local
+        displayName: Prepare environment variables
+
+      - bash: pnpm test:mutation:$(APP)
+        displayName: "Run StrykerJS"
+
+      - bash: |
+          set -e
+          SUMMARY="$(Agent.TempDirectory)/mutation-summary-$(APP).md"
+          node scripts/mutation-summary.mjs "apps/$(APP)/reports/mutation/mutation.json" "Mutation testing ($(APP))" > "$SUMMARY"
+          echo "##vso[task.uploadsummary]$SUMMARY"
+        displayName: "Write mutation summary"
+        condition: succeededOrFailed()
+
+      - task: PublishBuildArtifacts@1
+        displayName: "Publish mutation report"
+        condition: succeededOrFailed()
+        inputs:
+          pathToPublish: "apps/$(APP)/reports/mutation"
+          artifactName: "mutation-report-$(APP)"
           publishLocation: "Container"

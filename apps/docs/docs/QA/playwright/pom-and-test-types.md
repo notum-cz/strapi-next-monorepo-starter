@@ -9,7 +9,7 @@ sidebar_position: 3
 - Without one, every test repeats the same locators/navigation.
 - A label/text change = fix in every test that copy-pasted it.
 - POM = "how to interact with this page," written once.
-- One file per page: `qa/tests/playwright/helpers/pages/<Page>Page.ts`.
+- One file per page: `qa/playwright/helpers/pages/<Page>Page.ts`.
 - Tests read like a sentence (`registerPage.register(email, password, confirmation)`), not CSS/role soup.
 - Shared by both the smoke **and** mock test of the same page.
 
@@ -69,13 +69,13 @@ export class RegisterPage {
 - Both live in `e2e/`, both use the same POM.
 - The only difference: what answers on the other end of the network.
 
-|                 | **Smoke** (`e2e/smoke/`)   | **Mock** (`e2e/mock/`)                                       |
-| --------------- | -------------------------- | ------------------------------------------------------------ |
-| Backend         | Real (app + Strapi)        | Faked (`page.route()` / `mockJson`)                          |
-| Question        | "Does it work end to end?" | "Does the UI react to this response?"                        |
-| Best for        | Happy path, page loads     | Errors, edge cases, hard-to-reproduce states                 |
-| Risk of overuse | Slow, needs real data      | A too-perfect mock proves nothing about the real integration |
-| Import          | `@playwright/test`         | `test`/`expect` from `helpers/fixtures.ts`                   |
+|                 | **Smoke** (`e2e/smoke/`)                   | **Mock** (`e2e/mock/`)                                       |
+| --------------- | ------------------------------------------ | ------------------------------------------------------------ |
+| Backend         | Real (app + Strapi)                        | Faked (`page.route()` / `mockJson`)                          |
+| Question        | "Does it work end to end?"                 | "Does the UI react to this response?"                        |
+| Best for        | Happy path, page loads                     | Errors, edge cases, hard-to-reproduce states                 |
+| Risk of overuse | Slow, needs real data                      | A too-perfect mock proves nothing about the real integration |
+| Import          | `test`/`expect` from `helpers/fixtures.ts` | `mockTest as test`/`expect` from `helpers/fixtures.ts`       |
 
 ## Which one to pick
 
@@ -131,7 +131,7 @@ The email value doesn't matter — the response is fully faked either way.
 
 ### Where `mockJson` comes from
 
-Defined once in `qa/tests/playwright/helpers/fixtures.ts`:
+Defined once in `qa/playwright/helpers/fixtures.ts`:
 
 ```typescript
 type MockFixtures = {
@@ -142,7 +142,7 @@ type MockFixtures = {
   ) => Promise<void>
 }
 
-export const mockTest = base.extend<MockFixtures>({
+export const mockTest = test.extend<MockFixtures>({
   mockJson: async ({ page }, use) => {
     await use(async (url, body, options = {}) => {
       await page.route(url, (route) =>
@@ -157,7 +157,7 @@ export const mockTest = base.extend<MockFixtures>({
 ```
 
 - `type MockFixtures` — just the shape, for TypeScript only. Nothing runs here.
-- `base.extend<MockFixtures>({...})` — take Playwright's own `test`, add one more tool on top.
+- `test.extend<MockFixtures>({...})` — take the fixtures file's `test` (Playwright's own, plus the [console check](#console-errors)), add one more tool on top.
 - `{ page }` — the tools this fixture needs to build its own tool.
 - `use(...)` — whatever you pass in here is exactly what a test gets when it asks for `mockJson`.
 - What's passed in is a function → that function _is_ `mockJson` inside a test.
@@ -176,6 +176,20 @@ import { expect, mockTest as test } from "../../helpers/fixtures"
 - **Register the mock before the action that triggers it.** Otherwise the request already went out and nothing catches it — the most common reason a mock test "just doesn't work."
 - `**` in the URL is a wildcard — matches regardless of host.
 - No response at all (dropped connection, not an error message) → `page.route(url, (route) => route.abort())` instead of `mockJson`.
+
+## Console errors
+
+Every E2E spec, smoke or mock, imports `test` from `helpers/fixtures.ts` instead of `@playwright/test`. That `test` carries an automatic fixture, `consoleErrors`, which needs no call in the spec:
+
+- While the test runs, it collects uncaught exceptions whose stack includes a script from the tested origin, and `console.error` messages that come from that origin: React and hydration errors, or the app's own `console.error`.
+- After the test, it fails the test with the step "No JavaScript errors from our app" and lists the errors under `Received`.
+- Errors from third-party scripts (analytics, chat widgets, ads) are ignored. They are matched by the script's host, so a third-party script that fails without any of our scripts in its stack counts as third-party.
+- Failed requests, which the browser also logs as console errors (`Failed to load resource: … 404`), are ignored. An API status such as a 404 from a session endpoint while signed out is the app's design, and broken links and images are covered by `crawl/broken-links.spec.ts`.
+- There is no allowlist. A JavaScript error from our app is fixed in the app, not ignored in the test.
+
+In the trace viewer, the check is the `Fixture "consoleErrors"` step under **After Hooks**.
+
+A spec that imports `test` from `@playwright/test` skips the check.
 
 ## Most common mistakes (most frequent first)
 

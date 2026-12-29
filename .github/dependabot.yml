@@ -99,6 +99,15 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-router-dom"
         update-types: ["version-update:semver-major"]
+      # @repo/semantic-release-config imports conventional-changelog-
+      # conventionalcommits 9. Its 10.x needs conventional-changelog-writer 9,
+      # which semantic-release 25 does not ship, so the release would fail.
+      # semantic-release 26 ships it but needs Node 26.13+. Move both by hand
+      # and check the result with a `semantic-release --dry-run`.
+      - dependency-name: "conventional-changelog-conventionalcommits"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "semantic-release"
+        update-types: ["version-update:semver-major"]
       # Node types must match the Node runtime major (engines: ^26).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
