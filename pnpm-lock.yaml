@@ -323,7 +323,7 @@ importers:
     dependencies:
       '@_sh/strapi-plugin-ckeditor':
         specifier: 8.0.0
-        version: 8.0.0(@strapi/design-system@2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(005022e77f0b561dc848ae0e23924bd3))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@5.5.0)
+        version: 8.0.0(@strapi/design-system@2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@5.5.0)
       '@codemirror/autocomplete':
         specifier: 6.20.4
         version: 6.20.4
@@ -350,10 +350,10 @@ importers:
         version: 6.44.5
       '@notum-cz/strapi-plugin-smart-populate':
         specifier: 1.0.2
-        version: 1.0.2(@strapi/design-system@2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(005022e77f0b561dc848ae0e23924bd3))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
+        version: 1.0.2(@strapi/design-system@2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       '@notum-cz/strapi-plugin-tiptap-editor':
         specifier: 1.3.0
-        version: 1.3.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/theme-one-dark@6.1.3)(@codemirror/view@6.44.5)(@strapi/sdk-plugin@6.1.1(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.0)(supports-color@5.5.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(@strapi/strapi@5.68.0(005022e77f0b561dc848ae0e23924bd3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@6.0.3)
+        version: 1.3.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/theme-one-dark@6.1.3)(@codemirror/view@6.44.5)(@strapi/sdk-plugin@6.1.1(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.0)(supports-color@5.5.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(@strapi/strapi@5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@6.0.3)
       '@repo/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
@@ -377,10 +377,10 @@ importers:
         version: 5.68.0
       '@strapi/plugin-sentry':
         specifier: 5.68.0
-        version: 5.68.0(57e5dfad6067a17ad54505ed4d786286)
+        version: 5.68.0(5a38fe256d786d5f92eb5e6b541de012)
       '@strapi/plugin-users-permissions':
         specifier: 5.68.0
-        version: 5.68.0(dad4482fb2da1a8b7c3d56d30037bf39)
+        version: 5.68.0(0c56e680476b8348da9733797632e414)
       '@strapi/provider-email-mailgun':
         specifier: 5.68.0
         version: 5.68.0(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)(ts-toolbelt@9.6.0)
@@ -392,7 +392,7 @@ importers:
         version: 5.68.0
       '@strapi/strapi':
         specifier: 5.68.0
-        version: 5.68.0(005022e77f0b561dc848ae0e23924bd3)
+        version: 5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9)
       '@strapi/utils':
         specifier: 5.68.0
         version: 5.68.0(ts-toolbelt@9.6.0)
@@ -428,7 +428,7 @@ importers:
         version: 6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       strapi-plugin-config-sync:
         specifier: 3.3.0
-        version: 3.3.0(e3a65e810a7819ce496f5bdeefe437b8)
+        version: 3.3.0(0525e89adadeb3e82f57a6aead37d348)
       strapi-provider-upload-azure-storage:
         specifier: 3.5.0
         version: 3.5.0(supports-color@5.5.0)
@@ -444,7 +444,7 @@ importers:
         version: 10.2.0(@types/node@26.6.12)
       '@stryker-mutator/vitest-runner':
         specifier: 10.2.0
-        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -459,10 +459,10 @@ importers:
         version: 6.0.3
       vite:
         specifier: 6.4.6
-        version: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+        version: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   apps/ui:
     dependencies:
@@ -525,7 +525,7 @@ importers:
         version: link:../../packages/shared-data
       '@sentry/nextjs':
         specifier: 11.29.0
-        version: 11.29.0(next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@6.30.6(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+        version: 11.29.0(next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@6.30.6(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       '@t3-oss/env-nextjs':
         specifier: 0.13.11
         version: 0.13.11(typescript@6.0.3)(zod@4.6.7)
@@ -585,7 +585,7 @@ importers:
         version: 1.0.0
       better-auth:
         specifier: 1.7.32
-        version: 1.7.32(@opentelemetry/api@1.9.1)(@types/react@19.3.0)(next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 1.7.32(@opentelemetry/api@1.9.1)(@types/react@19.3.0)(next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -685,7 +685,7 @@ importers:
         version: 10.2.0(@types/node@26.6.12)
       '@stryker-mutator/vitest-runner':
         specifier: 10.2.0
-        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))
       '@tailwindcss/postcss':
         specifier: 4.3.5
         version: 4.3.5
@@ -718,10 +718,10 @@ importers:
         version: 6.0.3
       vite:
         specifier: 8.4.6
-        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/design-system:
     dependencies:
@@ -764,7 +764,7 @@ importers:
         version: 6.1.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       '@vitest/eslint-plugin':
         specifier: 1.6.29
-        version: 1.6.29(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 1.6.29(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))
       eslint-config-prettier:
         specifier: 10.2.0
         version: 10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -858,10 +858,10 @@ importers:
     devDependencies:
       '@notum-cz/strapi-plugin-smart-populate':
         specifier: 1.0.2
-        version: 1.0.2(@strapi/design-system@2.7.0(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(17f066604fc5021412b3a151c4d87703))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
+        version: 1.0.2(@strapi/design-system@2.7.0(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(5862943e87bdcca032fa8a37199dbdf6))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       '@strapi/strapi':
         specifier: 5.68.0
-        version: 5.68.0(17f066604fc5021412b3a151c4d87703)
+        version: 5.68.0(5862943e87bdcca032fa8a37199dbdf6)
 
   packages/typescript-config: {}
 
@@ -18555,8 +18555,8 @@ packages:
       uglify-js:
         optional: true
 
-  terser@5.51.2:
-    resolution: {integrity: sha512-bWnjSNscmuI+GJze6ZupnHP8G/cTcsJF+bXCeQknk2SHQsgbNJnLrqiH9jZ2W4STPVXH2mDKKRX3iwPhc9Cn/Q==}
+  terser@5.51.4:
+    resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -19644,12 +19644,12 @@ snapshots:
       section-matter: 1.0.0
       strip-bom-string: 1.0.0
 
-  '@_sh/strapi-plugin-ckeditor@8.0.0(@strapi/design-system@2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(005022e77f0b561dc848ae0e23924bd3))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@5.5.0)':
+  '@_sh/strapi-plugin-ckeditor@8.0.0(@strapi/design-system@2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@5.5.0)':
     dependencies:
       '@ckeditor/ckeditor5-react': 11.2.0(ckeditor5@48.5.3(supports-color@5.5.0))(react@18.3.1)
       '@strapi/design-system': 2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       '@strapi/icons': 2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
-      '@strapi/strapi': 5.68.0(005022e77f0b561dc848ae0e23924bd3)
+      '@strapi/strapi': 5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9)
       ckeditor5: 48.5.3(supports-color@5.5.0)
       dompurify: 3.5.0
       lodash: 4.18.1
@@ -25729,30 +25729,30 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
-  '@notum-cz/strapi-plugin-smart-populate@1.0.2(@strapi/design-system@2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(005022e77f0b561dc848ae0e23924bd3))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))':
+  '@notum-cz/strapi-plugin-smart-populate@1.0.2(@strapi/design-system@2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))':
     dependencies:
       '@strapi/design-system': 2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
-      '@strapi/strapi': 5.68.0(005022e77f0b561dc848ae0e23924bd3)
+      '@strapi/strapi': 5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       react-router-dom: 6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       styled-components: 6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
 
-  '@notum-cz/strapi-plugin-smart-populate@1.0.2(@strapi/design-system@2.7.0(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(17f066604fc5021412b3a151c4d87703))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))':
+  '@notum-cz/strapi-plugin-smart-populate@1.0.2(@strapi/design-system@2.7.0(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@strapi/strapi@5.68.0(5862943e87bdcca032fa8a37199dbdf6))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))':
     dependencies:
       '@strapi/design-system': 2.7.0(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
-      '@strapi/strapi': 5.68.0(17f066604fc5021412b3a151c4d87703)
+      '@strapi/strapi': 5.68.0(5862943e87bdcca032fa8a37199dbdf6)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       react-router-dom: 6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       styled-components: 6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
 
-  '@notum-cz/strapi-plugin-tiptap-editor@1.3.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/theme-one-dark@6.1.3)(@codemirror/view@6.44.5)(@strapi/sdk-plugin@6.1.1(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.0)(supports-color@5.5.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(@strapi/strapi@5.68.0(005022e77f0b561dc848ae0e23924bd3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@6.0.3)':
+  '@notum-cz/strapi-plugin-tiptap-editor@1.3.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/theme-one-dark@6.1.3)(@codemirror/view@6.44.5)(@strapi/sdk-plugin@6.1.1(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.0)(supports-color@5.5.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(@strapi/strapi@5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@6.0.3)':
     dependencies:
       '@strapi/design-system': 2.2.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/theme-one-dark@6.1.3)(@codemirror/view@6.44.5)(@strapi/icons@2.2.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       '@strapi/icons': 2.2.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
-      '@strapi/sdk-plugin': 6.1.1(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.0)(supports-color@5.5.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
-      '@strapi/strapi': 5.68.0(005022e77f0b561dc848ae0e23924bd3)
+      '@strapi/sdk-plugin': 6.1.1(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.0)(supports-color@5.5.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      '@strapi/strapi': 5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       react-intl: 8.1.3(@types/react@19.3.0)(react@18.3.1)(typescript@6.0.3)
@@ -29272,7 +29272,7 @@ snapshots:
       rollup: 4.68.0
       webpack: 5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
 
-  '@sentry/cloudflare@11.29.0(rollup@4.68.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))':
+  '@sentry/cloudflare@11.29.0(rollup@4.68.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@sentry/bundler-plugins': 11.29.0(rollup@4.68.0)(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
@@ -29282,7 +29282,7 @@ snapshots:
       '@sentry/server-utils': 11.29.0
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - rollup
       - webpack
@@ -29309,13 +29309,13 @@ snapshots:
       '@sentry/utils': 7.112.2
       localforage: 1.10.0
 
-  '@sentry/nextjs@11.29.0(next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@6.30.6(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))':
+  '@sentry/nextjs@11.29.0(next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@6.30.6(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@rollup/plugin-commonjs': 28.0.1(rollup@4.68.0)
       '@sentry/browser-utils': 11.29.0
       '@sentry/bundler-plugins': 11.29.0(rollup@4.68.0)(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      '@sentry/cloudflare': 11.29.0(rollup@4.68.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      '@sentry/cloudflare': 11.29.0(rollup@4.68.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       '@sentry/conventions': 0.38.0
       '@sentry/core': 11.29.0
       '@sentry/node': 11.29.0(rollup@4.68.0)(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
@@ -31192,12 +31192,12 @@ snapshots:
     transitivePeerDependencies:
       - ts-toolbelt
 
-  '@strapi/plugin-sentry@5.68.0(57e5dfad6067a17ad54505ed4d786286)':
+  '@strapi/plugin-sentry@5.68.0(5a38fe256d786d5f92eb5e6b541de012)':
     dependencies:
       '@sentry/node': 7.112.2
       '@strapi/design-system': 2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       '@strapi/icons': 2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
-      '@strapi/strapi': 5.68.0(005022e77f0b561dc848ae0e23924bd3)
+      '@strapi/strapi': 5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       react-router-dom: 6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -31216,11 +31216,11 @@ snapshots:
       - '@types/react-dom'
       - date-fns
 
-  '@strapi/plugin-users-permissions@5.68.0(dad4482fb2da1a8b7c3d56d30037bf39)':
+  '@strapi/plugin-users-permissions@5.68.0(0c56e680476b8348da9733797632e414)':
     dependencies:
       '@strapi/design-system': 2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       '@strapi/icons': 2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
-      '@strapi/strapi': 5.68.0(005022e77f0b561dc848ae0e23924bd3)
+      '@strapi/strapi': 5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9)
       '@strapi/utils': 5.68.0(ts-toolbelt@9.6.0)
       bcryptjs: 2.4.3
       formik: 2.4.9(@types/react@19.3.0)(react@18.3.1)
@@ -31381,10 +31381,10 @@ snapshots:
       - ts-toolbelt
       - typescript
 
-  '@strapi/sdk-plugin@6.1.1(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.0)(supports-color@5.5.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)':
+  '@strapi/sdk-plugin@6.1.1(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.0)(supports-color@5.5.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)':
     dependencies:
       '@types/prompts': 2.4.9
-      '@vitejs/plugin-react': 4.7.0(supports-color@5.5.0)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitejs/plugin-react': 4.7.0(supports-color@5.5.0)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       boxen: 8.0.1
       chalk: 5.6.2
       commander: 14.0.3
@@ -31399,8 +31399,8 @@ snapshots:
       prettier: 3.8.3
       prompts: 2.4.2
       typescript: 5.9.3
-      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
-      vite-plugin-dts: 4.5.4(@types/node@26.6.12)(rollup@4.68.0)(supports-color@5.5.0)(typescript@5.9.3)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      vite-plugin-dts: 4.5.4(@types/node@26.6.12)(rollup@4.68.0)(supports-color@5.5.0)(typescript@5.9.3)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       yup: 1.7.1
     transitivePeerDependencies:
       - '@types/node'
@@ -31417,31 +31417,31 @@ snapshots:
       - tsx
       - yaml
 
-  '@strapi/strapi@5.68.0(005022e77f0b561dc848ae0e23924bd3)':
+  '@strapi/strapi@5.68.0(5862943e87bdcca032fa8a37199dbdf6)':
     dependencies:
-      '@pmmmwh/react-refresh-webpack-plugin': 0.5.17(react-refresh@0.14.0)(type-fest@4.41.0)(webpack-dev-server@5.2.7(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)))(webpack-hot-middleware@2.26.1)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      '@strapi/admin': 5.68.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(debug@4.4.3(supports-color@5.5.0))(pg@8.23.1)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@5.5.0)(ts-toolbelt@9.6.0)
-      '@strapi/cloud-cli': 5.68.0(@types/node@26.6.12)(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)(ts-toolbelt@9.6.0)
-      '@strapi/content-manager': 5.68.0(37e7d2f837214f63ac4e8f46dabf6890)
-      '@strapi/content-releases': 5.68.0(957519013c68090f8841faf1d83d64ec)
-      '@strapi/content-type-builder': 5.68.0(820a9257e37a213477baa857d9beac78)
-      '@strapi/core': 5.68.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(pg@8.23.1)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@5.5.0)(ts-toolbelt@9.6.0)
-      '@strapi/data-transfer': 5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0)
-      '@strapi/database': 5.68.0(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0)
-      '@strapi/email': 5.68.0(28aa0c7d950c5ec8ccd170bb0aa3ac6f)
-      '@strapi/generators': 5.68.0(@types/node@26.6.12)(supports-color@5.5.0)(ts-toolbelt@9.6.0)
-      '@strapi/i18n': 5.68.0(100d8b813ff01fb6a48d268878af0d8e)
+      '@pmmmwh/react-refresh-webpack-plugin': 0.5.17(react-refresh@0.14.0)(type-fest@4.41.0)(webpack-dev-server@5.2.7(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)))(webpack-hot-middleware@2.26.1)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      '@strapi/admin': 5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)
+      '@strapi/cloud-cli': 5.68.0(@types/node@26.6.12)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ts-toolbelt@9.6.0)
+      '@strapi/content-manager': 5.68.0(@date-fns/tz@1.5.0)(@strapi/admin@5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)(typescript@5.9.3)
+      '@strapi/content-releases': 5.68.0(277e56f4cf4a27414ba06c46788f6be4)
+      '@strapi/content-type-builder': 5.68.0(@babel/preset-env@7.29.7(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2))(@date-fns/tz@1.5.0)(@strapi/admin@5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/node@26.6.12)(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)(typescript@5.9.3)
+      '@strapi/core': 5.68.0(@babel/preset-env@7.29.7(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2))(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)
+      '@strapi/data-transfer': 5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0)
+      '@strapi/database': 5.68.0(supports-color@10.2.2)(ts-toolbelt@9.6.0)
+      '@strapi/email': 5.68.0(@date-fns/tz@1.5.0)(@strapi/admin@5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/koa@2.15.2)(@types/react@19.3.0)(date-fns@4.4.0)(koa@2.16.4(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)(typescript@5.9.3)
+      '@strapi/generators': 5.68.0(@babel/preset-env@7.29.7(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0)
+      '@strapi/i18n': 5.68.0(ec8374f6bef6a17c8bea8ea7be0cdbe2)
       '@strapi/logger': 5.68.0
-      '@strapi/openapi': 5.68.0(supports-color@5.5.0)(ts-toolbelt@9.6.0)
+      '@strapi/openapi': 5.68.0(supports-color@10.2.2)(ts-toolbelt@9.6.0)
       '@strapi/permissions': 5.68.0(ts-toolbelt@9.6.0)
-      '@strapi/review-workflows': 5.68.0(99398a7fc55a6d884c20836002ca9aee)
-      '@strapi/types': 5.68.0(@types/koa@2.15.2)(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0)
+      '@strapi/review-workflows': 5.68.0(a033cecf5a8dd9c4f60ccb1c36ab4af9)
+      '@strapi/types': 5.68.0(@types/koa@2.15.2)(supports-color@10.2.2)(ts-toolbelt@9.6.0)
       '@strapi/typescript-utils': 5.68.0
-      '@strapi/upload': 5.68.0(d1c2815c061e158b0c664d27cd338456)
+      '@strapi/upload': 5.68.0(@date-fns/tz@1.5.0)(@strapi/admin@5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/node@26.6.12)(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)(typescript@5.9.3)
       '@strapi/utils': 5.68.0(ts-toolbelt@9.6.0)
       '@tailwindcss/postcss': 4.3.3
-      '@tailwindcss/vite': 4.3.3(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
-      '@vitejs/plugin-react-swc': 3.11.0(@swc/helpers@0.5.24)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@tailwindcss/vite': 4.3.3(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitejs/plugin-react-swc': 3.11.0(@swc/helpers@0.5.24)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       boxen: 5.1.2
       browserslist: 4.29.5
       browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
@@ -31451,24 +31451,24 @@ snapshots:
       cli-progress: 3.12.0
       cli-table3: 0.6.5
       commander: 8.3.0
-      css-loader: 6.11.0(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      css-loader: 6.11.0(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       dotenv: 16.6.1
       esbuild: 0.28.1
-      esbuild-loader: 4.5.0(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      esbuild-register: 3.6.0(esbuild@0.28.1)(supports-color@5.5.0)
+      esbuild-loader: 4.5.0(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      esbuild-register: 3.6.0(esbuild@0.28.1)(supports-color@10.2.2)
       execa: 5.1.1
-      fork-ts-checker-webpack-plugin: 8.0.0(typescript@5.9.3)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      fork-ts-checker-webpack-plugin: 8.0.0(typescript@5.9.3)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       fs-extra: 11.3.4
-      html-webpack-plugin: 5.6.7(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      html-webpack-plugin: 5.6.7(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       inquirer: 9.3.8(@types/node@26.6.12)
       lodash: 4.18.1
-      mini-css-extract-plugin: 2.10.2(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      mini-css-extract-plugin: 2.10.2(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       ora: 5.4.1
       outdent: 0.8.0
       path-browserify: 1.0.1
       pkg-up: 3.1.0
       postcss: 8.5.32
-      postcss-loader: 8.2.1(postcss@8.5.32)(typescript@5.9.3)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      postcss-loader: 8.2.1(postcss@8.5.32)(typescript@5.9.3)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       prettier: 3.9.10
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
@@ -31478,15 +31478,15 @@ snapshots:
       resolve-from: 5.0.0
       resolve.exports: 2.0.2
       semver: 7.8.6
-      style-loader: 3.3.4(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      style-loader: 3.3.4(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       styled-components: 6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       tailwindcss: 4.3.3
       typescript: 5.9.3
       util: 0.12.5
-      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
-      webpack: 5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      webpack: 5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
       webpack-bundle-analyzer: 5.3.0
-      webpack-dev-middleware: 7.4.6(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      webpack-dev-middleware: 7.4.6(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       webpack-hot-middleware: 2.26.1
       yup: 0.32.9
     transitivePeerDependencies:
@@ -31557,31 +31557,31 @@ snapshots:
       - webpack-plugin-serve
       - yaml
 
-  '@strapi/strapi@5.68.0(17f066604fc5021412b3a151c4d87703)':
+  '@strapi/strapi@5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9)':
     dependencies:
-      '@pmmmwh/react-refresh-webpack-plugin': 0.5.17(react-refresh@0.14.0)(type-fest@4.41.0)(webpack-dev-server@5.2.7(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)))(webpack-hot-middleware@2.26.1)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      '@strapi/admin': 5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)
-      '@strapi/cloud-cli': 5.68.0(@types/node@26.6.12)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ts-toolbelt@9.6.0)
-      '@strapi/content-manager': 5.68.0(@date-fns/tz@1.5.0)(@strapi/admin@5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)(typescript@5.9.3)
-      '@strapi/content-releases': 5.68.0(277e56f4cf4a27414ba06c46788f6be4)
-      '@strapi/content-type-builder': 5.68.0(@babel/preset-env@7.29.7(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2))(@date-fns/tz@1.5.0)(@strapi/admin@5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/node@26.6.12)(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)(typescript@5.9.3)
-      '@strapi/core': 5.68.0(@babel/preset-env@7.29.7(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2))(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)
-      '@strapi/data-transfer': 5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0)
-      '@strapi/database': 5.68.0(supports-color@10.2.2)(ts-toolbelt@9.6.0)
-      '@strapi/email': 5.68.0(@date-fns/tz@1.5.0)(@strapi/admin@5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/koa@2.15.2)(@types/react@19.3.0)(date-fns@4.4.0)(koa@2.16.4(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)(typescript@5.9.3)
-      '@strapi/generators': 5.68.0(@babel/preset-env@7.29.7(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0)
-      '@strapi/i18n': 5.68.0(ec8374f6bef6a17c8bea8ea7be0cdbe2)
+      '@pmmmwh/react-refresh-webpack-plugin': 0.5.17(react-refresh@0.14.0)(type-fest@4.41.0)(webpack-dev-server@5.2.7(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)))(webpack-hot-middleware@2.26.1)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      '@strapi/admin': 5.68.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(debug@4.4.3(supports-color@5.5.0))(pg@8.23.1)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@5.5.0)(ts-toolbelt@9.6.0)
+      '@strapi/cloud-cli': 5.68.0(@types/node@26.6.12)(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)(ts-toolbelt@9.6.0)
+      '@strapi/content-manager': 5.68.0(37e7d2f837214f63ac4e8f46dabf6890)
+      '@strapi/content-releases': 5.68.0(957519013c68090f8841faf1d83d64ec)
+      '@strapi/content-type-builder': 5.68.0(820a9257e37a213477baa857d9beac78)
+      '@strapi/core': 5.68.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(pg@8.23.1)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@5.5.0)(ts-toolbelt@9.6.0)
+      '@strapi/data-transfer': 5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0)
+      '@strapi/database': 5.68.0(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0)
+      '@strapi/email': 5.68.0(28aa0c7d950c5ec8ccd170bb0aa3ac6f)
+      '@strapi/generators': 5.68.0(@types/node@26.6.12)(supports-color@5.5.0)(ts-toolbelt@9.6.0)
+      '@strapi/i18n': 5.68.0(100d8b813ff01fb6a48d268878af0d8e)
       '@strapi/logger': 5.68.0
-      '@strapi/openapi': 5.68.0(supports-color@10.2.2)(ts-toolbelt@9.6.0)
+      '@strapi/openapi': 5.68.0(supports-color@5.5.0)(ts-toolbelt@9.6.0)
       '@strapi/permissions': 5.68.0(ts-toolbelt@9.6.0)
-      '@strapi/review-workflows': 5.68.0(a033cecf5a8dd9c4f60ccb1c36ab4af9)
-      '@strapi/types': 5.68.0(@types/koa@2.15.2)(supports-color@10.2.2)(ts-toolbelt@9.6.0)
+      '@strapi/review-workflows': 5.68.0(99398a7fc55a6d884c20836002ca9aee)
+      '@strapi/types': 5.68.0(@types/koa@2.15.2)(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0)
       '@strapi/typescript-utils': 5.68.0
-      '@strapi/upload': 5.68.0(@date-fns/tz@1.5.0)(@strapi/admin@5.68.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react@19.3.0)(debug@4.4.3(supports-color@10.2.2))(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/node@26.6.12)(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(ts-toolbelt@9.6.0)(typescript@5.9.3)
+      '@strapi/upload': 5.68.0(d1c2815c061e158b0c664d27cd338456)
       '@strapi/utils': 5.68.0(ts-toolbelt@9.6.0)
       '@tailwindcss/postcss': 4.3.3
-      '@tailwindcss/vite': 4.3.3(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
-      '@vitejs/plugin-react-swc': 3.11.0(@swc/helpers@0.5.24)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@tailwindcss/vite': 4.3.3(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitejs/plugin-react-swc': 3.11.0(@swc/helpers@0.5.24)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       boxen: 5.1.2
       browserslist: 4.29.5
       browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
@@ -31591,24 +31591,24 @@ snapshots:
       cli-progress: 3.12.0
       cli-table3: 0.6.5
       commander: 8.3.0
-      css-loader: 6.11.0(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      css-loader: 6.11.0(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       dotenv: 16.6.1
       esbuild: 0.28.1
-      esbuild-loader: 4.5.0(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      esbuild-register: 3.6.0(esbuild@0.28.1)(supports-color@10.2.2)
+      esbuild-loader: 4.5.0(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      esbuild-register: 3.6.0(esbuild@0.28.1)(supports-color@5.5.0)
       execa: 5.1.1
-      fork-ts-checker-webpack-plugin: 8.0.0(typescript@5.9.3)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      fork-ts-checker-webpack-plugin: 8.0.0(typescript@5.9.3)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       fs-extra: 11.3.4
-      html-webpack-plugin: 5.6.7(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      html-webpack-plugin: 5.6.7(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       inquirer: 9.3.8(@types/node@26.6.12)
       lodash: 4.18.1
-      mini-css-extract-plugin: 2.10.2(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      mini-css-extract-plugin: 2.10.2(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       ora: 5.4.1
       outdent: 0.8.0
       path-browserify: 1.0.1
       pkg-up: 3.1.0
       postcss: 8.5.32
-      postcss-loader: 8.2.1(postcss@8.5.32)(typescript@5.9.3)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      postcss-loader: 8.2.1(postcss@8.5.32)(typescript@5.9.3)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       prettier: 3.9.10
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
@@ -31618,15 +31618,15 @@ snapshots:
       resolve-from: 5.0.0
       resolve.exports: 2.0.2
       semver: 7.8.6
-      style-loader: 3.3.4(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      style-loader: 3.3.4(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       styled-components: 6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       tailwindcss: 4.3.3
       typescript: 5.9.3
       util: 0.12.5
-      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
-      webpack: 5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      webpack: 5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
       webpack-bundle-analyzer: 5.3.0
-      webpack-dev-middleware: 7.4.6(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
+      webpack-dev-middleware: 7.4.6(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
       webpack-hot-middleware: 2.26.1
       yup: 0.32.9
     transitivePeerDependencies:
@@ -32037,23 +32037,23 @@ snapshots:
 
   '@stryker-mutator/util@10.2.0': {}
 
-  '@stryker-mutator/vitest-runner@10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))':
+  '@stryker-mutator/vitest-runner@10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))':
     dependencies:
       '@stryker-mutator/api': 10.2.0
       '@stryker-mutator/core': 10.2.0(@types/node@26.6.12)
       '@stryker-mutator/util': 10.2.0
       semver: 7.8.6
       tslib: 2.8.1
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
-  '@stryker-mutator/vitest-runner@10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))':
+  '@stryker-mutator/vitest-runner@10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))':
     dependencies:
       '@stryker-mutator/api': 10.2.0
       '@stryker-mutator/core': 10.2.0(@types/node@26.6.12)
       '@stryker-mutator/util': 10.2.0
       semver: 7.8.6
       tslib: 2.8.1
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   '@stylistic/eslint-plugin@6.1.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))':
     dependencies:
@@ -32384,12 +32384,12 @@ snapshots:
       postcss: 8.5.35
       tailwindcss: 4.3.5
 
-  '@tailwindcss/vite@4.3.3(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@tailwindcss/vite@4.3.3(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.3.3
       '@tailwindcss/oxide': 4.3.3
       tailwindcss: 4.3.3
-      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
 
   '@tanstack/query-core@5.108.9': {}
 
@@ -33485,15 +33485,15 @@ snapshots:
 
   '@vercel/stega@0.1.2': {}
 
-  '@vitejs/plugin-react-swc@3.11.0(@swc/helpers@0.5.24)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitejs/plugin-react-swc@3.11.0(@swc/helpers@0.5.24)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.0.0-beta.27
       '@swc/core': 1.16.22(@swc/helpers@0.5.24)
-      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@swc/helpers'
 
-  '@vitejs/plugin-react@4.7.0(supports-color@5.5.0)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitejs/plugin-react@4.7.0(supports-color@5.5.0)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.13(supports-color@5.5.0)
       '@babel/plugin-transform-react-jsx-self': 7.29.7(@babel/core@7.29.13(supports-color@5.5.0))
@@ -33501,11 +33501,11 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-beta.27
       '@types/babel__core': 7.20.5
       react-refresh: 0.17.0
-      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/eslint-plugin@1.6.29(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))':
+  '@vitest/eslint-plugin@1.6.29(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))':
     dependencies:
       '@typescript-eslint/scope-manager': 8.72.2
       '@typescript-eslint/utils': 8.72.2(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
@@ -33513,27 +33513,27 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/eslint-plugin': 8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       typescript: 6.0.3
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/mocker@5.1.2(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
 
-  '@vitest/mocker@5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -34108,7 +34108,7 @@ snapshots:
 
   before-after-hook@4.0.0: {}
 
-  better-auth@1.7.32(@opentelemetry/api@1.9.1)(@types/react@19.3.0)(next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))):
+  better-auth@1.7.32(@opentelemetry/api@1.9.1)(@types/react@19.3.0)(next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))):
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.16)(kysely@0.29.8)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.16)(kysely@0.29.8)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
@@ -34133,7 +34133,7 @@ snapshots:
       pg: 8.23.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
@@ -37511,7 +37511,7 @@ snapshots:
       he: 1.2.0
       param-case: 3.0.4
       relateurl: 0.2.7
-      terser: 5.51.2
+      terser: 5.51.4
 
   html-minifier-terser@7.2.0:
     dependencies:
@@ -37521,7 +37521,7 @@ snapshots:
       entities: 4.5.0
       param-case: 3.0.4
       relateurl: 0.2.7
-      terser: 5.51.2
+      terser: 5.51.4
 
   html-tags@3.3.1: {}
 
@@ -39884,7 +39884,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.3(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
     optionalDependencies:
       '@swc/core': 1.16.22(@swc/helpers@0.5.24)
@@ -39903,7 +39903,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.3(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
     optionalDependencies:
       '@swc/core': 1.16.22(@swc/helpers@0.5.24)
@@ -39922,7 +39922,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.3(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
     optionalDependencies:
       '@swc/core': 1.16.22(@swc/helpers@0.5.24)
@@ -39941,7 +39941,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.3(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
     optionalDependencies:
       '@swc/core': 1.16.22(@swc/helpers@0.5.24)
@@ -43476,12 +43476,12 @@ snapshots:
       es-errors: 1.3.0
       internal-slot: 1.1.0
 
-  strapi-plugin-config-sync@3.3.0(e3a65e810a7819ce496f5bdeefe437b8):
+  strapi-plugin-config-sync@3.3.0(0525e89adadeb3e82f57a6aead37d348):
     dependencies:
       '@strapi/admin': 5.68.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@strapi/data-transfer@5.68.0(@types/koa@2.15.2)(@types/node@26.6.12)(pg@8.23.1)(supports-color@5.5.0)(ts-toolbelt@9.6.0))(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(debug@4.4.3(supports-color@5.5.0))(pg@8.23.1)(react-dom@18.3.1(react@18.3.1))(react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(redux@5.0.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@5.5.0)(ts-toolbelt@9.6.0)
       '@strapi/design-system': 2.7.0(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.5.0)(@strapi/icons@2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(date-fns@2.30.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       '@strapi/icons': 2.7.0(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.7.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
-      '@strapi/strapi': 5.68.0(005022e77f0b561dc848ae0e23924bd3)
+      '@strapi/strapi': 5.68.0(5dbf1c22a54ad61ee1fb5ae39933a2c9)
       '@strapi/typescript-utils': 5.68.0
       '@strapi/utils': 5.68.0(ts-toolbelt@9.6.0)
       adm-zip: 0.6.1
@@ -43823,7 +43823,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.8.3(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3))
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@26.6.12))(svgo@3.3.5)(uglify-js@3.19.3)
     optionalDependencies:
       '@swc/core': 1.16.22(@swc/helpers@0.5.24)
@@ -43836,7 +43836,7 @@ snapshots:
       postcss: 8.5.35
       uglify-js: 3.19.3
 
-  terser@5.51.2:
+  terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
       acorn: 8.19.0
@@ -44385,7 +44385,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite-plugin-dts@4.5.4(@types/node@26.6.12)(rollup@4.68.0)(supports-color@5.5.0)(typescript@5.9.3)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)):
+  vite-plugin-dts@4.5.4(@types/node@26.6.12)(rollup@4.68.0)(supports-color@5.5.0)(typescript@5.9.3)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@microsoft/api-extractor': 7.60.1(@types/node@26.6.12)
       '@rollup/pluginutils': 5.5.1(rollup@4.68.0)
@@ -44398,13 +44398,13 @@ snapshots:
       magic-string: 0.30.21
       typescript: 5.9.3
     optionalDependencies:
-      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - rollup
       - supports-color
 
-  vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1):
+  vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.7)
@@ -44417,11 +44417,11 @@ snapshots:
       fsevents: 2.3.3
       jiti: 2.7.0
       lightningcss: 1.33.0
-      terser: 5.51.2
+      terser: 5.51.4
       tsx: 4.23.15
       yaml: 2.9.1
 
-  vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1):
+  vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -44434,14 +44434,14 @@ snapshots:
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
-      terser: 5.51.2
+      terser: 5.51.4
       tsx: 4.23.15
       yaml: 2.9.1
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -44452,7 +44452,7 @@ snapshots:
       tinybench: 6.2.3
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
@@ -44461,10 +44461,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -44475,7 +44475,7 @@ snapshots:
       tinybench: 6.2.3
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
