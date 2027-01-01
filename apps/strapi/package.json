@@ -56,10 +56,10 @@
     "@strapi/provider-upload-aws-s3": "5.68.0",
     "@strapi/strapi": "5.68.0",
     "@strapi/utils": "5.68.0",
-    "ckeditor5": "48.5.3",
+    "ckeditor5": "49.3.2",
     "jsonwebtoken": "9.0.3",
     "lodash": "4.18.1",
-    "nodemailer": "10.5.0",
+    "nodemailer": "11.4.1",
     "passport-azure-ad-oauth2": "0.0.4",
     "pg": "8.23.1",
     "qs": "6.17.2",
@@ -77,8 +77,8 @@
     "@types/node": "26.6.12",
     "@types/react": "18.3.31",
     "@types/react-dom": "18.3.7",
-    "typescript": "6.0.3",
-    "vite": "6.4.6",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "engines": {
